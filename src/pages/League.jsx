@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTournament, useMyTeams } from '../hooks/useTournament';
 import { EmptyState, Message, tierTone } from '../components/UI';
 import { Bracket, FixtureCard, StandingsTable, shortDate, teamIndex, teamName } from '../components/League';
+import { GroupTournament } from '../components/GroupTournament';
+import { canEnterScore, ScoreEntry } from '../components/ScoreEntry';
 import { orderedTiers } from '../../functions/lib/tournament.js';
 import { challengeStatus, standings } from '../../functions/lib/league.js';
 
@@ -46,6 +48,7 @@ export default function League() {
   const playoffs = all.filter(f => f.stage), challenges = all.filter(f => f.challenge).sort((a, b) => b.issuedAt - a.issuedAt);
   const fixtures = all.filter(f => !f.stage && !f.challenge).sort((a, b) => a.round - b.round || a.id.localeCompare(b.id));
   const isMine = f => mine.has(f.home) || mine.has(f.away);
+  const scoreable = [...fixtures, ...challenges, ...playoffs].filter(f => canEnterScore(f, admin, isMine(f)));
   const shown = mineOnly ? fixtures.filter(isMine) : fixtures;
   const rounds = [...new Set(shown.map(f => f.round))];
   const rows = tier ? standings(Object.values(data?.tiers?.[tier.id]?.teams || {}), data?.fixtures?.[tier.id], data?.leagueRules) : [];
@@ -53,7 +56,7 @@ export default function League() {
   const myTierTeams = tier ? [...mine].filter(id => data?.tiers?.[tier.id]?.teams?.[id]) : [];
 
   async function submit(fixture, entry) {
-    await service.submitResult({ tierId: tier.id, fixtureId: fixture.id, ...entry });
+    await service.submitResult({ tierId: fixture.tierId ?? tier.id, fixtureId: fixture.id, ...entry });
     setMessage(admin ? 'Result saved. Standings are updated.' : 'Score submitted. It counts once the admin approves it.');
   }
   async function move(fixture, dueBy) {
@@ -70,34 +73,38 @@ export default function League() {
       </header>
 
       {!data && <div className="skeleton-list" aria-busy="true" aria-label="Loading the league">{[0, 1, 2].map(i => <div key={i} className="skeleton-card" />)}</div>}
-      {data && !tier && <EmptyState icon="calendar" title="The league hasn’t started yet.">Fixtures appear here once teams register and the admin creates the schedule.</EmptyState>}
+      {data && !tier && view !== 'groups' && <EmptyState icon="calendar" title="The league hasn’t started yet.">Fixtures appear here once teams register and the admin creates the schedule.</EmptyState>}
 
-      {tier && (
+      {data && (
         <>
           <div className="toolbar">
-            <div className="filters" role="group" aria-label="Choose a tier">
+            {tier && view !== 'groups' && <div className="filters" role="group" aria-label="Choose a tier">
               {tiers.map(t => <button key={t.id} className={tierTone(t.id)} aria-pressed={t.id === tier.id} onClick={() => setPicked(t.id)}>{t.name}</button>)}
-            </div>
+            </div>}
             <div className="toolbar-controls">
               <div className="segmented labelled" role="tablist" aria-label="League view">
-                <button type="button" role="tab" aria-selected={view === 'standings'} onClick={() => setView('standings')}>Standings</button>
-                <button type="button" role="tab" aria-selected={view === 'schedule'} onClick={() => setView('schedule')}>Schedule</button>
-                <button type="button" role="tab" aria-selected={view === 'fixtures'} onClick={() => setView('fixtures')}>Fixtures</button>
-                <button type="button" role="tab" aria-selected={view === 'playoffs'} onClick={() => setView('playoffs')}>Playoffs</button>
-                <button type="button" role="tab" aria-selected={view === 'score'} onClick={() => setView('score')}>Score entry</button>
+                {tier && <>
+                  <button type="button" role="tab" aria-selected={view === 'standings'} onClick={() => setView('standings')}>Standings</button>
+                  <button type="button" role="tab" aria-selected={view === 'schedule'} onClick={() => setView('schedule')}>Schedule</button>
+                  <button type="button" role="tab" aria-selected={view === 'fixtures'} onClick={() => setView('fixtures')}>Fixtures</button>
+                  <button type="button" role="tab" aria-selected={view === 'playoffs'} onClick={() => setView('playoffs')}>Playoffs</button>
+                  <button type="button" role="tab" aria-selected={view === 'score'} onClick={() => setView('score')}>Score entry</button>
+                </>}
+                <button type="button" role="tab" aria-selected={view === 'groups'} onClick={() => setView('groups')}>Groups</button>
               </div>
             </div>
           </div>
           <Message>{message}</Message>
+          {view === 'groups' && <GroupTournament />}
 
-          {view === 'standings' && (
+          {tier && view === 'standings' && (
             <>
               {myTierTeams.map(id => <ChallengePanel key={id} data={data} tierId={tier.id} teamId={id} teams={teams} service={service} onDone={setMessage} />)}
               {rows.length ? <StandingsTable rows={rows} highlight={mine} rules={data?.leagueRules} /> : <EmptyState title="No teams in this tier yet." />}
             </>
           )}
 
-          {view === 'schedule' && (
+          {tier && view === 'schedule' && (
             fixtures.length ? (
               <div className="schedule-view">
                 {[...new Set(fixtures.map(f => f.round))].map(round => {
@@ -120,17 +127,15 @@ export default function League() {
             ) : <EmptyState icon="calendar" title="No schedule yet.">The admin creates the round-robin schedule once the teams are final.</EmptyState>
           )}
 
-          {view === 'score' && (
-            <EmptyState icon="calendar" title="Score entry is coming in the next version.">
-              A dedicated score-entry screen arrives next. Until then, captains submit scores from their team’s encounter on the <button type="button" className="text-link" onClick={() => setView('fixtures')}>Fixtures tab</button>, and the admin approves them in Admin → League &amp; results.
-            </EmptyState>
+          {tier && view === 'score' && (
+            <ScoreEntry key={tier.id} fixtures={scoreable} teams={teams} admin={admin} onSubmit={submit} />
           )}
 
-          {view === 'playoffs' && (playoffs.length
+          {tier && view === 'playoffs' && (playoffs.length
             ? <Bracket fixtures={playoffs} teams={teams} mine={mine} admin={admin} onSubmit={submit} />
             : <EmptyState icon="trophy" title="Playoffs haven’t started.">The admin creates the bracket once the round robin is over. Every playoff encounter is best of 5.</EmptyState>)}
 
-          {view === 'fixtures' && (
+          {tier && view === 'fixtures' && (
             <>
               {mine.size > 0 && <label className="checkbox"><input type="checkbox" checked={mineOnly} onChange={e => setMineOnly(e.target.checked)} /><span>Show only my team’s fixtures</span></label>}
               {challenges.length > 0 && (

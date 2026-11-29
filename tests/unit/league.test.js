@@ -468,3 +468,51 @@ test('the public team record shows singles and doubles UTR for every player', ()
   assert.equal(pub.utrs.captain.singles, 600, 'in hundredths, like the counted UTR');
   assert.equal(pub.utrs.captain.doubles, null, 'a missing doubles UTR is null, not hidden');
 });
+
+test('group tournament preserves separate schedules, scores, standings and archived winners', () => {
+  let state = league(2);
+  const registration = Object.keys(state.registrations)[0];
+  const date = { start: '2027-01-01', intervalDays: 7 };
+  const setupA = { tierId: 'group-a', ...date, registrations: { 'group-a-1': registration } };
+  state = applyGenerateFixtures(state, setupA).state;
+  assert.throws(() => applyGenerateFixtures(state, { tierId: 'group-b', ...date, registrations: { 'group-b-1': registration } }), /only one group slot/);
+  state = applyGenerateFixtures(state, { tierId: 'group-b', ...date }).state;
+  for (const id of ['group-a', 'group-b']) {
+    const fixtures = Object.values(state.fixtures[id]);
+    assert.equal(fixtures.length, 36);
+    assert.equal(new Set(fixtures.map(f => [f.home, f.away].sort().join(':'))).size, 36);
+    const byes = new Set();
+    for (let round = 1; round <= 9; round++) {
+      const inRound = fixtures.filter(f => f.round === round);
+      const players = new Set(inRound.flatMap(f => [f.home, f.away]));
+      assert.equal(players.size, 8);
+      const bye = Array.from({ length: 9 }, (_, i) => `${id}-${i + 1}`).find(slot => !players.has(slot));
+      byes.add(bye);
+      assert.ok(inRound.every(f => f.startsOn === inRound[0].startsOn && f.dueBy === inRound[0].dueBy));
+    }
+    assert.equal(byes.size, 9);
+  }
+  const fixture = Object.values(state.fixtures['group-a']).find(f => f.home === 'group-a-1');
+  const entry = { tierId: fixture.tierId, fixtureId: fixture.id, courts: result('home', 'home', 'home') };
+  const teams = [fixture.home, fixture.away].map(teamId => ({ teamId }));
+  assert.throws(() => applySubmitResult(state, entry, 'owner1'), /Only the captains/);
+  state = applySubmitResult(state, entry, 'owner0').state;
+  assert.equal(standings(teams, state.fixtures['group-a'])[0].played, 0);
+  state = applyReviewResult(state, { ...entry, approve: true }).state;
+  assert.equal(standings(teams, state.fixtures['group-a'])[0].singlesDiff, 5);
+  assert.equal(state.fixtures['group-b'][fixture.id].status, 'scheduled');
+  state = applyGenerateFixtures(state, { ...setupA, start: '2027-01-08' }).state;
+  assert.equal(state.fixtures['group-a'][fixture.id].status, 'final');
+  for (const id of ['group-a', 'group-b']) {
+    for (const fixture of Object.values(state.fixtures[id])) {
+      if (fixture.status !== 'final') state = applySubmitResult(state, { tierId: id, fixtureId: fixture.id, courts: entry.courts }, 'admin', true).state;
+    }
+  }
+  const renamed = applyManageSeason(state, { action: 'rename', name: 'Groups 2027' }).state;
+  const archived = applyManageSeason(renamed, { action: 'archive', name: 'Next season', confirm: 'Groups 2027' }, 12345).state;
+  assert.equal(archived.seasons.s12345.tierConfig['group-a'].name, 'Group A');
+  assert.ok(archived.seasons.s12345.champions['group-a'].winner.startsWith('group-a-'));
+  assert.equal(archived.seasons.s12345.tiers['group-a'].teams['group-a-4'].name, 'Anand Krishnamurthy');
+  assert.equal(archived.schedules['group-a'], undefined);
+  assert.deepEqual(archived.fixtures, {});
+});

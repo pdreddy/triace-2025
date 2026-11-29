@@ -86,6 +86,13 @@ test('League has Schedule and Score entry tabs', async ({ page }) => {
   await page.goto('/league');
   await expect(page.getByRole('tab', { name: 'Schedule' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Score entry' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Groups' }).click();
+  const groupA = page.getByRole('table', { name: 'Group A' });
+  const groupB = page.getByRole('table', { name: 'Group B' });
+  await expect(groupA.getByRole('row', { name: 'Anand Krishnamurthy 15.93' })).toBeVisible();
+  await expect(groupB.getByRole('row', { name: 'Karthik Ragunathan 15.20' })).toBeVisible();
+  await expect(groupA.getByRole('row', { name: 'Group total 132.40' })).toBeVisible();
+  await expect(groupB.getByRole('row', { name: 'Group total 134.09' })).toBeVisible();
 });
 
 // ---- Early bird ----
@@ -160,4 +167,44 @@ test('setup check page: in the demo it says there is no Firebase to check, and o
   await expect(page.getByRole('button', { name: 'Copy report' })).toBeEnabled();
   await showEverything(page);await page.goto('/admin/login');
   await expect(page.getByRole('link', { name: 'Setup check' })).toBeVisible();
+});
+
+test('group schedules and score entry update only the selected group standings', async ({ page }) => {
+  await adminLogin(page);
+  await page.goto('/league');
+  await page.getByRole('tab', { name: 'Groups', exact: true }).click();
+  for (const group of ['A', 'B']) {
+    await page.getByRole('tab', { name: `Schedule Group ${group}` }).click();
+    await page.getByText('Set up group schedule', { exact: true }).click();
+    await page.getByLabel('First round starts').fill('2027-01-10');
+    await page.getByRole('button', { name: 'Generate group fixtures' }).click();
+    await expect(page.getByText('Group schedule saved.')).toBeVisible();
+    await expect(page.locator('.schedule-round')).toHaveCount(9);
+    await expect(page.locator('.schedule-round .fixture-card')).toHaveCount(36);
+    await expect(page.getByText(/^Bye · /)).toHaveCount(9);
+  }
+
+  await page.getByRole('tab', { name: 'Group score entry' }).click();
+  await page.getByLabel('Scoring group').selectOption('group-a');
+  const picker = page.getByLabel('Fixture to score');
+  await picker.selectOption({ index: 1 });
+  const form = page.getByRole('form', { name: /Score for/ });
+  for (const field of await form.getByLabel(/Doubles 1 pair/).all()) await field.selectOption('captain+ace1');
+  for (const field of await form.getByLabel(/Doubles 2 partner/).all()) await field.selectOption('ace1');
+  const singles = form.getByRole('group', { name: 'Singles', exact: true });
+  await singles.getByRole('spinbutton').nth(0).fill('8');
+  await singles.getByRole('spinbutton').nth(1).fill('3');
+  for (const name of ['Doubles 1', 'Doubles 2']) {
+    const scores = form.getByRole('group', { name, exact: true }).getByRole('spinbutton');
+    for (const [index, score] of ['4', '1', '4', '2'].entries()) await scores.nth(index).fill(score);
+  }
+  await form.getByRole('button', { name: 'Save final result' }).click();
+  await expect(page.getByText('Result saved. Standings updated.')).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Groups', exact: true }).click();
+  await page.getByRole('tab', { name: 'Group standings' }).click();
+  const tables = page.locator('.league-table');
+  await expect(tables.nth(0).locator('tbody tr').first()).toContainText('Durga Kalavakolanu');
+  await expect(tables.nth(0).getByText('+5', { exact: true })).toBeVisible();
+  await expect(tables.nth(1).getByText('+5', { exact: true })).toHaveCount(0);
 });

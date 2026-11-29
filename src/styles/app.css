@@ -1616,3 +1616,9 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
   .success-screen > .success-icon, .success-screen > .eyebrow, .success-screen > h1, .success-screen > p:not(.early-bird) { order: -2; }
   .success-screen > .credential-card, .success-screen > .saved-check { order: -1; }
 }
+
+.group-tournament-tabs { flex-wrap: wrap; gap: 4px; border-radius: var(--r); }
+.group-standings { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .group-standings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
