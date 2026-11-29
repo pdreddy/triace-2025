@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { canEnterScore, ScoreForm } from './ScoreEntry';
-import { playerName, teamName } from './leagueTeams';
+import { groupTeamCode, playerName, teamName } from './leagueTeams';
 import { Icon } from './Icons';
 import { FORMATS, matchPlayers, playoffSpots, isOverdue, onTime } from '../../functions/lib/league.js';
 
@@ -29,7 +29,7 @@ export function LeagueSeasonNav({ history = false }) {
 
 const STATUS = { scheduled: 'Scheduled', submitted: 'Awaiting approval', final: 'Final', pending: 'Waiting for opponents' };
 
-export function FixtureCard({ fixture, teams, mine = false, admin = false, onSubmit, onReview, onMove, archived = false }) {
+export function FixtureCard({ fixture, teams, mine = false, admin = false, onSubmit, onReview, onMove, archived = false, compact = false }) {
   const [open, setOpen] = useState(false), [due, setDue] = useState(fixture.dueBy || '');
   const overdue = !archived && isOverdue(fixture), late = fixture.status === 'final' && fixture.dueBy && !onTime(fixture);
   const shown = fixture.result || fixture.submission, [h, a] = shown ? tally(shown.matches) : [null, null];
@@ -38,18 +38,26 @@ export function FixtureCard({ fixture, teams, mine = false, admin = false, onSub
   const canEnter = canEnterScore(fixture, admin, mine);
   const sideName = side => teamName(teams.get(fixture[side]));
   const who = (side, key) => (players[side]?.[key] ? players[side][key].map(r => playerName(teams.get(fixture[side]), r)).join(' + ') : sideName(side));
+  const score = <span className="fixture-score">{shown ? <><b>{h}</b>–<b>{a}</b></> : 'vs'}</span>;
+  const status = <span className={`status ${fixture.status}`}>{compact && fixture.status === 'final' ? 'Completed' : STATUS[fixture.status]}{late ? ' · late' : ''}</span>;
+  const side = key => <TeamLink team={teams.get(fixture[key])} winner={fixture.result?.winner === key} archived={archived} />;
+  const matchup = <div className="fixture-main">
+    {compact ? <div className="group-fixture-side"><small>Home</small>{side('home')}</div> : side('home')}
+    {score}
+    {compact ? <div className="group-fixture-side away"><small>Away</small>{side('away')}</div> : side('away')}
+  </div>;
   return (
-    <article className={`fixture-card ${fixture.status}${mine ? ' mine' : ''}${fixture.stage === 'final' ? ' grand' : ''}${overdue ? ' overdue' : ''}`}>
-      <div className="fixture-top">
+    <article className={`fixture-card ${fixture.status}${compact ? ' group-fixture' : ''}${mine ? ' mine' : ''}${fixture.stage === 'final' ? ' grand' : ''}${overdue ? ' overdue' : ''}`}>
+      {compact ? <div className="group-fixture-summary">
+        {matchup}
+        {status}
+      </div> : <div className="fixture-top">
         <span className={`pill${fixture.challenge ? ' warn' : ''}`}>{fixture.label || `Round ${fixture.round}`}</span>
         {fixture.dueBy && <span className={`due${overdue ? ' overdue' : ''}`}>{overdue ? 'Overdue · ' : 'Due '}{shortDate(fixture.dueBy)}</span>}
-        <span className={`status ${fixture.status}`}>{STATUS[fixture.status]}{late ? ' · late' : ''}</span>
-      </div>
-      <div className="fixture-main">
-        <TeamLink team={teams.get(fixture.home)} winner={fixture.result?.winner === 'home'} archived={archived} />
-        <span className="fixture-score">{shown ? <><b>{h}</b>–<b>{a}</b></> : 'v'}</span>
-        <TeamLink team={teams.get(fixture.away)} winner={fixture.result?.winner === 'away'} archived={archived} />
-      </div>
+        {status}
+      </div>}
+      {!compact && matchup}
+      {compact && fixture.dueBy && <span className={`due${overdue ? ' overdue' : ''}`}>{overdue ? 'Overdue · ' : 'Due '}{shortDate(fixture.dueBy)}</span>}
       {shown && (
         <ul className="fixture-matches">
           {shown.matches.map(m => m.winner && (
@@ -114,7 +122,7 @@ export function StandingsTable({ rows, highlight = new Set(), rules, archived = 
           {rows.map(row => (
             <tr key={row.team.teamId} className={`${row.position <= spots ? 'qualify' : ''}${row.position === spots ? ' cutoff' : ''}${highlight.has(row.team.teamId) ? ' mine' : ''}`}>
               <td className="rank-cell">{row.position}</td>
-              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{group ? <><b>{row.team.teamId.replace(/^group-([ab])-/, '$1').toUpperCase()}</b><small className="group-captain">{[teamName(row.team), row.team.ace1Name, row.team.ace2Name].filter(Boolean).join(' / ')}</small></> : archived ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}</td>
+              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{group ? <><b>{groupTeamCode(row.team)}</b><small className="group-captain">{[teamName(row.team), row.team.ace1Name, row.team.ace2Name].filter(Boolean).join(' / ')}</small></> : archived ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}</td>
               <td className="num">{row.played}</td>
               <td className="num">{row.won}</td>
               <td className="num">{row.lost}</td>

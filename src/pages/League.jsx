@@ -45,8 +45,10 @@ export default function League() {
   const [mineOnly, setMineOnly] = useState(false), [message, setMessage] = useState('');
   const tier = tiers.find(t => t.id === params.get('competition')) || (params.get('competition') === 'tiers' ? tiers[0] : undefined);
   const tierMode = !!tier || params.get('competition') === 'tiers';
-  const views = [['standings', 'Standings'], ['schedule', 'Schedule'], ['score', 'Score entry'],
-    tierMode ? ['playoffs', 'Playoffs'] : ['teams', 'Teams']];
+  const views = tierMode
+    ? [['standings', 'Standings'], ['schedule', 'Schedule'], ['score', 'Score entry'], ['playoffs', 'Playoffs']]
+    : [['standings', 'Standings'], ['schedule', 'Schedule A', 'group-a'], ['schedule', 'Schedule B', 'group-b'], ['score', 'Score entry'], ['teams', 'Groups']];
+  const scheduleGroup = params.get('group') === 'group-b' ? 'group-b' : 'group-a';
   const requestedView = params.get('view');
   const view = views.some(([id]) => id === requestedView) ? requestedView : 'standings';
   function updateView(values) {
@@ -92,10 +94,12 @@ export default function League() {
         <>
           <div className="league-navigation">
             <nav aria-label="League views" className="league-view-links">
-              {views.map(([id, label]) => {
+              {views.map(([id, label, group]) => {
                 const next = new URLSearchParams(params);
                 next.set('view', id);
-                return <Link key={id} to={`?${next}`} aria-current={view === id ? 'page' : undefined}>{label}</Link>;
+                if (group) next.set('group', group);
+                const active = view === id && (!group || scheduleGroup === group);
+                return <Link key={label} to={`?${next}`} aria-current={active ? 'page' : undefined}>{label}</Link>;
               })}
             </nav>
             <label className="league-competition">Competition
@@ -107,7 +111,7 @@ export default function League() {
             </label>
           </div>
           <Message>{message}</Message>
-          {!tierMode && <GroupTournament view={view} group={params.get('group')} onGroupChange={group => updateView({ group })} />}
+          {!tierMode && <GroupTournament view={view} group={view === 'schedule' ? scheduleGroup : params.get('group')} onGroupChange={group => updateView({ group })} />}
           {tierMode && !tier && <EmptyState icon="calendar" title="No tier fixtures yet.">Tier schedules appear after teams register and the admin creates fixtures.</EmptyState>}
 
           {tier && view === 'standings' && (

@@ -8,3 +8,7 @@ export function playerName(team, role) {
   if (role === 'captain') return team.captainFirstName;
   return team[`${role}Name`] || `${ROLE_LABELS[role]} (masked)`;
 }
+
+export function groupTeamCode(team) {
+  return team.teamId.replace(/^group-([ab])-/, '$1').toUpperCase();
+}

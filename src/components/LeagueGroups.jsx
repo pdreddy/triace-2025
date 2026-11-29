@@ -1,16 +1,27 @@
-import { leagueGroups } from '../../functions/lib/leagueGroups.js';
+import { groupIds, groupRoster, leagueGroups } from '../../functions/lib/leagueGroups.js';
+import { groupTeamCode } from './leagueTeams';
 
-export function LeagueGroups() {
+export function LeagueGroups({ teams }) {
   return (
     <div className="group-standings">
-      {leagueGroups.map(({ name, teams }) => (
-        <section key={name} className="round">
-          <h2 className="round-title">{name}</h2>
+      {groupIds.map((id, index) => (
+        <section key={id} className="round">
+          <h2 className="round-title">{leagueGroups[index].name}</h2>
           <div className="table-wrap">
-            <table className="standings" aria-label={name}>
-              <thead><tr><th scope="col">Captain</th></tr></thead>
+            <table className="standings group-table" aria-label={leagueGroups[index].name}>
+              <thead><tr><th scope="col">Team</th><th scope="col">Players</th></tr></thead>
               <tbody>
-                {teams.map(([captain]) => <tr key={captain}><td>{captain}</td></tr>)}
+                {groupRoster(id).map(({ teamId }) => {
+                  const team = teams.get(teamId);
+                  return <tr key={teamId}>
+                    <td><b>{groupTeamCode(team)}</b></td>
+                    <td className="group-roster-names">
+                      <b>{team.name}</b>
+                      {team.ace1Name && <span>{team.ace1Name}</span>}
+                      {team.ace2Name && <span>{team.ace2Name}</span>}
+                    </td>
+                  </tr>;
+                })}
               </tbody>
             </table>
           </div>

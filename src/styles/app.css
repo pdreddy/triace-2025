@@ -1642,3 +1642,15 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .group-table .group-captain { display: block; color: var(--muted); white-space: normal; }
 .group-table abbr { text-decoration: none; }
 .group-table .num { font-variant-numeric: tabular-nums; }
+.group-table .group-roster-names { white-space: normal; }
+.group-roster-names > * { display: block; }
+.group-roster-names span { color: var(--muted); }
+.group-fixture-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.group-fixture-summary .fixture-main { flex: 1 1 20rem; min-width: 0; }
+.group-fixture-summary .fixture-team { min-width: 0; overflow-wrap: anywhere; }
+.group-schedule-bye { padding: 8px 12px; margin: 8px 0 0; border-radius: var(--r-sm); background: var(--surface-2); color: var(--warn); }
+
+.group-fixture-side { min-width: 0; }
+.group-fixture-side small { display: block; color: var(--muted); }
+.group-fixture-side.away { text-align: right; }
+.group-fixture-summary .status { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; }

@@ -84,21 +84,22 @@ test('League has Schedule and Score entry tabs', async ({ page }) => {
   await openRegistration(page);
   expect((await page.request.post('/api/register', { data: sampleTeam('league-tabs-test-000001', 'Yan') })).ok()).toBeTruthy();
   await page.goto('/league');
-  await expect(page.getByRole('link', { name: 'Schedule', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Schedule A', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Schedule B', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Score entry', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Teams', exact: true }).click();
+  await page.getByRole('link', { name: 'Groups', exact: true }).click();
   const groupA = page.getByRole('table', { name: 'Group A' });
   const groupB = page.getByRole('table', { name: 'Group B' });
   await expect(groupA.getByRole('row', { name: 'Anand Krishnamurthy' })).toBeVisible();
   await expect(groupB.getByRole('row', { name: 'Karthik Ragunathan' })).toBeVisible();
-  await expect(groupA.getByRole('columnheader')).toHaveText('Captain');
-  await expect(groupB.getByRole('columnheader')).toHaveText('Captain');
+  await expect(groupA.getByRole('columnheader')).toHaveText(['Team', 'Players']);
+  await expect(groupB.getByRole('columnheader')).toHaveText(['Team', 'Players']);
   await page.setViewportSize({ width: 320, height: 640 });
   const navigation = page.getByRole('navigation', { name: 'League views' });
   await expect(navigation.getByRole('link', { name: 'Score entry' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.reload();
-  await expect(navigation.getByRole('link', { name: 'Teams' })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'Groups' })).toHaveAttribute('aria-current', 'page');
   const seasons = page.getByRole('navigation', { name: 'League seasons' });
   await seasons.getByRole('link', { name: 'History' }).click();
   await expect(seasons.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
@@ -190,9 +191,9 @@ test('group schedules and score entry update only the selected group standings',
   const { login } = await registration.json();
   await adminLogin(page);
   await page.goto('/league');
-  await page.getByRole('link', { name: 'Schedule', exact: true }).click();
   for (const group of ['A', 'B']) {
-    await page.getByRole('combobox', { name: 'Group', exact: true }).selectOption(`group-${group.toLowerCase()}`);
+    await page.getByRole('link', { name: `Schedule ${group}`, exact: true }).click();
+    await expect(page.getByRole('heading', { name: `Group ${group} schedule` })).toBeVisible();
     await page.getByText('Set up group schedule', { exact: true }).click();
     await page.getByLabel('First round starts').fill('2027-01-10');
     if (group === 'A') {
@@ -205,6 +206,18 @@ test('group schedules and score entry update only the selected group standings',
     await expect(page.locator('.schedule-round .fixture-card')).toHaveCount(36);
     await expect(page.getByText(/^Bye · /)).toHaveCount(9);
   }
+
+  await page.getByRole('link', { name: 'Groups', exact: true }).click();
+  const roster = page.getByRole('table', { name: 'Group A' }).getByRole('row', { name: /Durga Kalavakolanu/ });
+  await expect(roster).toBeVisible();
+  await expect(roster).not.toContainText('Hidden Ace One Durga');
+  await page.goto('/admin');
+  await page.getByRole('checkbox', { name: 'Ace-name masking enabled' }).uncheck();
+  await page.getByRole('button', { name: 'Save rule changes ↗' }).click();
+  await expect(page.getByText('Rules saved.', { exact: false })).toBeVisible();
+  await page.goto('/league?view=teams');
+  await expect(roster).toContainText('Hidden Ace One Durga');
+  await expect(roster).toContainText('Hidden Ace Two Durga');
 
   await captain.goto('/captain');
   await captain.getByLabel('Username').fill(login.username);

@@ -105,9 +105,10 @@ export function GroupTournament({ view, group, onGroupChange }) {
 
   return (
     <>
-      {(view === 'schedule' || view === 'score') && (
+      {view === 'schedule' && <h2 className="round-title">{groupName} schedule</h2>}
+      {view === 'score' && (
         <div className="league-section-bar">
-          <h2>{view === 'schedule' ? 'Group schedule' : 'Score entry'}</h2>
+          <h2>Score entry</h2>
           <label className="league-competition">Group
             <select value={groupId} onChange={event => { setFeedback(null); onGroupChange(event.target.value); }}>
               {groupIds.map((id, index) => <option key={id} value={id}>{leagueGroups[index].name}</option>)}
@@ -116,7 +117,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
         </div>
       )}
       {feedback?.view === view && feedback.groupId === groupId && <Message error={feedback.error}>{feedback.message}</Message>}
-      {view === 'teams' && <LeagueGroups />}
+      {view === 'teams' && <LeagueGroups teams={teams} />}
       {view === 'standings' && (
         <div className="group-standings">
           {groupIds.map((id, index) => {
@@ -135,7 +136,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
         </div>
       )}
       {view === 'schedule' && (
-        <section className="schedule-view" aria-label="Group schedule">
+        <section className="schedule-view" aria-label={`${groupName} schedule`}>
           {admin && <GroupSetup key={groupId} groupId={groupId} schedule={data.schedules?.[groupId]} onSave={entry => act(
             () => service.generateFixtures(entry), 'Group schedule saved.'
           )} />}
@@ -149,13 +150,13 @@ export function GroupTournament({ view, group, onGroupChange }) {
                 <h2 className="round-title">Round {round} · {shortDate(matches[0].startsOn)} – {shortDate(matches[0].dueBy)}</h2>
                 <div className="fixture-list">
                   {matches.map(fixture => (
-                    <FixtureCard key={`${groupId}:${fixture.id}`} fixture={fixture} teams={teams} mine={ownsFixture(fixture)} admin={admin}
+                    <FixtureCard compact key={`${groupId}:${fixture.id}`} fixture={fixture} teams={teams} mine={ownsFixture(fixture)} admin={admin}
                       onSubmit={canCorrect(fixture) || ownsFixture(fixture) ? entry => submit(fixture, entry) : undefined}
                       onReview={admin ? approve => review(fixture, approve) : undefined}
                       onMove={dueBy => act(() => service.moveFixture({ tierId: groupId, fixtureId: fixture.id, dueBy }), 'Deadline saved.')} />
                   ))}
                 </div>
-                {byes.map(team => <p key={team.teamId} className="pill warn">Bye · {teamName(team)}</p>)}
+                {byes.map(team => <p key={team.teamId} className="group-schedule-bye">Bye · {teamName(team)}</p>)}
               </section>
             );
           })}
