@@ -70,7 +70,7 @@ function Layout() {
               ? <NavLink to="/register"><Icon name="register" /><span>Register</span></NavLink>
               : <span className="nav-locked" aria-disabled="true" title="Read and agree to all rules first"><Icon name="lock" /><span>Register</span></span>}
             <NavLink to="/tiers"><Icon name="trophy" /><span>Tier list</span></NavLink>
-            <NavLink to="/league"><Icon name="calendar" /><span>League</span></NavLink>
+            <NavLink to="/league" className={({ isActive }) => isActive || path.startsWith('/history') ? 'active' : undefined}><Icon name="calendar" /><span>League</span></NavLink>
             <NavLink to="/players"><Icon name="users" /><span>Players</span></NavLink>
             <NavLink to="/partners" aria-label="Find a partner"><Icon name="partner" /><span className="tab-long">Find a partner</span><span className="tab-short">Partner</span></NavLink>
             <NavLink to="/rankings"><Icon name="ladder" /><span>Rankings</span></NavLink>

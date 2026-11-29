@@ -1617,8 +1617,28 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
   .success-screen > .credential-card, .success-screen > .saved-check { order: -1; }
 }
 
-.group-tournament-tabs { flex-wrap: wrap; gap: 4px; border-radius: var(--r); }
+.league-navigation, .league-section-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.league-view-links { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.league-view-links a { display: inline-flex; min-height: 40px; align-items: center; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-weight: 700; text-decoration: none; }
+.league-view-links a:hover { color: var(--text); background: var(--surface-3); }
+.league-view-links a[aria-current="page"] { color: var(--ink); background: var(--lime); }
+.league-competition { display: grid; gap: 4px; min-width: 10rem; font-size: .875rem; font-weight: 700; }
+.league-competition select { width: 100%; min-height: 40px; }
+.league-section-bar h2 { margin: 0; }
+.group-setup-fields { min-width: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.group-setup-fields label { min-width: 0; display: grid; gap: 4px; }
+.group-setup-fields :is(select, input) { width: 100%; min-width: 0; }
+@media (max-width: 520px) {
+  .league-navigation > * { flex-basis: 100%; }
+  .league-section-bar { align-items: center; }
+  .league-view-links a { padding-inline: 9px; }
+}
 .group-standings { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) {
   .group-standings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.league-season-nav a { min-height: 40px; display: inline-flex; align-items: center; }
+.group-table th, .group-table td { padding-inline: 8px; }
+.group-table .group-captain { display: block; color: var(--muted); white-space: normal; }
+.group-table abbr { text-decoration: none; }
+.group-table .num { font-variant-numeric: tabular-nums; }

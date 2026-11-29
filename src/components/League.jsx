@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { canEnterScore, ScoreForm } from './ScoreEntry';
 import { playerName, teamName } from './leagueTeams';
 import { Icon } from './Icons';
-import { formatUtr } from '../../functions/lib/tournament.js';
 import { FORMATS, matchPlayers, playoffSpots, isOverdue, onTime } from '../../functions/lib/league.js';
 
 export { playerName, teamIndex, teamName } from './leagueTeams';
@@ -17,6 +16,15 @@ function TeamLink({ team, winner, archived }) {
   if (archived) return <span className={`fixture-team${winner ? ' winner' : ''}`}>{teamName(team)}</span>;
   if (team.groupSlot && !team.registrationId) return <span className={`fixture-team${winner ? ' winner' : ''}`}>{teamName(team)}</span>;
   return <Link className={`fixture-team${winner ? ' winner' : ''}`} to={`/team/${team.registrationId || team.teamId}`}>{teamName(team)}</Link>;
+}
+
+export function LeagueSeasonNav({ history = false }) {
+  return (
+    <nav className="subtabs league-season-nav" aria-label="League seasons">
+      <Link to="/league" className={history ? undefined : 'active'} aria-current={history ? undefined : 'page'}>Current season</Link>
+      <Link to="/history" className={history ? 'active' : undefined} aria-current={history ? 'page' : undefined}>History</Link>
+    </nav>
+  );
 }
 
 const STATUS = { scheduled: 'Scheduled', submitted: 'Awaiting approval', final: 'Final', pending: 'Waiting for opponents' };
@@ -100,13 +108,13 @@ export function StandingsTable({ rows, highlight = new Set(), rules, archived = 
   const spots = group ? 0 : playoffSpots(rows.length, rules);
   return (
     <div className="table-wrap">
-      <table className="standings league-table">
-        <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" className="num">P</th><th scope="col" className="num">W</th><th scope="col" className="num">L</th>{group ? <><th scope="col" className="num">Games +/−</th><th scope="col" className="num">Singles +/−</th></> : <><th scope="col" className="num matches-col">Courts</th><th scope="col" className="num matches-col">Games</th></>}<th scope="col" className="num">Pts</th><th scope="col" className="form-col">Form</th></tr></thead>
+      <table className={`standings league-table${group ? ' group-table' : ''}`}>
+        <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" className="num">{group ? <abbr title="Matches played">M</abbr> : 'P'}</th><th scope="col" className="num">W</th><th scope="col" className="num">L</th>{group ? <><th scope="col" className="num">Game +/−</th><th scope="col" className="num">Singles +/−</th></> : <><th scope="col" className="num matches-col">Courts</th><th scope="col" className="num matches-col">Games</th></>}<th scope="col" className="num">Pts</th>{!group && <th scope="col" className="form-col">Form</th>}</tr></thead>
         <tbody>
           {rows.map(row => (
             <tr key={row.team.teamId} className={`${row.position <= spots ? 'qualify' : ''}${row.position === spots ? ' cutoff' : ''}${highlight.has(row.team.teamId) ? ' mine' : ''}`}>
               <td className="rank-cell">{row.position}</td>
-              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{archived || group ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}{row.team.combinedUtr != null && <span className="muted team-utr"> · {formatUtr(row.team.combinedUtr)}</span>}</td>
+              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{group ? <><b>{row.team.teamId.replace(/^group-([ab])-/, '$1').toUpperCase()}</b><small className="group-captain">{[teamName(row.team), row.team.ace1Name, row.team.ace2Name].filter(Boolean).join(' / ')}</small></> : archived ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}</td>
               <td className="num">{row.played}</td>
               <td className="num">{row.won}</td>
               <td className="num">{row.lost}</td>
@@ -115,7 +123,7 @@ export function StandingsTable({ rows, highlight = new Set(), rules, archived = 
                 <td className="num matches-col">{row.gamesWon}–{row.gamesLost}</td>
               </>}
               <td className="num strong">{row.points}</td>
-              <td className="form-col"><span className="form">{row.form.map((r, i) => <i key={i} className={r === 'W' ? 'win' : 'loss'}>{r}</i>)}</span></td>
+              {!group && <td className="form-col"><span className="form">{row.form.map((r, i) => <i key={i} className={r === 'W' ? 'win' : 'loss'}>{r}</i>)}</span></td>}
             </tr>
           ))}
         </tbody>

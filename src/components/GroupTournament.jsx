@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from '../../functions/lib/leagueGroups.js';
 import { standings } from '../../functions/lib/league.js';
 import { useRegistrations, useTournament, useMyTeams } from '../hooks/useTournament';
@@ -30,42 +31,52 @@ function GroupSetup({ groupId, schedule, onSave }) {
     <details className="card">
       <summary>{schedule ? 'Edit dates and captain access' : 'Set up group schedule'}</summary>
       <form className="score-form" onSubmit={save}>
-        <label>First round starts <input type="date" required value={start} onChange={event => setStart(event.target.value)} /></label>
-        <label>Days per round <input type="number" required min="1" max="60" value={interval} onChange={event => setInterval(event.target.value)} /></label>
-        <p className="small">Link each captain’s registration to let them submit scores. Admins can enter scores for any fixture.</p>
+        <div className="group-setup-fields">
+          <label>First round starts <input type="date" required value={start} onChange={event => setStart(event.target.value)} /></label>
+          <label>Days per round <input type="number" required min="1" max="60" value={interval} onChange={event => setInterval(event.target.value)} /></label>
+        </div>
         <Message error>{error}</Message>
-        {groupRoster(groupId).map(team => (
-          <label className="field" key={team.teamId}>
-            {team.name}
-            <select value={links[team.teamId] || ''} disabled={loading || !!error || busy} onChange={event => setLinks({ ...links, [team.teamId]: event.target.value })}>
-              <option value="">Admin scoring only</option>
-              {Object.values(teams).map(record => (
-                <option key={record.teamId} value={record.teamId}>
-                  {[record.captain.firstName, record.captain.lastName, record.ace1.fullName, record.ace2.fullName].filter(Boolean).join(' · ')}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
+        <details>
+          <summary>Captain access · {Object.values(links).filter(Boolean).length} of {groupRoster(groupId).length} linked</summary>
+          <p className="small">Link each registration so its captain can submit scores. Admins approve and correct scores.</p>
+          <div className="group-setup-fields">
+            {groupRoster(groupId).map(team => (
+              <label key={team.teamId}>
+                {team.name}
+                <select value={links[team.teamId] || ''} disabled={loading || !!error || busy} onChange={event => setLinks({ ...links, [team.teamId]: event.target.value })}>
+                  <option value="">Captain registration not linked</option>
+                  {Object.values(teams).map(record => (
+                    <option key={record.teamId} value={record.teamId}>
+                      {[record.captain.firstName, record.captain.lastName, record.ace1.fullName, record.ace2.fullName].filter(Boolean).join(' · ')}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </details>
         <button className="button small" disabled={busy || loading || !!error}>{schedule ? 'Save group settings' : 'Generate group fixtures'}</button>
       </form>
     </details>
   );
 }
 
-export function GroupTournament() {
+export function GroupTournament({ view, group, onGroupChange }) {
   const { data, service, user } = useTournament();
   const myTeams = useMyTeams();
-  const [view, setView] = useState('roster');
-  const [scoreGroup, setScoreGroup] = useState(groupIds[0]);
   const [feedback, setFeedback] = useState(null);
   const admin = !!user?.admin;
   const teams = groupTeamIndex(data);
   const mine = id => {
     const registration = teams.get(id)?.registrationId;
-    return !!registration && Object.hasOwn(myTeams, registration);
+    return !!user?.captain && !!registration && Object.hasOwn(myTeams, registration);
   };
   const mySlots = new Set([...teams.keys()].filter(mine));
+  const groupId = groupIds.includes(group) ? group : groupIds.find(id =>
+    groupRoster(id).some(team => mySlots.has(team.teamId))
+  ) || groupIds[0];
+  const groupName = leagueGroups[groupIds.indexOf(groupId)].name;
+  const canCorrect = fixture => admin && ['submitted', 'final'].includes(fixture.status);
   const ownsFixture = fixture => mine(fixture.home) || mine(fixture.away);
   const fixtures = Object.fromEntries(groupIds.map(id => [id,
     Object.values(data.fixtures?.[id] || {}).sort((a, b) => a.round - b.round || a.id.localeCompare(b.id))
@@ -74,29 +85,42 @@ export function GroupTournament() {
   async function act(operation, message) {
     try {
       await operation();
-      setFeedback({ message });
+      setFeedback({ message, view, groupId });
     } catch (error) {
-      setFeedback({ message: error.message, error: true });
+      setFeedback({ message: error.message, error: true, view, groupId });
     }
   }
   async function submit(fixture, entry) {
     await service.submitResult({ ...entry, tierId: fixture.tierId, fixtureId: fixture.id });
-    setFeedback({ message: admin ? 'Result saved. Standings updated.' : 'Score submitted for approval.' });
+    setFeedback({ view, groupId, message: admin ? 'Result saved. Standings updated.' : 'Score submitted for approval.' });
   }
 
-  const navigation = [['roster', 'Teams'], ['standings', 'Group standings'], ...groupIds.map((id, index) => [id, `Schedule ${leagueGroups[index].name}`]), ['scores', 'Group score entry']];
+  const matchesForGroup = fixtures[groupId];
+  const scoreable = matchesForGroup.filter(fixture => canEnterScore(fixture, canCorrect(fixture), ownsFixture(fixture)));
+  const awaitingReview = admin ? matchesForGroup.filter(fixture => fixture.status === 'submitted') : [];
+  const review = (fixture, approve) => act(
+    () => service.reviewResult({ tierId: groupId, fixtureId: fixture.id, approve }),
+    approve ? 'Result approved.' : 'Score returned for correction.'
+  );
 
   return (
     <>
-      <div className="segmented labelled group-tournament-tabs" role="tablist" aria-label="Group tournament">
-        {navigation.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => { setView(id); setFeedback(null); }}>{label}</button>)}
-      </div>
-      {feedback && <Message error={feedback.error}>{feedback.message}</Message>}
-      {view === 'roster' && <LeagueGroups />}
+      {(view === 'schedule' || view === 'score') && (
+        <div className="league-section-bar">
+          <h2>{view === 'schedule' ? 'Group schedule' : 'Score entry'}</h2>
+          <label className="league-competition">Group
+            <select value={groupId} onChange={event => { setFeedback(null); onGroupChange(event.target.value); }}>
+              {groupIds.map((id, index) => <option key={id} value={id}>{leagueGroups[index].name}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+      {feedback?.view === view && feedback.groupId === groupId && <Message error={feedback.error}>{feedback.message}</Message>}
+      {view === 'teams' && <LeagueGroups />}
       {view === 'standings' && (
         <div className="group-standings">
           {groupIds.map((id, index) => {
-            const rows = standings(groupRoster(id), data.fixtures?.[id], data.leagueRules);
+            const rows = standings(groupRoster(id).map(team => teams.get(team.teamId)), data.fixtures?.[id], data.leagueRules);
             const completed = fixtures[id].filter(fixture => fixture.status === 'final').length;
             return (
               <section className="round" key={id}>
@@ -110,25 +134,25 @@ export function GroupTournament() {
           })}
         </div>
       )}
-      {groupIds.includes(view) && (
+      {view === 'schedule' && (
         <section className="schedule-view" aria-label="Group schedule">
-          {admin && <GroupSetup key={view} groupId={view} schedule={data.schedules?.[view]} onSave={entry => act(
+          {admin && <GroupSetup key={groupId} groupId={groupId} schedule={data.schedules?.[groupId]} onSave={entry => act(
             () => service.generateFixtures(entry), 'Group schedule saved.'
           )} />}
-          {!fixtures[view].length && <p className="small">The group schedule appears after an admin sets the start date.</p>}
-          {[...new Set(fixtures[view].map(fixture => fixture.round))].map(round => {
-            const matches = fixtures[view].filter(fixture => fixture.round === round);
+          {!matchesForGroup.length && <p className="small">The group schedule appears after an admin sets the start date.</p>}
+          {[...new Set(matchesForGroup.map(fixture => fixture.round))].map(round => {
+            const matches = matchesForGroup.filter(fixture => fixture.round === round);
             const playing = new Set(matches.flatMap(fixture => [fixture.home, fixture.away]));
-            const byes = groupRoster(view).filter(team => !playing.has(team.teamId));
+            const byes = groupRoster(groupId).filter(team => !playing.has(team.teamId));
             return (
               <section key={round} className="round schedule-round">
                 <h2 className="round-title">Round {round} · {shortDate(matches[0].startsOn)} – {shortDate(matches[0].dueBy)}</h2>
                 <div className="fixture-list">
                   {matches.map(fixture => (
-                    <FixtureCard key={fixture.id} fixture={fixture} teams={teams} mine={ownsFixture(fixture)} admin={admin}
-                      onSubmit={entry => submit(fixture, entry)}
-                      onReview={admin ? approve => act(() => service.reviewResult({ tierId: view, fixtureId: fixture.id, approve }), approve ? 'Result approved.' : 'Score returned for correction.') : undefined}
-                      onMove={dueBy => act(() => service.moveFixture({ tierId: view, fixtureId: fixture.id, dueBy }), 'Deadline saved.')} />
+                    <FixtureCard key={`${groupId}:${fixture.id}`} fixture={fixture} teams={teams} mine={ownsFixture(fixture)} admin={admin}
+                      onSubmit={canCorrect(fixture) || ownsFixture(fixture) ? entry => submit(fixture, entry) : undefined}
+                      onReview={admin ? approve => review(fixture, approve) : undefined}
+                      onMove={dueBy => act(() => service.moveFixture({ tierId: groupId, fixtureId: fixture.id, dueBy }), 'Deadline saved.')} />
                   ))}
                 </div>
                 {byes.map(team => <p key={team.teamId} className="pill warn">Bye · {teamName(team)}</p>)}
@@ -137,15 +161,20 @@ export function GroupTournament() {
           })}
         </section>
       )}
-      {view === 'scores' && (
+      {view === 'score' && (
         <>
-          <label className="field">Scoring group
-            <select value={scoreGroup} onChange={event => setScoreGroup(event.target.value)}>
-              {groupIds.map((id, index) => <option key={id} value={id}>{leagueGroups[index].name}</option>)}
-            </select>
-          </label>
-          <ScoreEntry key={scoreGroup} fixtures={fixtures[scoreGroup].filter(fixture => canEnterScore(fixture, admin, ownsFixture(fixture)))}
-            teams={teams} admin={admin} onSubmit={submit} />
+          {!admin && !user?.captain && <p className="small"><Link to="/captain">Captain sign in</Link> to submit a score for your team.</p>}
+          {user?.captain && !mySlots.size && <p className="small">Ask the admin to link your registration to your group team.</p>}
+          {awaitingReview.length > 0 && <section className="round">
+            <h3 className="round-title">Awaiting approval · {awaitingReview.length}</h3>
+            <div className="fixture-list">
+              {awaitingReview.map(fixture => <FixtureCard key={`${groupId}:${fixture.id}`} fixture={fixture} teams={teams}
+                onReview={approve => review(fixture, approve)} />)}
+            </div>
+          </section>}
+          {scoreable.length > 0 && admin && <h3 className="round-title">Correct a score</h3>}
+          <ScoreEntry key={groupId} fixtures={scoreable} teams={teams} admin={admin} onSubmit={submit}
+            emptyMessage={`No ${groupName} fixtures are available for ${admin ? 'correction' : 'score entry'}.`} />
         </>
       )}
     </>

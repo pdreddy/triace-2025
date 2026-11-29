@@ -59,11 +59,11 @@ test('league: admin schedules fixtures, a captain submits a score, the admin app
  await register(rival,'RivalCap');await rival.getByRole('button',{name:'Register team ↗'}).click();await expect(rival.getByText('Team registered successfully!',{exact:false})).toBeVisible();
  await login(admin);await admin.getByRole('button',{name:/Generate fixtures|Regenerate fixtures/}).first().click();await expect(admin.getByText(/fixtures over \d+ rounds created/)).toBeVisible();
  await admin.locator('#goat-start').fill('2026-01-05');await admin.getByRole('button',{name:'Set dates'}).first().click();await expect(admin.getByText('Match dates saved',{exact:false})).toBeVisible();
- await captain.goto('/league');await captain.getByRole('tab',{name:'Fixtures'}).click();await captain.getByRole('checkbox',{name:/only my team/}).check();
+ await captain.goto('/league?competition=goat');await captain.getByRole('link',{name:'Schedule',exact:true}).click();await captain.getByRole('checkbox',{name:/only my team/}).check();
  const fixtureCard=captain.locator('.fixture-card').filter({hasText:'RivalCap’s team'});await expect(fixtureCard.locator('.due')).toContainText(/Due|Overdue/);
  await fixtureCard.getByRole('button',{name:'Submit score'}).click();
  await expect(fixtureCard.getByRole('form',{name:/Score for/})).toBeVisible();
- await captain.getByRole('tab',{name:'Score entry'}).click();
+ await captain.getByRole('link',{name:'Score entry',exact:true}).click();
  const fixturePicker=captain.getByLabel('Fixture to score');
  await fixturePicker.selectOption({label:(await fixturePicker.getByRole('option',{name:/RivalCap’s team/}).textContent()).trim()});
  const card=captain.getByRole('form',{name:/Score for/});
@@ -76,9 +76,9 @@ test('league: admin schedules fixtures, a captain submits a score, the admin app
  await enter('Singles','Pro set',9,7);await expect(card.getByText('Invalid pro set score. Singles must end 8-0 to 8-6, or 8-7.')).toBeVisible();await expect(card.getByRole('button',{name:'Submit score for approval'})).toBeDisabled();
  await enter('Singles','Pro set',8,3);
  await card.getByRole('button',{name:'Submit score for approval'}).click();await expect(captain.getByText(/counts once the admin approves/)).toBeVisible();
- await captain.getByRole('tab',{name:'Fixtures'}).click();await expect(fixtureCard.getByText('Awaiting approval')).toBeVisible();
+ await captain.getByRole('link',{name:'Schedule',exact:true}).click();await expect(fixtureCard.getByText('Awaiting approval')).toBeVisible();
  await admin.reload();await admin.locator('.league-admin .fixture-card').filter({hasText:'LeagueCap’s team'}).getByRole('button',{name:'Approve'}).click();await expect(admin.getByText('Result approved',{exact:false})).toBeVisible();
- await captain.getByRole('tab',{name:'Standings'}).click();const row=captain.locator('.league-table tr').filter({hasText:'LeagueCap’s team'});await expect(row.locator('td').nth(3)).toHaveText('1');await expect(row.locator('td.strong')).toHaveText('1');
+ await captain.getByRole('link',{name:'Standings',exact:true}).click();const row=captain.locator('.league-table tr').filter({hasText:'LeagueCap’s team'});await expect(row.locator('td').nth(3)).toHaveText('1');await expect(row.locator('td.strong')).toHaveText('1');
  await row.getByRole('link',{name:'LeagueCap’s team'}).click();await expect(captain).toHaveURL(/\/team\//);await expect(captain.getByRole('heading',{name:'LeagueCap’s team'})).toBeVisible();await expect(captain.getByText('1–0')).toBeVisible();
  await captain.getByRole('link',{name:'LeagueCap',exact:true}).click();await expect(captain).toHaveURL(/\/player\/.+\/captain$/);await expect(captain.getByRole('heading',{name:'LeagueCap'})).toBeVisible();await expect(captain.locator('.history li')).toHaveCount(2);
  await captain.goto('/players');await captain.getByLabel('Search players').fill('LeagueCap');await expect(captain.locator('.players-table tbody tr').first()).toContainText('LeagueCap');

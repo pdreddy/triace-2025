@@ -10,10 +10,10 @@ export function canEnterScore(fixture, admin, mine) {
   return Boolean(fixture.home && fixture.away && (admin || (mine && fixture.status !== 'final')));
 }
 
-export function ScoreEntry({ fixtures, teams, admin, onSubmit }) {
+export function ScoreEntry({ fixtures, teams, admin, onSubmit, emptyMessage = 'No fixtures are available for score entry.' }) {
   const [selectedId, setSelectedId] = useState('');
   const selected = fixtures.find(fixture => fixture.id === selectedId);
-  if (!fixtures.length) return <p className="small">There are no fixtures you can score in this tier.</p>;
+  if (!fixtures.length) return <p className="small">{emptyMessage}</p>;
 
   return (
     <section className="card">
@@ -23,7 +23,7 @@ export function ScoreEntry({ fixtures, teams, admin, onSubmit }) {
           <option value="">Choose a fixture…</option>
           {fixtures.map(fixture => (
             <option key={fixture.id} value={fixture.id}>
-              {fixture.label || `Round ${fixture.round}`} · {teamName(teams.get(fixture.home))} vs {teamName(teams.get(fixture.away))}
+              {fixture.label || `Round ${fixture.round}`} · {teamName(teams.get(fixture.home))} vs {teamName(teams.get(fixture.away))}{fixture.status === 'submitted' ? ' · Awaiting approval' : fixture.status === 'final' ? ' · Final' : ''}
             </option>
           ))}
         </select>

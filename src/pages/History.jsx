@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import { groupIds } from '../../functions/lib/leagueGroups.js';
+import { ScoreEntry } from '../components/ScoreEntry';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';
-import { EmptyState, Stat, tierTone } from '../components/UI';
+import { EmptyState, Message, Stat, tierTone } from '../components/UI';
 import { Icon } from '../components/Icons';
-import { Bracket, StandingsTable, teamName } from '../components/League';
+import { Bracket, FixtureCard, LeagueSeasonNav, StandingsTable, teamName } from '../components/League';
 import { WinnerCard, PlayerName } from '../components/Winners';
 import { seasonList, seasonsOf, seasonTeams, seasonTable, seasonTiers, championTiers, tierResult } from '../data/seasons.js';
 
@@ -104,7 +107,7 @@ function SeasonList({ data }) {
         <h1>Past <em>seasons.</em></h1>
         <p>Every closed season keeps its final standings, playoffs and champions.</p>
       </header>
-      <PageTabs active="history" />
+      <LeagueSeasonNav history />
       {!seasons.length && <EmptyState icon="trophy" title="No past seasons yet.">When the admin closes a season, it appears here with its champions and final tables.</EmptyState>}
       <div className="season-list">
         {seasons.map(season => {
@@ -129,6 +132,12 @@ function SeasonList({ data }) {
 
 function SeasonDetail({ season }) {
   const [params, setParams] = useSearchParams();
+  const { service, user } = useTournament();
+  const [feedback, setFeedback] = useState(null);
+  async function correct(tierId, fixture, entry) {
+    await service.submitResult({ ...entry, seasonId: season.id, tierId, fixtureId: fixture.id });
+    setFeedback(tierId);
+  }
   const stage = season.legacy && params.get('stage') !== 'groups' ? 'super-six' : 'groups';
   const teams = seasonTeams(season), tiers = seasonTiers(season);
   const encounters = Object.values(season.fixtures || {}).flatMap(f => Object.values(f || {})).filter(f => f.status === 'final').length;
@@ -141,6 +150,7 @@ function SeasonDetail({ season }) {
         </div>
         <Link className="secondary" to="/history">All seasons</Link>
       </header>
+      <LeagueSeasonNav history />
       <div className="stat-row">
         <Stat value={teams.size} label="Teams" />
         <Stat value={tiers.length} label="Tiers" />
@@ -158,11 +168,27 @@ function SeasonDetail({ season }) {
         const tierFixtures = season.fixtures?.[tier.id] || {}, champ = tierResult(season, tier.id);
         const rows = season.legacy ? season.table[tier.id] : seasonTable(season, tier.id);
         const playoffs = Object.values(tierFixtures).filter(f => f.stage);
+        const group = !season.legacy && groupIds.includes(tier.id);
+        const finals = group ? Object.values(tierFixtures).filter(f => f.status === 'final' && f.result)
+          .sort((a, b) => a.round - b.round || a.id.localeCompare(b.id)) : [];
         return (
           <section key={tier.id} className={`tier-group ${tierTone(tier.id)}`}>
             <div className="tier-head"><div><h2>{tier.name}</h2><span>{rows.length} teams</span></div></div>
             {champ && <p className="champion-banner"><Icon name="trophy" size={22} /><span>Champions</span><b>{teamName(teams.get(champ.winner))}</b><em>Runners-up: {teamName(teams.get(champ.runnerUp))}</em></p>}
-            {rows.length > 0 && (season.legacy ? <PublishedTable rows={rows} teams={teams} /> : <StandingsTable rows={rows} rules={season.leagueRules} archived />)}
+            {rows.length > 0 && (season.legacy ? <PublishedTable rows={rows} teams={teams} /> : <StandingsTable rows={rows} rules={season.leagueRules} group={group} archived />)}
+            {finals.length > 0 && (
+              <details className="card">
+                <summary>{tier.name} results</summary>
+                {user?.admin && <>
+                  <h3>Correct a score</h3>
+                  {feedback === tier.id && <Message>Archived result saved.</Message>}
+                  <ScoreEntry fixtures={finals} teams={teams} admin onSubmit={(fixture, entry) => correct(tier.id, fixture, entry)} />
+                </>}
+                <div className="fixture-list">
+                  {finals.map(fixture => <FixtureCard key={fixture.id} fixture={fixture} teams={teams} archived />)}
+                </div>
+              </details>
+            )}
             {playoffs.length > 0 && <><h3 className="round-title">Playoffs</h3><Bracket fixtures={playoffs} teams={teams} archived /></>}
           </section>
         );
@@ -176,5 +202,5 @@ export default function History() {
   const { data } = useTournament();
   if (!seasonId) return <SeasonList data={data} />;
   const season = seasonsOf(data)[seasonId];
-  return season ? <SeasonDetail season={season} /> : <section className="page"><EmptyState title="Season not found."><Link className="secondary" to="/history">All seasons</Link></EmptyState></section>;
+  return season ? <SeasonDetail key={season.id} season={season} /> : <section className="page"><EmptyState title="Season not found."><Link className="secondary" to="/history">All seasons</Link></EmptyState></section>;
 }

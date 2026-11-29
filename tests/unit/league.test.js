@@ -472,6 +472,7 @@ test('the public team record shows singles and doubles UTR for every player', ()
 test('group tournament preserves separate schedules, scores, standings and archived winners', () => {
   let state = league(2);
   const registration = Object.keys(state.registrations)[0];
+  state.registrations[registration].captainUid = 'captain0';
   const date = { start: '2027-01-01', intervalDays: 7 };
   const setupA = { tierId: 'group-a', ...date, registrations: { 'group-a-1': registration } };
   state = applyGenerateFixtures(state, setupA).state;
@@ -496,7 +497,9 @@ test('group tournament preserves separate schedules, scores, standings and archi
   const entry = { tierId: fixture.tierId, fixtureId: fixture.id, courts: result('home', 'home', 'home') };
   const teams = [fixture.home, fixture.away].map(teamId => ({ teamId }));
   assert.throws(() => applySubmitResult(state, entry, 'owner1'), /Only the captains/);
-  state = applySubmitResult(state, entry, 'owner0').state;
+  assert.throws(() => applySubmitResult(state, entry, 'owner0'), /Only the captains/);
+  assert.throws(() => applySubmitResult(state, entry, 'admin', true), /linked captain/);
+  state = applySubmitResult(state, entry, 'captain0').state;
   assert.equal(standings(teams, state.fixtures['group-a'])[0].played, 0);
   state = applyReviewResult(state, { ...entry, approve: true }).state;
   assert.equal(standings(teams, state.fixtures['group-a'])[0].singlesDiff, 5);
@@ -505,7 +508,12 @@ test('group tournament preserves separate schedules, scores, standings and archi
   assert.equal(state.fixtures['group-a'][fixture.id].status, 'final');
   for (const id of ['group-a', 'group-b']) {
     for (const fixture of Object.values(state.fixtures[id])) {
-      if (fixture.status !== 'final') state = applySubmitResult(state, { tierId: id, fixtureId: fixture.id, courts: entry.courts }, 'admin', true).state;
+      if (fixture.status === 'final') continue;
+      const captain = `captain-${fixture.home}`;
+      state.registrations[captain] = { captainUid: captain };
+      state.schedules[id].registrations[fixture.home] = captain;
+      const pending = applySubmitResult(state, { tierId: id, fixtureId: fixture.id, courts: entry.courts }, captain).state;
+      state = applyReviewResult(pending, { tierId: id, fixtureId: fixture.id, approve: true }).state;
     }
   }
   const renamed = applyManageSeason(state, { action: 'rename', name: 'Groups 2027' }).state;
@@ -515,4 +523,14 @@ test('group tournament preserves separate schedules, scores, standings and archi
   assert.equal(archived.seasons.s12345.tiers['group-a'].teams['group-a-4'].name, 'Anand Krishnamurthy');
   assert.equal(archived.schedules['group-a'], undefined);
   assert.deepEqual(archived.fixtures, {});
+  const correction = { ...entry, seasonId: 's12345', courts: result('away', 'away', 'away') };
+  assert.throws(() => applySubmitResult(archived, correction, 'captain0'), /Administrator access/);
+  const corrected = applySubmitResult(archived, correction, 'admin', true, 12346).state;
+  const correctedSeason = corrected.seasons.s12345;
+  assert.equal(correctedSeason.fixtures['group-a'][fixture.id].result.winner, 'away');
+  assert.equal(correctedSeason.fixtures['group-a'][fixture.id].result.correctedAt, 12346);
+  const rows = standings(Object.values(correctedSeason.tiers['group-a'].teams), correctedSeason.fixtures['group-a'], correctedSeason.leagueRules);
+  assert.equal(correctedSeason.champions['group-a'].winner, rows[0].team.teamId);
+  assert.deepEqual(correctedSeason.fixtures['group-b'], archived.seasons.s12345.fixtures['group-b']);
+  assert.deepEqual(corrected.fixtures, {});
 });
