@@ -4,7 +4,7 @@ import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from '../../funct
 import { standings } from '../../functions/lib/league.js';
 import { useRegistrations, useTournament, useMyTeams } from '../hooks/useTournament';
 import { FixtureCard, shortDate, StandingsTable, teamName } from './League';
-import { LeagueGroups } from './LeagueGroups';
+import { GroupPlayerNames, LeagueGroups } from './LeagueGroups';
 import { canEnterScore, ScoreEntry } from './ScoreEntry';
 import { Message } from './UI';
 
@@ -156,7 +156,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
                       onMove={dueBy => act(() => service.moveFixture({ tierId: groupId, fixtureId: fixture.id, dueBy }), 'Deadline saved.')} />
                   ))}
                 </div>
-                {byes.map(team => <p key={team.teamId} className="group-schedule-bye">Bye · {teamName(team)}</p>)}
+                {byes.map(team => <p key={team.teamId} className="group-schedule-bye">Bye · <GroupPlayerNames team={teams.get(team.teamId)} /></p>)}
               </section>
             );
           })}

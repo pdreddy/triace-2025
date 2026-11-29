@@ -218,6 +218,11 @@ test('group schedules and score entry update only the selected group standings',
   await page.goto('/league?view=teams');
   await expect(roster).toContainText('Hidden Ace One Durga');
   await expect(roster).toContainText('Hidden Ace Two Durga');
+  await expect(roster.locator('strong')).toHaveText('Durga Kalavakolanu');
+  await page.getByRole('link', { name: 'Schedule A', exact: true }).click();
+  const home = page.locator('.group-fixture-side').filter({ hasText: 'Durga Kalavakolanu' }).first();
+  await expect(home.locator('strong')).toHaveText('Durga Kalavakolanu');
+  await expect(home).toContainText('Hidden Ace Two Durga');
 
   await captain.goto('/captain');
   await captain.getByLabel('Username').fill(login.username);
@@ -227,6 +232,8 @@ test('group schedules and score entry update only the selected group standings',
   await captain.getByRole('link', { name: 'Score entry', exact: true }).click();
   await captain.getByLabel('Fixture to score').selectOption({ index: 1 });
   const form = captain.getByRole('form', { name: /Score for/ });
+  await expect(form.getByLabel('Durga Kalavakolanu Doubles 1 pair')).toHaveValue('');
+  await expect(form.getByLabel('Durga Kalavakolanu Doubles 2 partner')).toBeDisabled();
   for (const field of await form.getByLabel(/Doubles 1 pair/).all()) await field.selectOption('captain+ace1');
   for (const field of await form.getByLabel(/Doubles 2 partner/).all()) await field.selectOption('ace1');
   const singles = form.getByRole('group', { name: 'Singles', exact: true });

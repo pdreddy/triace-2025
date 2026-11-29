@@ -1643,8 +1643,12 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .group-table abbr { text-decoration: none; }
 .group-table .num { font-variant-numeric: tabular-nums; }
 .group-table .group-roster-names { white-space: normal; }
-.group-roster-names > * { display: block; }
-.group-roster-names span { color: var(--muted); }
+.group-player-names { white-space: normal; }
+.group-player-names strong { font-weight: 800; }
+.group-player-names .group-ace-name { color: var(--muted); font-weight: 400; }
+.group-player-names:not(.stacked) .group-ace-name::before { content: " / "; }
+.group-player-names.stacked { display: block; min-width: 0; }
+.group-player-names.stacked .group-ace-name { display: block; font-size: .875em; }
 .group-fixture-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .group-fixture-summary .fixture-main { flex: 1 1 20rem; min-width: 0; }
 .group-fixture-summary .fixture-team { min-width: 0; overflow-wrap: anywhere; }

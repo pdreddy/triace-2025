@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GroupPlayerNames } from './LeagueGroups';
 import { Message } from './UI';
 import { playerName, teamName } from './leagueTeams';
 import { validateCourt, validateDoublesSet, validateMatchScore, matchResult, SCORE_ERRORS } from '../../functions/lib/scoring.js';
@@ -41,6 +42,7 @@ function LineupPicker({ team, value, onChange, format }) {
   return (
     <fieldset className="lineup">
       <legend>{label} lineup</legend>
+      {team?.groupSlot && <p className="small"><GroupPlayerNames team={team} /></p>}
       <label>Doubles 1 pair
         <select aria-label={`${label} Doubles 1 pair`} value={value.d1 ? value.d1.join('+') : ''} onChange={e => onChange({ d1: e.target.value.split('+'), d2Partner: '' })}>
           <option value="" disabled>Choose…</option>
@@ -159,6 +161,7 @@ export function ScoreForm({ fixture, teams, admin, onSubmit }) {
 
   return (
     <form className="score-form" onSubmit={submit} aria-label={`Score for ${homeName} v ${awayName}`}>
+      {!start?.lineups && <p className="small">Choose both teams’ lineups for this fixture. Court assignments appear after you select the Doubles 1 pair and Doubles 2 partner.</p>}
       <div className="lineups">
         {['home', 'away'].map(side => <LineupPicker key={side} team={side === 'home' ? home : away} format={format} value={lineups[side]} onChange={value => setLineups(old => ({ ...old, [side]: value }))} />)}
       </div>

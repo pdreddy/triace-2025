@@ -1,6 +1,17 @@
 import { groupIds, groupRoster, leagueGroups } from '../../functions/lib/leagueGroups.js';
 import { groupTeamCode } from './leagueTeams';
 
+export function GroupPlayerNames({ team, captain = <strong>{team.name}</strong>, stacked = false }) {
+  return (
+    <span className={stacked ? 'group-player-names stacked' : 'group-player-names'}>
+      {captain}
+      {[team.ace1Name, team.ace2Name].filter(Boolean).map((name, index) => (
+        <span className="group-ace-name" key={index}>{name}</span>
+      ))}
+    </span>
+  );
+}
+
 export function LeagueGroups({ teams }) {
   return (
     <div className="group-standings">
@@ -15,11 +26,7 @@ export function LeagueGroups({ teams }) {
                   const team = teams.get(teamId);
                   return <tr key={teamId}>
                     <td><b>{groupTeamCode(team)}</b></td>
-                    <td className="group-roster-names">
-                      <b>{team.name}</b>
-                      {team.ace1Name && <span>{team.ace1Name}</span>}
-                      {team.ace2Name && <span>{team.ace2Name}</span>}
-                    </td>
+                    <td className="group-roster-names"><GroupPlayerNames team={team} stacked /></td>
                   </tr>;
                 })}
               </tbody>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { canEnterScore, ScoreForm } from './ScoreEntry';
 import { groupTeamCode, playerName, teamName } from './leagueTeams';
+import { GroupPlayerNames } from './LeagueGroups';
 import { Icon } from './Icons';
 import { FORMATS, matchPlayers, playoffSpots, isOverdue, onTime } from '../../functions/lib/league.js';
 
@@ -13,9 +14,12 @@ const tally = matches => [matches.filter(m => m.winner === 'home').length, match
 
 function TeamLink({ team, winner, archived }) {
   if (!team) return <span className="fixture-team tbd">To be decided</span>;
-  if (archived) return <span className={`fixture-team${winner ? ' winner' : ''}`}>{teamName(team)}</span>;
-  if (team.groupSlot && !team.registrationId) return <span className={`fixture-team${winner ? ' winner' : ''}`}>{teamName(team)}</span>;
-  return <Link className={`fixture-team${winner ? ' winner' : ''}`} to={`/team/${team.registrationId || team.teamId}`}>{teamName(team)}</Link>;
+  const className = `fixture-team${winner ? ' winner' : ''}`;
+  const label = team.groupSlot ? <strong>{teamName(team)}</strong> : teamName(team);
+  const captain = archived || (team.groupSlot && !team.registrationId)
+    ? <span className={className}>{label}</span>
+    : <Link className={className} to={`/team/${team.registrationId || team.teamId}`}>{label}</Link>;
+  return team.groupSlot ? <GroupPlayerNames team={team} captain={captain} stacked /> : captain;
 }
 
 export function LeagueSeasonNav({ history = false }) {
@@ -122,7 +126,7 @@ export function StandingsTable({ rows, highlight = new Set(), rules, archived = 
           {rows.map(row => (
             <tr key={row.team.teamId} className={`${row.position <= spots ? 'qualify' : ''}${row.position === spots ? ' cutoff' : ''}${highlight.has(row.team.teamId) ? ' mine' : ''}`}>
               <td className="rank-cell">{row.position}</td>
-              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{group ? <><b>{groupTeamCode(row.team)}</b><small className="group-captain">{[teamName(row.team), row.team.ace1Name, row.team.ace2Name].filter(Boolean).join(' / ')}</small></> : archived ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}</td>
+              <td>{row.swappedBy && <span className="swap" title="Place changed by a challenge" aria-label="Place changed by a challenge">⇅ </span>}{group ? <><b>{groupTeamCode(row.team)}</b><small className="group-captain"><GroupPlayerNames team={row.team} /></small></> : archived ? <b>{teamName(row.team)}</b> : <Link to={`/team/${row.team.teamId}`}><b>{teamName(row.team)}</b></Link>}</td>
               <td className="num">{row.played}</td>
               <td className="num">{row.won}</td>
               <td className="num">{row.lost}</td>
