@@ -106,6 +106,10 @@ export const registerTeam = onCall(options, async request => {
 });
 export const saveConfiguration = onCall(options, async request => { await requireAdmin(request); return mutate(state => applyConfiguration(state, request.data)); });
 export const recalculateTiers = onCall(options, async request => { await requireAdmin(request); return mutate(state => applyRecalculation(state)); });
+export const groupRosterDrafts = onCall(options, async request => {
+  await requireAdmin(request);
+  return (await getDatabase().ref(paths.root).child('groupRosterDrafts').get()).val() || {};
+});
 export const generateFixtures = onCall(options, async request => { await requireAdmin(request); return mutate(state => applyGenerateFixtures(state, request.data)); });
 export const submitResult = onCall(options, async request => { requireAuth(request); const admin = await currentAdmin(request); return mutate((state, { now }) => applySubmitResult(state, request.data, request.auth.uid, admin, now)); });
 export const reviewResult = onCall(options, async request => { await requireAdmin(request); return mutate(state => applyReviewResult(state, request.data)); });

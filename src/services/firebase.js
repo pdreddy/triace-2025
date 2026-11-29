@@ -102,6 +102,7 @@ export function createFirebaseService() {
     register: withError(async payload => (await httpsCallable(functions, 'registerTeam')(payload)).data),
     saveConfiguration: withError(async payload => (await httpsCallable(functions, 'saveConfiguration')(payload)).data),
     recalculate: withError(async () => (await httpsCallable(functions, 'recalculateTiers')({})).data),
+    getGroupRosterDrafts: withError(async () => (await httpsCallable(functions, 'groupRosterDrafts')()).data),
     generateFixtures: withError(async payload => (await httpsCallable(functions, 'generateFixtures')(payload)).data),
     generatePlayoffs: withError(async payload => (await httpsCallable(functions, 'generatePlayoffs')(payload)).data),
     createPartnerPost: withError(async payload => (await httpsCallable(functions, 'createPartnerPost')(payload)).data),

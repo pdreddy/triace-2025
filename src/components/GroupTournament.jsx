@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from '../../functions/lib/leagueGroups.js';
 import { standings } from '../../functions/lib/league.js';
@@ -10,6 +10,25 @@ import { Message } from './UI';
 
 function GroupSetup({ groupId, schedule, onSave }) {
   const { teams, error, loading } = useRegistrations();
+  const { service } = useTournament();
+  const [savedNames, setSavedNames] = useState({});
+  const [rosterEdits, setRosterEdits] = useState({});
+  const [rosterPermission, setRosterPermission] = useState(false);
+  const [rosterLoading, setRosterLoading] = useState(false);
+  const [rosterError, setRosterError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setRosterLoading(true);
+    setRosterError('');
+    service.getGroupRosterDrafts().then(drafts => {
+      if (active) setSavedNames(drafts[groupId] || {});
+    }).catch(error => {
+      if (active) setRosterError(error.message);
+    }).finally(() => {
+      if (active) setRosterLoading(false);
+    });
+    return () => { active = false; };
+  }, [groupId, service]);
   const [start, setStart] = useState(schedule?.start || '');
   const [interval, setInterval] = useState(schedule?.intervalDays || 7);
   const [links, setLinks] = useState(schedule?.registrations || {});
@@ -18,10 +37,20 @@ function GroupSetup({ groupId, schedule, onSave }) {
     event.preventDefault();
     setBusy(true);
     try {
-      await onSave({
+      const edits = Object.fromEntries(Object.entries(rosterEdits).filter(([slot]) => !links[slot]).map(([slot, names]) =>
+        [slot, names.ace1Name?.trim() || names.ace2Name?.trim() ? { ace1Name: names.ace1Name?.trim(), ace2Name: names.ace2Name?.trim() } : null]
+      ));
+      const saved = await onSave({
         tierId: groupId, start, intervalDays: interval,
-        registrations: Object.fromEntries(Object.entries(links).filter(([, id]) => id))
+        registrations: Object.fromEntries(Object.entries(links).filter(([, id]) => id)),
+        rosterEdits: edits,
+        rosterPermission
       });
+      if (saved) {
+        setSavedNames(previous => ({ ...previous, ...edits }));
+        setRosterEdits({});
+        setRosterPermission(false);
+      }
     } finally {
       setBusy(false);
     }
@@ -55,6 +84,28 @@ function GroupSetup({ groupId, schedule, onSave }) {
             ))}
           </div>
         </details>
+        <details>
+          <summary>Player names for unlinked teams</summary>
+          <p className="small">Enter both Ace names for a team without a registration. The names appear publicly when Ace-name masking is off.</p>
+          <Message error>{rosterError}</Message>
+          <div className="group-setup-fields">
+            {groupRoster(groupId).filter(team => !links[team.teamId]).map(team => {
+              const names = rosterEdits[team.teamId] || savedNames[team.teamId] || {};
+              return <fieldset key={team.teamId} disabled={busy || rosterLoading || !!rosterError}>
+                <legend>{team.name}</legend>
+                {['ace1Name', 'ace2Name'].map((key, j) => <label key={key}>Ace {j + 1} name
+                  <input value={names[key] || ''} maxLength={80} onChange={event => setRosterEdits({
+                    ...rosterEdits, [team.teamId]: { ...names, [key]: event.target.value }
+                  })} />
+                </label>)}
+              </fieldset>;
+            })}
+          </div>
+          <label className="checkbox">
+            <input type="checkbox" checked={rosterPermission} onChange={event => setRosterPermission(event.target.checked)} />
+            <span>I have permission to publish the player names entered here.</span>
+          </label>
+        </details>
         <button className="button small" disabled={busy || loading || !!error}>{schedule ? 'Save group settings' : 'Generate group fixtures'}</button>
       </form>
     </details>
@@ -86,6 +137,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
     try {
       await operation();
       setFeedback({ message, view, groupId });
+      return true;
     } catch (error) {
       setFeedback({ message: error.message, error: true, view, groupId });
     }
@@ -119,7 +171,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
       {feedback?.view === view && feedback.groupId === groupId && <Message error={feedback.error}>{feedback.message}</Message>}
       {view === 'teams' && <>
         {admin && [...teams.values()].some(team => !team.registrationId) && <p className="small">
-          Some teams are missing registration links. Open Schedule A or Schedule B and use Captain access to link them.
+          To fill missing names, open Schedule A or Schedule B and link a registration or enter the player names.
         </p>}
         {admin && data.settings?.aceNameMaskingEnabled && <p className="small">
           Ace names are hidden by the masking setting in <Link to="/admin">Admin</Link>.

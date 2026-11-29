@@ -25,7 +25,7 @@ test('Champions tab shows Season 1 winners and runners-up for both tiers with fu
   await expect(goat.getByText('Yogesh')).toBeVisible();
   await expect(goat.locator('.runner-up')).toContainText('Team A2');
   await expect(rising.getByRole('heading', { name: 'Team A5' })).toBeVisible();
-  await expect(rising.getByText('Hari Mothkuri')).toBeVisible();
+  await expect(rising.getByText('Hari Mothukuri')).toBeVisible();
   await expect(rising.locator('.runner-up')).toContainText('Team B5');
   await expect(page.locator('.champ-season', { hasText: 'Season 1' }).locator('.winner-card')).toHaveCount(2);
 });
@@ -199,6 +199,11 @@ test('group schedules and score entry update only the selected group standings',
     if (group === 'A') {
       await page.getByText(/Captain access ·/).click();
       await page.getByLabel('Durga Kalavakolanu').selectOption(id);
+      await page.getByText('Player names for unlinked teams', { exact: true }).click();
+      const yogesh = page.getByRole('group', { name: 'Yogesh Dhadge', exact: true });
+      await yogesh.getByLabel('Ace 1 name').fill('Example Ace One');
+      await yogesh.getByLabel('Ace 2 name').fill('Example Ace Two');
+      await page.getByRole('checkbox', { name: /permission to publish/ }).check();
     }
     await page.getByRole('button', { name: 'Generate group fixtures' }).click();
     await expect(page.getByText('Group schedule saved.')).toBeVisible();
@@ -211,6 +216,9 @@ test('group schedules and score entry update only the selected group standings',
   const roster = page.getByRole('table', { name: 'Group A' }).getByRole('row', { name: /Durga Kalavakolanu/ });
   await expect(roster).toBeVisible();
   await expect(roster).not.toContainText('Hidden Ace One Durga');
+  await expect(page.getByRole('table', { name: 'Group A' })).not.toContainText('Example Ace One');
+  expect((await captain.request.get('/api/group-roster-drafts')).status()).toBe(403);
+  expect(await (await captain.request.get('/api/public')).text()).not.toContain('Example Ace One');
   await page.goto('/admin');
   await page.getByRole('checkbox', { name: 'Ace-name masking enabled' }).uncheck();
   await page.getByRole('button', { name: 'Save rule changes ↗' }).click();
@@ -218,6 +226,9 @@ test('group schedules and score entry update only the selected group standings',
   await page.goto('/league?view=teams');
   await expect(roster).toContainText('Hidden Ace One Durga');
   await expect(roster).toContainText('Hidden Ace Two Durga');
+  const manual = page.getByRole('table', { name: 'Group A' }).getByRole('row', { name: /Yogesh Dhadge/ });
+  await expect(manual).toContainText('Example Ace One');
+  await expect(manual).toContainText('Example Ace Two');
   await expect(roster.locator('strong')).toHaveText('Durga Kalavakolanu');
   await page.getByRole('link', { name: 'Schedule A', exact: true }).click();
   const home = page.locator('.group-fixture-side').filter({ hasText: 'Durga Kalavakolanu' }).first();

@@ -1658,3 +1658,11 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .group-fixture-side small { display: block; color: var(--muted); }
 .group-fixture-side.away { text-align: right; }
 .group-fixture-summary .status { border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; }
+@media (max-width: 760px) {
+  .tabs a, .nav-locked { min-width: 32px; }
+}
+@container topbar (max-width: 1260px) {
+  .tabs a, .nav-locked { padding-inline: 6px; }
+  .tabs { gap: 2px; }
+  .topbar-actions { gap: 5px; }
+}

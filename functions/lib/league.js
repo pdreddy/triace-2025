@@ -118,6 +118,20 @@ function generateGroupFixtures(current, payload) {
   assert(links.every(id => typeof id === 'string' && Object.hasOwn(state.registrations || {}, id) && !otherLinks.includes(id)) &&
     new Set(links).size === links.length, 'Each selected registration must exist and belong to only one group slot.');
 
+  if (payload.rosterEdits != null) {
+    assert(typeof payload.rosterEdits === 'object' && !Array.isArray(payload.rosterEdits), 'Choose roster edits by group slot.');
+    const drafts = { ...state.groupRosterDrafts?.[tierId] };
+    for (const [slot, names] of Object.entries(payload.rosterEdits)) {
+      assert(slots.has(slot), 'Choose a team slot in this group.');
+      if (names === null) { delete drafts[slot]; continue; }
+      assert(!registrations[slot] && payload.rosterPermission === true, 'Confirm permission to publish names for an unlinked team.');
+      assert(names && ['ace1Name', 'ace2Name'].every(key => typeof names[key] === 'string' && names[key].trim().length >= 2 && names[key].trim().length <= 80), 'Enter both Ace names, 2–80 characters each.');
+      drafts[slot] = { ace1Name: names.ace1Name.trim(), ace2Name: names.ace2Name.trim() };
+    }
+    state.groupRosterDrafts ||= {};
+    state.groupRosterDrafts[tierId] = drafts;
+  }
+
   const rounds = roundRobin(roster.map(team => team.teamId));
   if (!Object.keys(state.fixtures[tierId] || {}).length) {
     state.fixtures[tierId] = Object.fromEntries(rounds.flatMap((pairs, index) =>
@@ -620,6 +634,7 @@ export function applyManageSeason(current, payload, now = Date.now()) {
   state.archive ||= {};
   state.archive[id] = { registrations: state.registrations || {} };
   state.registrations = {}; state.tiers = {}; state.fixtures = {}; state.teamsByOwner = {};
+  delete state.groupRosterDrafts;
   for (const groupId of groupIds) if (state.schedules) delete state.schedules[groupId];
   state.season = { name, startedAt: now };
   return { state, result: { archived: id, season: state.season } };

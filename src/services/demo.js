@@ -25,6 +25,7 @@ export function createDemoService() {
     register: payload => request('register', payload),
     saveConfiguration: payload => request('configuration', payload),
     recalculate: () => request('recalculate', {}),
+    getGroupRosterDrafts: () => request('group-roster-drafts'),
     generateFixtures: payload => request('generate-fixtures', payload),
     generatePlayoffs: payload => request('generate-playoffs', payload),
     createPartnerPost: payload => request('partner-post', payload),

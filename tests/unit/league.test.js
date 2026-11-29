@@ -558,3 +558,22 @@ test('linked group rosters publish consented Ace names even when a registration 
   syncGroupRosterNames(state);
   assert.equal(state.schedules['group-a'].rosterNames, undefined);
 });
+
+test('manual group rosters require publication permission and remain private with masking enabled', async () => {
+  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const slot = 'group-a-1';
+  const names = { ace1Name: 'First Ace', ace2Name: 'Second Ace' };
+  const payload = { tierId: 'group-a', start: '2027-01-06', intervalDays: 7, rosterEdits: { [slot]: names } };
+  assert.throws(() => applyGenerateFixtures(initialState(), payload), /permission to publish/);
+  const state = applyGenerateFixtures(initialState(), { ...payload, rosterPermission: true }).state;
+  syncGroupRosterNames(state);
+  assert.deepEqual(state.groupRosterDrafts['group-a'][slot], names);
+  assert.equal(publicState(state).schedules['group-a'].rosterNames, undefined);
+  assert.equal(Object.hasOwn(publicState(state), 'groupRosterDrafts'), false);
+  state.settings.aceNameMaskingEnabled = false;
+  syncGroupRosterNames(state);
+  assert.equal(groupTeamIndex(publicState(state)).get(slot).ace2Name, names.ace2Name);
+  const cleared = applyGenerateFixtures(state, { ...payload, rosterEdits: { [slot]: null } }).state;
+  syncGroupRosterNames(cleared);
+  assert.equal(groupTeamIndex(publicState(cleared)).get(slot).ace2Name, undefined);
+});

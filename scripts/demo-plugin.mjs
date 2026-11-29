@@ -71,6 +71,8 @@ export function demoPlugin(env) {
         const safeUser = () => ({ uid: session.uid, admin: session.admin, anonymous: session.anonymous, ...(session.captain ? { captain: true } : {}), ...(session.email ? { email: session.email } : {}) });
         if (req.method === 'GET') {
           if (endpoint === '/session') return send(200, safeUser());
+          if (endpoint === '/group-roster-drafts') return session?.admin
+            ? send(200, state.groupRosterDrafts || {}) : send(403, { error: 'Administrator access is required.' });
           if (endpoint === '/public') return send(200, { ...publicState(state), ...(state.season1 ? { legacySeasons: { s1: state.season1 } } : {}) });
           if (endpoint === '/my-registration') { const reg = state.registrations?.[url.searchParams.get('teamId')]; return reg && session && (session.admin || isOwner(reg, session.uid)) ? send(200, reg) : send(403, { error: 'Only this team’s captain can read it.' }); }
           if (endpoint === '/partner-mine') return send(200, session ? Object.fromEntries(Object.entries(state.partnerPrivate || {}).filter(([, secret]) => secret.ownerUid === session.uid)) : {});
