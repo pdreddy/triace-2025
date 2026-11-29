@@ -1,3 +1,4 @@
+import { syncGroupRosterNames } from '../functions/lib/leagueGroups.js';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
@@ -28,11 +29,13 @@ export function demoPlugin(env) {
   async function initialize() {
     await mkdir(directory, { recursive: true, mode: 0o700 });
     try { state = JSON.parse(await readFile(file, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; state = initialState(); await writeFile(file, JSON.stringify(state), { mode: 0o600 }); }
+    syncGroupRosterNames(state);
   }
   const ready = initialize();
   function mutate(operation) {
     const job = queue.then(async () => {
       const { state: next, result } = operation(state), temporary = file + '.tmp';
+      syncGroupRosterNames(next);
       await writeFile(temporary, JSON.stringify(next), { mode: 0o600 }); await rename(temporary, file); state = next; return result;
     }); queue = job.catch(() => {}); return job;
   }

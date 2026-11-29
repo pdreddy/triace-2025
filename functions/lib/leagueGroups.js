@@ -39,10 +39,38 @@ export function groupRoster(groupId) {
   }));
 }
 
+export function publishedAceNames(registration, settings) {
+  if (settings?.aceNameMaskingEnabled !== false || registration?.rulesAccepted !== true) return {};
+  return {
+    ...(registration.ace1?.fullName && { ace1Name: registration.ace1.fullName }),
+    ...(registration.ace2?.fullName && { ace2Name: registration.ace2.fullName })
+  };
+}
+
+// The group may contain waitlisted teams that have no full public tier record.
+export function syncGroupRosterNames(state) {
+  for (const id of groupIds) {
+    const schedule = state?.schedules?.[id];
+    if (!schedule) continue;
+    const names = Object.fromEntries(groupRoster(id).flatMap(({ teamId }) => {
+      const registration = state.registrations?.[schedule.registrations?.[teamId]];
+      const published = publishedAceNames(registration, state.settings);
+      return Object.keys(published).length ? [[teamId, published]] : [];
+    }));
+    if (Object.keys(names).length) schedule.rosterNames = names;
+    else delete schedule.rosterNames;
+  }
+}
+
 export function groupTeamIndex(state) {
   const registered = new Map(Object.values(state.tiers || {}).flatMap(tier => Object.entries(tier.teams || {})));
   return new Map(groupIds.flatMap(id => groupRoster(id).map(team => {
-    const linked = state.schedules?.[id]?.registrations?.[team.teamId];
-    return [team.teamId, { ...registered.get(linked), ...team, registrationId: linked }];
+    const schedule = state.schedules?.[id];
+    const linked = schedule?.registrations?.[team.teamId];
+    const { ace1Name, ace2Name, ...tierTeam } = registered.get(linked) || {};
+    const names = state.settings?.aceNameMaskingEnabled !== false ? {} :
+      state.registrations ? publishedAceNames(state.registrations[linked], state.settings) :
+        schedule?.rosterNames?.[team.teamId] || { ace1Name, ace2Name };
+    return [team.teamId, { ...tierTeam, ...team, ...names, registrationId: linked }];
   })));
 }

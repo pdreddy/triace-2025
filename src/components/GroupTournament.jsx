@@ -117,7 +117,15 @@ export function GroupTournament({ view, group, onGroupChange }) {
         </div>
       )}
       {feedback?.view === view && feedback.groupId === groupId && <Message error={feedback.error}>{feedback.message}</Message>}
-      {view === 'teams' && <LeagueGroups teams={teams} />}
+      {view === 'teams' && <>
+        {admin && [...teams.values()].some(team => !team.registrationId) && <p className="small">
+          Some teams are missing registration links. Open Schedule A or Schedule B and use Captain access to link them.
+        </p>}
+        {admin && data.settings?.aceNameMaskingEnabled && <p className="small">
+          Ace names are hidden by the masking setting in <Link to="/admin">Admin</Link>.
+        </p>}
+        <LeagueGroups teams={teams} />
+      </>}
       {view === 'standings' && (
         <div className="group-standings">
           {groupIds.map((id, index) => {

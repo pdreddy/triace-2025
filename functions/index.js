@@ -1,3 +1,4 @@
+import { syncGroupRosterNames } from './lib/leagueGroups.js';
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
@@ -46,7 +47,7 @@ async function mutate(operation) {
     await new Promise((resolve, reject) => { listener = () => resolve(); root.on('value', listener, reject); });
     const transaction = await root.transaction(current => {
       attempts++;
-      try { if (attempts > 1) rootBytes = JSON.stringify(current ?? null).length; const result = operation(current, ctx); updateError = null; outcome = result.result; return result.state; }
+      try { if (attempts > 1) rootBytes = JSON.stringify(current ?? null).length; const result = operation(current, ctx); updateError = null; outcome = result.result; syncGroupRosterNames(result.state); return result.state; }
       catch (error) { updateError = error; return undefined; }
     }, undefined, false);
     if (!transaction.committed && updateError) throw updateError;

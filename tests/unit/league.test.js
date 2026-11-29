@@ -534,3 +534,27 @@ test('group tournament preserves separate schedules, scores, standings and archi
   assert.deepEqual(correctedSeason.fixtures['group-b'], archived.seasons.s12345.fixtures['group-b']);
   assert.deepEqual(corrected.fixtures, {});
 });
+
+test('linked group rosters publish consented Ace names even when a registration is waitlisted', async () => {
+  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const slot = 'group-a-1';
+  const state = {
+    settings: { aceNameMaskingEnabled: false },
+    tiers: { goat: { waitlist: { waitlisted: { teamId: 'waitlisted' } } } },
+    registrations: { waitlisted: { rulesAccepted: true, ace1: { fullName: 'Ace One', phone: 'private' }, ace2: { fullName: 'Ace Two' } } },
+    schedules: { 'group-a': { registrations: { [slot]: 'waitlisted' } } }
+  };
+  const visible = () => groupTeamIndex({ settings: state.settings, tiers: state.tiers, schedules: state.schedules }).get(slot);
+  syncGroupRosterNames(state);
+  assert.deepEqual(state.schedules['group-a'].rosterNames[slot], { ace1Name: 'Ace One', ace2Name: 'Ace Two' });
+  assert.equal(visible().ace2Name, 'Ace Two');
+  state.registrations.waitlisted.rulesAccepted = false;
+  syncGroupRosterNames(state);
+  assert.equal(visible().ace2Name, undefined);
+  state.registrations.waitlisted.rulesAccepted = true;
+  syncGroupRosterNames(state);
+  state.settings.aceNameMaskingEnabled = true;
+  assert.equal(visible().ace1Name, undefined);
+  syncGroupRosterNames(state);
+  assert.equal(state.schedules['group-a'].rosterNames, undefined);
+});
