@@ -39,7 +39,7 @@ The leaderboard is at `/rankings` (overall, singles or doubles; club filter; ver
   Ratings are worked out as of the latest match, so with no new matches they do not change.
 - Courts with an unknown player are skipped and reported, never guessed. Ratings stay between 1.0 and 16.5.
 - Parameters are versioned (`PPRC_PARAMS.version`); change them and recompute history, then re-import with
-  `node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url <url> --only pprcMaster --replace --write`
+  `node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url <url> --only pprcMaster,pprcClubs --replace --write`
   (it saves a backup of the old `pprcMaster` first and never touches `pprcClubs` or `clubs`).
 
 Triace's own ratings (`league.js` > `playerRatings`) call this same function. Players show **UTR singles / doubles** and

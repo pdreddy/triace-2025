@@ -3,7 +3,7 @@
 #   bash refresh-pprc.sh                 finds the KOC export and the multiclub key file by itself
 #   bash refresh-pprc.sh <export.json>   use this export file
 #   bash refresh-pprc.sh --dry-run       build and show the plan, write nothing
-# Only the pprcMaster part of multiclub-890ea is replaced (a backup is saved first). KOC's live data is never touched.
+# Only pprcMaster (ratings, players, history) and pprcClubs (the stored matches the admin UTR upload re-rates from) of multiclub-890ea are replaced; a backup is saved first. KOC's live data (clubs/koc) is never touched.
 set -uo pipefail
 cd "$(dirname "$0")"
 DB="https://multiclub-890ea-default-rtdb.firebaseio.com"
@@ -31,9 +31,9 @@ node scripts/migrate-pprc.mjs "$EXPORT" .local-migration scripts/migration/name-
 
 echo; echo "== 2/2 Load it into the database"
 if [ "$DRY" = 1 ]; then
-  GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url "$DB" --only pprcMaster
+  GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url "$DB" --only pprcMaster,pprcClubs
   echo; echo "Dry run only: nothing was written. Run without --dry-run to load it."
 else
-  GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url "$DB" --only pprcMaster --replace --write || fail "The import failed (see above)."
+  GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url "$DB" --only pprcMaster,pprcClubs --replace --write || fail "The import failed (see above)."
   echo; echo "Done. Open /pprc on the live site to check the players, ratings and badges."
 fi
