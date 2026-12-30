@@ -1,3 +1,4 @@
+import { syncGroupRosterNames } from '../functions/lib/leagueGroups.js';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
@@ -42,11 +43,13 @@ export function demoPlugin(env) {
       await writeFile(file, JSON.stringify(state), { mode: 0o600 });
     }
     if (env.TRAICE_DEMO_PROFILE === 'group-a' && !state.groupAPractice) throw new Error('This folder already contains another demo. Use the separate Group A data folder.');
+    syncGroupRosterNames(state);
   }
   const ready = initialize();
   function mutate(operation) {
     const job = queue.then(async () => {
       const { state: next, result } = operation(state), temporary = file + '.tmp';
+      syncGroupRosterNames(next);
       await writeFile(temporary, JSON.stringify(next), { mode: 0o600 }); await rename(temporary, file); state = next; return result;
     }); queue = job.catch(() => {}); return job;
   }
@@ -82,6 +85,8 @@ export function demoPlugin(env) {
         const safeUser = () => ({ uid: session.uid, admin: session.admin, anonymous: session.anonymous, ...(session.captain ? { captain: true } : {}), ...(session.player ? { player: true } : {}), ...(session.email ? { email: session.email } : {}) });
         if (req.method === 'GET') {
           if (endpoint === '/session') return send(200, safeUser());
+          if (endpoint === '/group-roster-drafts') return session?.admin
+            ? send(200, state.groupRosterDrafts || {}) : send(403, { error: 'Administrator access is required.' });
           if (endpoint === '/public') return send(200, { ...publicState(state), ...(state.season1 ? { legacySeasons: { s1: state.season1 } } : {}), ...(state.groupAPractice ? { ladderPractice: state.groupAPractice } : {}) });
           if (endpoint === '/my-registration') { const reg = state.registrations?.[url.searchParams.get('teamId')]; return reg && session && (session.admin || isOwner(reg, session.uid)) ? send(200, reg) : send(403, { error: 'Only this team’s captain can read it.' }); }
           if (endpoint === '/partner-mine') return send(200, session ? Object.fromEntries(Object.entries(state.partnerPrivate || {}).filter(([, secret]) => secret.ownerUid === session.uid)) : {});

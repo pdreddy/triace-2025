@@ -468,3 +468,112 @@ test('the public team record shows singles and doubles UTR for every player', ()
   assert.equal(pub.utrs.captain.singles, 600, 'in hundredths, like the counted UTR');
   assert.equal(pub.utrs.captain.doubles, null, 'a missing doubles UTR is null, not hidden');
 });
+
+test('group tournament preserves separate schedules, scores, standings and archived winners', () => {
+  let state = league(2);
+  const registration = Object.keys(state.registrations)[0];
+  state.registrations[registration].captainUid = 'captain0';
+  const date = { start: '2027-01-01', intervalDays: 7 };
+  const setupA = { tierId: 'group-a', ...date, registrations: { 'group-a-1': registration } };
+  state = applyGenerateFixtures(state, setupA).state;
+  assert.throws(() => applyGenerateFixtures(state, { tierId: 'group-b', ...date, registrations: { 'group-b-1': registration } }), /only one group slot/);
+  state = applyGenerateFixtures(state, { tierId: 'group-b', ...date }).state;
+  for (const id of ['group-a', 'group-b']) {
+    const fixtures = Object.values(state.fixtures[id]);
+    assert.equal(fixtures.length, 36);
+    assert.equal(new Set(fixtures.map(f => [f.home, f.away].sort().join(':'))).size, 36);
+    const byes = new Set();
+    for (let round = 1; round <= 9; round++) {
+      const inRound = fixtures.filter(f => f.round === round);
+      const players = new Set(inRound.flatMap(f => [f.home, f.away]));
+      assert.equal(players.size, 8);
+      const bye = Array.from({ length: 9 }, (_, i) => `${id}-${i + 1}`).find(slot => !players.has(slot));
+      byes.add(bye);
+      assert.ok(inRound.every(f => f.startsOn === inRound[0].startsOn && f.dueBy === inRound[0].dueBy));
+    }
+    assert.equal(byes.size, 9);
+  }
+  const fixture = Object.values(state.fixtures['group-a']).find(f => f.home === 'group-a-1');
+  const entry = { tierId: fixture.tierId, fixtureId: fixture.id, courts: result('home', 'home', 'home') };
+  const teams = [fixture.home, fixture.away].map(teamId => ({ teamId }));
+  assert.throws(() => applySubmitResult(state, entry, 'owner1'), /Only the captains/);
+  assert.throws(() => applySubmitResult(state, entry, 'owner0'), /Only the captains/);
+  assert.throws(() => applySubmitResult(state, entry, 'admin', true), /linked captain/);
+  state = applySubmitResult(state, entry, 'captain0').state;
+  assert.equal(standings(teams, state.fixtures['group-a'])[0].played, 0);
+  state = applyReviewResult(state, { ...entry, approve: true }).state;
+  assert.equal(standings(teams, state.fixtures['group-a'])[0].singlesDiff, 5);
+  assert.equal(state.fixtures['group-b'][fixture.id].status, 'scheduled');
+  state = applyGenerateFixtures(state, { ...setupA, start: '2027-01-08' }).state;
+  assert.equal(state.fixtures['group-a'][fixture.id].status, 'final');
+  for (const id of ['group-a', 'group-b']) {
+    for (const fixture of Object.values(state.fixtures[id])) {
+      if (fixture.status === 'final') continue;
+      const captain = `captain-${fixture.home}`;
+      state.registrations[captain] = { captainUid: captain };
+      state.schedules[id].registrations[fixture.home] = captain;
+      const pending = applySubmitResult(state, { tierId: id, fixtureId: fixture.id, courts: entry.courts }, captain).state;
+      state = applyReviewResult(pending, { tierId: id, fixtureId: fixture.id, approve: true }).state;
+    }
+  }
+  const renamed = applyManageSeason(state, { action: 'rename', name: 'Groups 2027' }).state;
+  const archived = applyManageSeason(renamed, { action: 'archive', name: 'Next season', confirm: 'Groups 2027' }, 12345).state;
+  assert.equal(archived.seasons.s12345.tierConfig['group-a'].name, 'Group A');
+  assert.ok(archived.seasons.s12345.champions['group-a'].winner.startsWith('group-a-'));
+  assert.equal(archived.seasons.s12345.tiers['group-a'].teams['group-a-4'].name, 'Anand Krishnamurthy');
+  assert.equal(archived.schedules['group-a'], undefined);
+  assert.deepEqual(archived.fixtures, {});
+  const correction = { ...entry, seasonId: 's12345', courts: result('away', 'away', 'away') };
+  assert.throws(() => applySubmitResult(archived, correction, 'captain0'), /Administrator access/);
+  const corrected = applySubmitResult(archived, correction, 'admin', true, 12346).state;
+  const correctedSeason = corrected.seasons.s12345;
+  assert.equal(correctedSeason.fixtures['group-a'][fixture.id].result.winner, 'away');
+  assert.equal(correctedSeason.fixtures['group-a'][fixture.id].result.correctedAt, 12346);
+  const rows = standings(Object.values(correctedSeason.tiers['group-a'].teams), correctedSeason.fixtures['group-a'], correctedSeason.leagueRules);
+  assert.equal(correctedSeason.champions['group-a'].winner, rows[0].team.teamId);
+  assert.deepEqual(correctedSeason.fixtures['group-b'], archived.seasons.s12345.fixtures['group-b']);
+  assert.deepEqual(corrected.fixtures, {});
+});
+
+test('linked group rosters publish consented Ace names even when a registration is waitlisted', async () => {
+  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const slot = 'group-a-1';
+  const state = {
+    settings: { aceNameMaskingEnabled: false },
+    tiers: { goat: { waitlist: { waitlisted: { teamId: 'waitlisted' } } } },
+    registrations: { waitlisted: { rulesAccepted: true, ace1: { fullName: 'Ace One', phone: 'private' }, ace2: { fullName: 'Ace Two' } } },
+    schedules: { 'group-a': { registrations: { [slot]: 'waitlisted' } } }
+  };
+  const visible = () => groupTeamIndex({ settings: state.settings, tiers: state.tiers, schedules: state.schedules }).get(slot);
+  syncGroupRosterNames(state);
+  assert.deepEqual(state.schedules['group-a'].rosterNames[slot], { ace1Name: 'Ace One', ace2Name: 'Ace Two' });
+  assert.equal(visible().ace2Name, 'Ace Two');
+  state.registrations.waitlisted.rulesAccepted = false;
+  syncGroupRosterNames(state);
+  assert.equal(visible().ace2Name, undefined);
+  state.registrations.waitlisted.rulesAccepted = true;
+  syncGroupRosterNames(state);
+  state.settings.aceNameMaskingEnabled = true;
+  assert.equal(visible().ace1Name, undefined);
+  syncGroupRosterNames(state);
+  assert.equal(state.schedules['group-a'].rosterNames, undefined);
+});
+
+test('manual group rosters require publication permission and remain private with masking enabled', async () => {
+  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const slot = 'group-a-1';
+  const names = { ace1Name: 'First Ace', ace2Name: 'Second Ace' };
+  const payload = { tierId: 'group-a', start: '2027-01-06', intervalDays: 7, rosterEdits: { [slot]: names } };
+  assert.throws(() => applyGenerateFixtures(initialState(), payload), /permission to publish/);
+  const state = applyGenerateFixtures(initialState(), { ...payload, rosterPermission: true }).state;
+  syncGroupRosterNames(state);
+  assert.deepEqual(state.groupRosterDrafts['group-a'][slot], names);
+  assert.equal(publicState(state).schedules['group-a'].rosterNames, undefined);
+  assert.equal(Object.hasOwn(publicState(state), 'groupRosterDrafts'), false);
+  state.settings.aceNameMaskingEnabled = false;
+  syncGroupRosterNames(state);
+  assert.equal(groupTeamIndex(publicState(state)).get(slot).ace2Name, names.ace2Name);
+  const cleared = applyGenerateFixtures(state, { ...payload, rosterEdits: { [slot]: null } }).state;
+  syncGroupRosterNames(cleared);
+  assert.equal(groupTeamIndex(publicState(cleared)).get(slot).ace2Name, undefined);
+});

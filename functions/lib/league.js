@@ -1,6 +1,7 @@
 // League play: round-robin fixtures, playoffs, captain score submissions with admin approval,
 // standings and player ratings. Like tournament.js, every apply* function takes the whole
 // tournament state and returns { state, result }.
+import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from './leagueGroups.js';
 import { computePprc } from './pprc.js';
 import { COURTS, validateCourt, cleanCourt, courtScoreText, SCORE_ERRORS, standings as scoreStandings, matchResult } from './scoring.js';
 import { addDays, roundStart, validateBuffers, calendarOf } from './calendar.js';
@@ -81,6 +82,7 @@ export function roundRobin(teamIds) {
 
 export function applyGenerateFixtures(current, payload) {
   const tierId = payload?.tierId;
+  if (groupIds.includes(tierId)) return generateGroupFixtures(current, payload);
   assert(typeof tierId === 'string' && Object.hasOwn(current?.tierConfig || {}, tierId), 'Choose an existing tier.');
   const existing = Object.values(current.fixtures?.[tierId] || {});
   assert(payload.replace === true || !existing.some(f => f.status !== 'scheduled' && f.status !== 'pending'), 'This tier already has submitted or final results. Confirm replacing the schedule to start again.');
@@ -96,6 +98,56 @@ export function applyGenerateFixtures(current, payload) {
   const schedule = payload.start ? validSchedule(payload) : state.schedules?.[tierId];
   if (schedule) { state.schedules ||= {}; state.schedules[tierId] = dateRounds(state.fixtures[tierId], schedule, calendarOf(state).playoffGapWeeks); }
   return { state, result: { tierId, fixtures: Object.keys(state.fixtures[tierId]).length, rounds: Math.max(0, teams.length - 1 + (teams.length % 2)) } };
+}
+
+function generateGroupFixtures(current, payload) {
+  const { tierId } = payload;
+  const roster = groupRoster(tierId);
+  assert(!Object.hasOwn(current?.tierConfig || {}, tierId), 'This group ID is already in use by a registration tier.');
+  const previous = current?.schedules?.[tierId];
+  const registrations = payload.registrations ?? previous?.registrations ?? {};
+  assert(registrations && typeof registrations === 'object' && !Array.isArray(registrations), 'Choose registrations by group slot.');
+  const state = structuredClone(current);
+  state.fixtures ||= {};
+  state.schedules ||= {};
+  const otherId = groupIds.find(id => id !== tierId);
+  const otherLinks = Object.values(state.schedules[otherId]?.registrations || {});
+  const slots = new Set(roster.map(team => team.teamId));
+  const links = Object.values(registrations);
+  assert(Object.keys(registrations).every(slot => slots.has(slot)), 'Choose a team slot in this group.');
+  assert(links.every(id => typeof id === 'string' && Object.hasOwn(state.registrations || {}, id) && !otherLinks.includes(id)) &&
+    new Set(links).size === links.length, 'Each selected registration must exist and belong to only one group slot.');
+
+  if (payload.rosterEdits != null) {
+    assert(typeof payload.rosterEdits === 'object' && !Array.isArray(payload.rosterEdits), 'Choose roster edits by group slot.');
+    const drafts = { ...state.groupRosterDrafts?.[tierId] };
+    for (const [slot, names] of Object.entries(payload.rosterEdits)) {
+      assert(slots.has(slot), 'Choose a team slot in this group.');
+      if (names === null) { delete drafts[slot]; continue; }
+      assert(!registrations[slot] && payload.rosterPermission === true, 'Confirm permission to publish names for an unlinked team.');
+      assert(names && ['ace1Name', 'ace2Name'].every(key => typeof names[key] === 'string' && names[key].trim().length >= 2 && names[key].trim().length <= 80), 'Enter both Ace names, 2–80 characters each.');
+      drafts[slot] = { ace1Name: names.ace1Name.trim(), ace2Name: names.ace2Name.trim() };
+    }
+    state.groupRosterDrafts ||= {};
+    state.groupRosterDrafts[tierId] = drafts;
+  }
+
+  const rounds = roundRobin(roster.map(team => team.teamId));
+  if (!Object.keys(state.fixtures[tierId] || {}).length) {
+    state.fixtures[tierId] = Object.fromEntries(rounds.flatMap((pairs, index) =>
+      pairs.map(([home, away], match) => {
+        const id = `r${String(index + 1).padStart(2, '0')}m${match + 1}`;
+        return [id, { id, tierId, round: index + 1, format: 'rr', home, away, status: 'scheduled' }];
+      })
+    ));
+  }
+  const schedule = validSchedule({ buffers: previous?.buffers, ...payload });
+  const unchangedDates = previous?.start === schedule.start && previous.intervalDays === schedule.intervalDays && payload.buffers == null;
+  state.schedules[tierId] = {
+    ...(unchangedDates ? previous : dateRounds(state.fixtures[tierId], schedule)),
+    registrations
+  };
+  return { state, result: { tierId, fixtures: Object.keys(state.fixtures[tierId]).length, rounds: rounds.length } };
 }
 
 function validSchedule(payload) {
@@ -248,10 +300,17 @@ function validLineups(lineups) {
 // A captain's submission waits for admin approval; an admin's entry is final straight away.
 export function applySubmitResult(current, payload, uid, isAdmin = false, now = Date.now()) {
   assert(typeof uid === 'string' && uid, 'Sign in before submitting a score.');
+  if (payload?.seasonId != null) return correctArchivedGroupResult(current, payload, isAdmin, now);
   const fixture = current?.fixtures?.[payload?.tierId]?.[payload?.fixtureId];
   assert(fixture, 'That fixture no longer exists.');
   assert(fixture.home && fixture.away, 'This playoff match is waiting for the earlier rounds.');
-  const owns = id => isOwner(current.registrations?.[id], uid);
+  const group = groupIds.includes(payload.tierId);
+  const owns = id => {
+    if (!group) return isOwner(current.registrations?.[id], uid);
+    const registrationId = current.schedules?.[payload.tierId]?.registrations?.[id];
+    return current.registrations?.[registrationId]?.captainUid === uid;
+  };
+  assert(!group || !isAdmin || ['submitted', 'final'].includes(fixture.status), 'A linked captain must submit the first score.');
   const side = owns(fixture.home) ? 'home' : owns(fixture.away) ? 'away' : null;
   assert(isAdmin || side, 'Only the captains of these two teams can submit this score.');
   assert(isAdmin || fixture.status !== 'final', 'This result is final. Ask the admin to correct it.');
@@ -269,6 +328,32 @@ export function applySubmitResult(current, payload, uid, isAdmin = false, now = 
     target.status = 'submitted';
   }
   return { state, result: { status: target.status } };
+}
+
+function groupChampion(teams, fixtures, rules) {
+  if (teams.length < 2 || !Object.values(fixtures).every(fixture => fixture.status === 'final')) return null;
+  const [winner, runnerUp] = standings(teams, fixtures, rules);
+  return { winner: winner.team.teamId, runnerUp: runnerUp.team.teamId };
+}
+
+function correctArchivedGroupResult(current, payload, isAdmin, now) {
+  assert(isAdmin, 'Administrator access is required to correct archived scores.');
+  const { seasonId, tierId, fixtureId } = payload;
+  assert(typeof seasonId === 'string' && Object.hasOwn(current?.seasons || {}, seasonId) && groupIds.includes(tierId), 'Choose an archived group season.');
+  const season = current.seasons[seasonId];
+  const fixture = season.fixtures?.[tierId]?.[fixtureId];
+  assert(!season.legacy && fixture?.status === 'final' && fixture.result, 'Choose a final archived group result.');
+  const { courts, matches, summary } = validCourts(fixture, payload.courts);
+  const lineups = validLineups(payload.lineups ?? fixture.result.lineups);
+  const state = structuredClone(current);
+  const archived = state.seasons[seasonId], fixtures = archived.fixtures[tierId];
+  fixtures[fixtureId].result = {
+    ...summary, courts, matches, ...(lineups ? { lineups } : {}),
+    approvedAt: fixture.result.approvedAt ?? now, correctedAt: now
+  };
+  const champion = groupChampion(tierTeams(archived, tierId), fixtures, archived.leagueRules);
+  if (champion) (archived.champions ||= {})[tierId] = champion;
+  return { state, result: { status: 'final' } };
 }
 
 export function applyReviewResult(current, payload, now = Date.now()) {
@@ -299,12 +384,19 @@ const resultTotals = result => {
 export function standings(teams, fixtures, rules = DEFAULT_LEAGUE_RULES) {
   const finals = Object.values(fixtures || {}).filter(f => isLeague(f) && f.status === 'final' && f.result).sort((a, b) => a.round - b.round || a.result.approvedAt - b.result.approvedAt);
   const byId = new Map(teams.map(t => [t.teamId, t])), form = new Map(teams.map(t => [t.teamId, []]));
+  const singles = new Map(teams.map(t => [t.teamId, 0]));
   for (const f of finals) {
     if (!byId.has(f.home) || !byId.has(f.away)) continue;
+    const score = f.result.perCourt?.s;
+    if (score) {
+      const difference = score.gamesHome - score.gamesAway;
+      singles.set(f.home, singles.get(f.home) + difference);
+      singles.set(f.away, singles.get(f.away) - difference);
+    }
     form.get(f.home).push(f.result.winner === 'home' ? 'W' : 'L'); form.get(f.away).push(f.result.winner === 'away' ? 'W' : 'L');
   }
   const table = scoreStandings(teams.map(t => t.teamId), finals.map(f => ({ home: f.home, away: f.away, status: 'final', result: resultTotals(f.result) })))
-    .map(row => ({ ...row, team: byId.get(row.teamId), played: row.matchesPlayed, won: row.wins, lost: row.losses, matchesWon: row.courtsWon, matchesLost: row.courtsLost, points: row.wins * (rules.pointsPerWin ?? 1), form: form.get(row.teamId).slice(-5) }));
+    .map(row => ({ ...row, team: byId.get(row.teamId), played: row.matchesPlayed, won: row.wins, lost: row.losses, matchesWon: row.courtsWon, matchesLost: row.courtsLost, singlesDiff: singles.get(row.teamId), points: row.wins * (rules.pointsPerWin ?? 1), form: form.get(row.teamId).slice(-5) }));
   return swapChallengers(table, fixtures).map((row, i) => ({ ...row, position: i + 1 }));
 }
 // A challenger who wins takes the challenged team's place and the two swap.
@@ -527,11 +619,23 @@ export function applyManageSeason(current, payload, now = Date.now()) {
     const final = fixtures['po-final'];
     if (final?.status === 'final') champions[tierId] = { winner: final[final.result.winner], runnerUp: final[final.result.winner === 'home' ? 'away' : 'home'] };
   }
+  const tierConfig = { ...state.tierConfig }, tiers = { ...state.tiers };
+  const groupTeams = groupTeamIndex(state);
+  groupIds.forEach((groupId, index) => {
+    if (!Object.keys(state.fixtures?.[groupId] || {}).length) return;
+    const teams = groupRoster(groupId).map(team => groupTeams.get(team.teamId));
+    tierConfig[groupId] = { name: leagueGroups[index].name, sortOrder: 100 + index, active: true };
+    tiers[groupId] = { teams: Object.fromEntries(teams.map(({ registrationId, ...team }) => [team.teamId, team])) };
+    const champion = groupChampion(teams, state.fixtures[groupId], rulesOf(state));
+    if (champion) champions[groupId] = champion;
+  });
   state.seasons ||= {};
-  state.seasons[id] = { id, name: season.name, startedAt: season.startedAt || null, archivedAt: now, tierConfig: state.tierConfig || {}, leagueRules: rulesOf(state), tiers: state.tiers || {}, fixtures: state.fixtures || {}, champions };
+  state.seasons[id] = { id, name: season.name, startedAt: season.startedAt || null, archivedAt: now, tierConfig, leagueRules: rulesOf(state), tiers, fixtures: state.fixtures || {}, champions };
   state.archive ||= {};
   state.archive[id] = { registrations: state.registrations || {} };
   state.registrations = {}; state.tiers = {}; state.fixtures = {}; state.teamsByOwner = {};
+  delete state.groupRosterDrafts;
+  for (const groupId of groupIds) if (state.schedules) delete state.schedules[groupId];
   state.season = { name, startedAt: now };
   return { state, result: { archived: id, season: state.season } };
 }
