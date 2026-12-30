@@ -9,13 +9,13 @@
 #   With --demo the app starts with sample registered teams and, if you gave --export, your real PPRC players and
 #   match history (served locally, nothing is read from or written to Firebase). --reset-demo starts the sample data again.
 # Options combine, e.g. bash check-local.sh --browser --demo
-# Settings (environment): BRANCH (default codex/tier-card-improvements), DIR (default: this folder if it is a Triace checkout, otherwise ./triace-2025),
+# Settings (environment): BRANCH (default codex/all-tournaments), DIR (default: this folder if it is a Triace checkout, otherwise ./triace-2025),
 #   REPO (default the GitHub repo), TRAICE_ADMIN_PASSWORD (demo admin password, default local-demo-password).
 # Needs: git and Node 24.12+ (<25) (https://nodejs.org). Works on macOS, Linux and Windows Git Bash/WSL.
 set -uo pipefail
 
 REPO="${REPO:-https://github.com/pdreddy/triace-2025.git}"
-BRANCH="${BRANCH:-codex/tier-card-improvements}"
+BRANCH="${BRANCH:-codex/all-tournaments}"
 # Run from inside a Triace checkout, it checks that checkout; otherwise it clones into ./triace-2025.
 if [ -z "${DIR:-}" ]; then if [ -d .git ] && grep -q '"name": "traice"' package.json 2>/dev/null; then DIR="."; else DIR="triace-2025"; fi; fi
 BROWSER=0; DEMO=0; EXPORT=""; RESET=0; REGS=""
