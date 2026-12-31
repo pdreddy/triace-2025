@@ -3,6 +3,7 @@
 //   private data the readPrivate callable (owner-scoped, supabase/functions/_shared/privateReads.js)
 //   saves        POST <project>/functions/v1/api/<name> (the Edge Function), with the signed-in person's token
 //   sign-in      Supabase Auth: the same usernames; a visitor is signed in anonymously, as before
+import { rolesOf } from '@pprc/core/roles.js';
 import { createClient } from '@supabase/supabase-js';
 import { loginIdentifier } from '@traice/core/admins.js';
 import { isPlayerEmail, playerLoginEmail } from '@ladder/core/playerAccount.js';
@@ -71,7 +72,7 @@ export function createSupabaseService({ url = env.VITE_SUPABASE_URL, anonKey = e
         try {
           let user = session.user;
           if (!user.is_anonymous) { const fresh = await auth.getUser(); user = fresh.data?.user || user; }      // ask Supabase for the admin right as it is now, not as the token last said
-          if (!stopped) callback({ uid: uidOf(user), email: user.email, admin: user.app_metadata?.admin === true, anonymous: user.is_anonymous === true, captain: isCaptainEmail(user.email), player: isPlayerEmail(user.email) });
+          if (!stopped) callback({ uid: uidOf(user), email: user.email, roles: rolesOf(user), admin: rolesOf(user).includes('admin'), anonymous: user.is_anonymous === true, captain: isCaptainEmail(user.email), player: isPlayerEmail(user.email) });
         } catch (error) { if (!stopped) onError(new Error(error.message)); }
       };
       const { data } = auth.onAuthStateChange((_event, session) => { setTimeout(() => apply(session), 0); });   // never await Supabase inside this callback

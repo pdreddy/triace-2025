@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLadderHost } from './host.jsx';
 import { completeRules } from '@ladder/core/config.js';
+import { rolesOf, canOrganise } from '@pprc/core/roles.js';
 
 const Context = createContext(null);
 const newOpId = () => (crypto.randomUUID ? crypto.randomUUID().replaceAll('-', '') : `${Date.now()}${Math.random().toString(36).slice(2)}`);
@@ -37,9 +38,9 @@ export function LadderProvider({ children }) {
   const value = useMemo(() => ({
     loading: index.loading || (!!seasonId && season.loading), error: index.error || season.error,
     seasons, seasonId, setSeasonId: setChosen, meta: seasonId ? seasons[seasonId] : null, season: season.value, rules: season.value?.rules?.values ? completeRules(season.value.rules.values) : null,
-    playerId, me: enrolled ? season.value.players[playerId] : null, signedIn, admin: user?.admin === true, identityLoading: signedIn && account.loading,
+    playerId, me: enrolled ? season.value.players[playerId] : null, signedIn, admin: canOrganise(rolesOf(user), 'ladder'), identityLoading: signedIn && account.loading,
     requests: requests.value || {}, notifications: notifications.value || {}, act, demo: service.ladderDemo || null
-  }), [index, season, account, requests, notifications, seasonId, playerId, enrolled, signedIn, user?.admin, act, service]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }), [index, season, account, requests, notifications, seasonId, playerId, enrolled, signedIn, user, act, service]);   // eslint-disable-line react-hooks/exhaustive-deps
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const useLadder = () => useContext(Context);

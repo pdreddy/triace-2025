@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TournamentProvider, useTournament } from './hooks/useTournament';
 import { RulesAccessProvider, useRulesAccess } from './hooks/useRulesAccess';
+import { rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { usePwa } from './hooks/usePwa';
 import { Message } from './components/UI';
 import { Icon } from './components/Icons';
@@ -98,7 +99,7 @@ function Layout() {
             <NavLink to="/partners" aria-label="Find a partner"><Icon name="partner" /><span className="tab-long">Find a partner</span><span className="tab-short">Partner</span></NavLink>
             <NavLink to="/rankings"><Icon name="ladder" /><span>Rankings</span></NavLink>
             <NavLink to="/champions"><Icon name="trophy" /><span>Champions</span></NavLink>
-            <NavLink className="admin-tab" to={user?.admin ? '/admin' : '/login'}><Icon name="shield" /><span>Admin</span></NavLink>
+            {user?.admin && <NavLink className="admin-tab" to="/admin"><Icon name="shield" /><span>Admin</span></NavLink>}
           </nav>}
           {module === 'ladder' && <nav aria-label="Ladder navigation" className="tabs">
             <NavLink to="/ladder" end><Icon name="ladder" /><span>Ladder</span></NavLink>
@@ -106,14 +107,14 @@ function Layout() {
             <NavLink to="/ladder/activity"><Icon name="bolt" /><span>Activity</span></NavLink>
             <NavLink to="/ladder/rules"><Icon name="rules" /><span>Rules</span></NavLink>
             <NavLink to="/ladder/2026"><Icon name="trophy" /><span>2026</span></NavLink>
-            {user?.admin && <NavLink to="/ladder/admin"><Icon name="shield" /><span>Admin</span></NavLink>}
+            {canOrganise(rolesOf(user), 'ladder') && <NavLink to="/ladder/admin"><Icon name="shield" /><span>Admin</span></NavLink>}
           </nav>}
           <div className="topbar-actions">
             <StatusPill mode={service.mode} connected={connected} online={online} />
             <ThemeToggle />
-            {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
+            {triace && user?.admin && <NavLink className="chip-button admin-chip" to="/admin" aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
             {user?.player && <NavLink className="chip-button" to="/ladder/matches" aria-label="My ladder"><Icon name="user" size={16} /><span>My ladder</span></NavLink>}
-            {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={'/login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}
+            {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={'/login'} aria-label={user?.captain ? 'My team' : 'Sign in'}><Icon name="user" size={16} /><span>{user?.captain ? 'My team' : 'Sign in'}</span></NavLink>}
             {canInstall && <button type="button" className="chip-button" aria-label="Install app" onClick={install}><Icon name="download" size={16} /><span>Install app</span></button>}
             {(user?.admin || user?.captain || user?.player) && <button type="button" className="chip-button" aria-label="Sign out" disabled={loggingOut} onClick={logout}><Icon name="logout" size={16} /><span>{loggingOut ? 'Signing out…' : 'Sign out'}</span></button>}
           </div>

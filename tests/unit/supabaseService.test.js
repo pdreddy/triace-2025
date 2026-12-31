@@ -75,7 +75,7 @@ test('a visitor is signed in anonymously; a person keeps their old uid and the a
   const staleToken = user({ app_metadata: { legacy_uid: 'cap_t1', admin: true } }), nowRemoved = user({ app_metadata: { legacy_uid: 'cap_t1' } });
   const second = setup({ fresh: nowRemoved }); const out = []; second.service.subscribeAuth(v => out.push(v), () => {});
   second.client.emit({ access_token: 't', user: staleToken }); await later();
-  assert.deepEqual(out.at(-1), { uid: 'cap_t1', email: 'a@captain.traice.local', admin: false, anonymous: false, captain: true, player: false });   // the token said admin; Supabase says no
+  assert.deepEqual(out.at(-1), { uid: 'cap_t1', email: 'a@captain.traice.local', roles: ['captain'], admin: false, anonymous: false, captain: true, player: false });   // the token said admin; Supabase says no
   const third = setup({ fresh: user({ id: 'uuid-9', email: 'maya@player.traice.local', app_metadata: { admin: true } }) }); const p = []; third.service.subscribeAuth(v => p.push(v), () => {});
   third.client.emit({ access_token: 't', user: user({ is_anonymous: false }) }); await later();
   assert.deepEqual([p.at(-1).uid, p.at(-1).admin, p.at(-1).player], ['uuid-9', true, true]);
