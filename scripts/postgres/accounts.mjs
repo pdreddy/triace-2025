@@ -50,7 +50,7 @@ export const loginsCsv = created => ['email,password,role', ...created.map(item 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2), loginsAt = args.indexOf('--logins');
-  const kocAt0 = args.indexOf('--koc-users'), file = args.find((arg, i) => !arg.startsWith('--') && i !== loginsAt + 1 && i !== kocAt0 + 1);
+  const kocAt0 = args.indexOf('--koc-users'), file = args.find((arg, i) => !arg.startsWith('--') && !(loginsAt >= 0 && i === loginsAt + 1) && !(kocAt0 >= 0 && i === kocAt0 + 1));
   if (!file) { console.error('Give the Firebase auth export file (see the top of this script).'); process.exit(2); }
   const kocAt = args.indexOf('--koc-users'), kocFile = kocAt >= 0 ? args[kocAt + 1] : null;
   const plan = planAccounts(JSON.parse(fs.readFileSync(file, 'utf8')), undefined, { kocUsers: kocFile ? JSON.parse(fs.readFileSync(kocFile, 'utf8')) : null });
