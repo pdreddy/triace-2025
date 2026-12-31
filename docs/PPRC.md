@@ -99,13 +99,13 @@ current PPRC figures privately and puts only this on the public tier list, team 
 
 *Refresh linked* re-reads the figures for every linked player (run it after new matches are rated). *Export for PPRC*
 downloads `triace-players.json`.
-Adding those players to the shared list is not scripted on Supabase yet (the old importer wrote to the previous database). Players already in PPRC are
+Adding those players to the shared list is not scripted (the old importer wrote to the previous database). Players already in PPRC are
 marked as playing in Triace; a player with only a first name needs a full name in the admin panel first.
 
 ## Uploading UTRs (admin → PPRC → "Update UTR from a file")
 Upload a CSV or JSON file (`name` or `first name` + `last name`, `singles`, `doubles`; a UTR export works as is). The page
 matches each name to a PPRC player, previews what changes (update / new / same / ambiguous / skipped) and saves nothing
-until you press Apply. Apply calls the `syncPprcUtr` function (not yet ported to Supabase: it needs the PPRC data as live tables first, see docs/SUPABASE_APP.md), which stores the new UTRs (with history under
+until you press Apply. Apply calls the `syncPprcUtr` function (on Supabase it rewrites the PPRC nodes the app reads; see docs/SUPABASE_APP.md), which stores the new UTRs (with history under
 `pprcMaster/utrHistory`), adds new full-name players, and recalculates every rating from the stored matches. Afterwards
 press "Refresh linked" so Triace's stored badges update.
 The full player list and each profile are public at `/pprc` and `/pprc/<id>`.

@@ -25,7 +25,7 @@ Every Cloud Function writes through one helper, `mutate(operation, path)`: read 
 | Partner board | createPartnerPost, expressInterest, closePartnerPost, markPartnerPicked, reopenPartnerPost | owner checks |
 | Ladder | ladderAction, ladderSweep (scheduled) | its own document; reads PPRC ratings from the typed tables |
 | Admin accounts | listAdmins, createAdmin, resetAdminPassword, removeAdmin | moves with phase D |
-| PPRC data | syncPprcUtr | re-rates from the typed tables, writes ratings |
+| PPRC data | syncPprcUtr | reads the PPRC nodes, applies the UTRs, re-rates, writes the nodes back (`write_pprc_nodes`) |
 | Backups | scheduledBackup, backupNow | Postgres backups plus a JSON dump of `app_state` |
 
 ## Not testable from the development sandbox
@@ -53,7 +53,7 @@ Nothing here deploys anything: sign-in (phase D) supplies `authenticate`, and th
 - **Still to do for this phase:** the Edge Function entry file that joins `supabaseAuthenticator`, `handle` and `readPrivate`; the account functions (create, reset and remove admin, captain login create and reset) on the Supabase Auth admin API; the browser sign-in screens. These need a Supabase project to try against, so they come with a staging run.
 
 ## Phase C and D, completed on the server side
-**Every Cloud Function except `syncPprcUtr` now has a Supabase version**, in `supabase/functions/_shared/` (`callables.js` simple table, `handlers.js` the rest, `dispatch.js` the single entry, `http.js` the envelope and CORS, `authAdmin.js` accounts, `auth.js` who is calling, `privateReads.js` owner-scoped reads). `supabase/functions-src/api.js` is the one Edge Function ("api"); `node scripts/build-edge.mjs` bundles it into `supabase/functions/api/index.js` (not committed). The browser calls `POST <project>/functions/v1/api/<name>` with `{"data": ...}`; private reads are the `readPrivate` callable.
+**Every callable now has a Supabase version, including `syncPprcUtr`**, in `supabase/functions/_shared/` (`callables.js` simple table, `handlers.js` the rest, `dispatch.js` the single entry, `http.js` the envelope and CORS, `authAdmin.js` accounts, `auth.js` who is calling, `privateReads.js` owner-scoped reads). `supabase/functions-src/api.js` is the one Edge Function ("api"); `node scripts/build-edge.mjs` bundles it into `supabase/functions/api/index.js` (not committed). The browser calls `POST <project>/functions/v1/api/<name>` with `{"data": ...}`; private reads are the `readPrivate` callable.
 
 | Firebase | Supabase |
 | --- | --- |
@@ -78,4 +78,4 @@ select cron.schedule('backup', '0 */6 * * *', $$ select take_backup() $$);
 - Backups lose the readable registrations `.txt` the Firebase version also wrote.
 
 ### Still to move
-`syncPprcUtr` (rewrites PPRC ratings; needs the PPRC player data as live Postgres tables rather than a Firebase copy) and everything in the browser (sign-in, writes, live updates) and in the removal of Firebase.
+Nothing is left to move. `syncPprcUtr` works on the PPRC nodes the app reads (`raw.firebase_nodes`, through `read_public` and `write_pprc_nodes`); the typed tables (`players`, `matches`, ...) are not updated by it and are rebuilt by re-running `bash migrate-postgres.sh`. Two admins uploading at the same moment: the later write wins. Not tested against a real Supabase.

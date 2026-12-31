@@ -14,7 +14,8 @@ const one = async (sql, params) => (await pool.query(sql, params)).rows[0].v;
 const env = {
   authAdmin: supabaseAuthAdmin({ url: get('SUPABASE_URL'), serviceKey: get('SUPABASE_SERVICE_ROLE_KEY') }),
   readPublic: path => one('select read_public($1) v', [path]),
-  takeBackup: () => one('select take_backup() v')
+  takeBackup: () => one('select take_backup() v'),
+  writePprc: nodes => one('select write_pprc_nodes($1::jsonb) v', [JSON.stringify(nodes)])
 };
 const options = { store: pgStore(pool), env, authenticate: withCronSecret(get('CRON_SECRET'), supabaseAuthenticator({ url: get('SUPABASE_URL'), anonKey: get('SUPABASE_ANON_KEY') })) };
 Deno.serve(request => handle(request, options));

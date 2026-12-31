@@ -179,3 +179,30 @@ test('the readPrivate endpoint returns only what the caller may see, through the
   assert.ok((await read('registrations', admin)).value[teamId]);
   assert.equal(await code(read('registrations', { uid: null })), 'unauthenticated');
 });
+
+
+test('syncPprcUtr updates a UTR, adds a new full-name player, re-rates, and refuses bad input, strangers and an empty list', async () => {
+  const { db, store } = await fresh();
+  const node = (path, value) => db.query('insert into raw.firebase_nodes (source, path, value) values ($1, $2, $3::jsonb)', ['multiclub-890ea', path, JSON.stringify(value)]);
+  const player = (id, name, s, d) => ({ name, nameKey: name.toLowerCase(), clubs: {}, seed: { singles: s, doubles: d } });
+  const env = { readPublic: async path => (await db.query('select read_public($1) v', [path])).rows[0].v, writePprc: async nodes => (await db.query('select write_pprc_nodes($1::jsonb) v', [JSON.stringify(nodes)])).rows[0].v };
+  const boss = { uid: 'admin-1', admin: true }, now = () => 1700000000000;
+  const call = (data, who = boss) => runCallable('syncPprcUtr', data, who, store, { env, now });
+  assert.equal(await code(call({ updates: [{ id: 'p_asha_rao', name: 'Asha Rao', singles: 7, doubles: 7 }] })), 'failed-precondition', 'nothing imported yet');
+  await node('/pprcMaster/players', { p_asha_rao: player('p_asha_rao', 'Asha Rao', 6, 6) });
+  await node('/pprcMaster/nameIndex', { 'asha rao': 'p_asha_rao' });
+  await node('/pprcClubs/koc', { seasons: {} });
+  const summary = await call({ updates: [{ id: 'p_asha_rao', name: 'Asha Rao', singles: 7.25, doubles: 6.5 }, { id: null, name: 'Ben Carter', singles: 5, doubles: null }] });
+  assert.equal(summary.updated, 1); assert.equal(summary.created, 1);
+  const master = await env.readPublic('pprcMaster');
+  assert.equal(master.players.p_asha_rao.seed.singles, 7.25);
+  assert.equal(master.players.p_asha_rao.seedSource, 'upload');
+  const newId = master.nameIndex['ben carter']; assert.ok(newId && master.players[newId], 'the new player is listed and indexed');
+  assert.deepEqual(master.players[newId].seed, { singles: 5, doubles: 5 });
+  assert.equal(master.utrHistory.p_asha_rao[now()].singles, 7.25);
+  assert.ok(master.ratings.p_asha_rao && master.ratings[newId], 'everyone is re-rated');
+  assert.equal(await code(call({ updates: [{ id: 'p_asha_rao', name: 'Asha Rao', singles: 99 }] })), 'invalid-argument');
+  assert.equal(await code(call({ updates: [] })), 'invalid-argument');
+  assert.equal(await code(call({ updates: [{ id: 'p_nobody_here', name: 'X', singles: 6 }] })), 'failed-precondition');
+  assert.equal(await code(call({ updates: [{ id: 'p_asha_rao', name: 'Asha Rao', singles: 6 }] }, { uid: 'u', admin: false })), 'permission-denied');
+});

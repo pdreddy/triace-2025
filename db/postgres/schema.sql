@@ -199,10 +199,25 @@ begin
   return v;
 end $$;
 
+-- Writes whole pprcMaster nodes (players, nameIndex, utrHistory, ratings, ...) after an admin's UTR upload. Service role only; the app's
+-- reads (read_public) see the change at once. The typed tables above are not touched: re-running the migration rebuilds them from these nodes.
+create or replace function write_pprc_nodes(p_nodes jsonb) returns int
+language plpgsql security definer set search_path = public, raw as $$
+declare k text; n int := 0;
+begin
+  for k in select jsonb_object_keys(p_nodes) loop
+    if k !~ '^[A-Za-z0-9_]+$' then raise exception 'bad node name: %', k; end if;
+    insert into raw.firebase_nodes (source, path, value) values ('multiclub-890ea', '/pprcMaster/' || k, p_nodes -> k)
+      on conflict (source, path) do update set value = excluded.value, loaded_at = now();
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
 -- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
-revoke all on function get_state(text), put_state(text, bigint, jsonb) from public;
+revoke all on function get_state(text), put_state(text, bigint, jsonb), write_pprc_nodes(jsonb) from public;
 do $$ begin
-  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup() to service_role; end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup(), write_pprc_nodes(jsonb) to service_role; end if;
   if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; end if;
 end $$;
 

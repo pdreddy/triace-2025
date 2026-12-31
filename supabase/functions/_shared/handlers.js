@@ -1,6 +1,7 @@
 // The callables that do more than "apply one operation": accounts, backups, the ladder, the one-off setup ones. Each is { auth, run } where
 // run({ data, caller, store, env, now, id }) returns the result or throws CallableError. Same behaviour as functions/index.js, function by function.
 //   env.authAdmin  account management (authAdmin.js)       env.readPublic(path)  a pprcMaster node       env.takeBackup()  the backup snapshot
+//   env.writePprc(nodes)  replaces whole pprcMaster nodes
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
@@ -10,6 +11,7 @@ import { applyWithdrawTeam, applySetCaptainLogin } from '@traice/core/league.js'
 import { validateLegacySeason } from '@traice/core/legacy.js';
 import { CallableError, ROOT_KEY, mutate } from './callables.js';
 import { AccountError, uidOf } from './authAdmin.js';
+import { applyUtrUpdates, validateUtrUpdates } from '@pprc/core/pprcSync.js';
 import { readPrivate } from './privateReads.js';
 
 export const LADDER_KEY = `${ROOT_KEY}/ladder`;
@@ -161,6 +163,21 @@ export const HANDLERS = {
   } },
 
   // Hourly, from the database scheduler (see docs/SUPABASE_APP.md): unanswered challenges and inactivity, for every running season.
+  // Admin: update PPRC players' UTRs from a file (the browser has already matched the names), then re-rate everyone from the stored matches.
+  // Writes only pprcMaster nodes; never touches the tournament documents. Two admins uploading at the very same moment: the later one wins.
+  syncPprcUtr: { auth: 'admin', run: async ({ data, env, now }) => {
+    let updates;
+    try { updates = validateUtrUpdates(data?.updates); } catch (error) { throw new CallableError('invalid-argument', error.message); }
+    const master = (await need(env, 'readPublic')('pprcMaster')) || {}, clubs = (await env.readPublic('pprcClubs')) || {};
+    const players = master.players || {}, nameIndex = master.nameIndex || {}, utrHistory = master.utrHistory || {};
+    if (!Object.keys(players).length) throw new CallableError('failed-precondition', 'The PPRC list has not been imported yet.');
+    const result = refuse(() => applyUtrUpdates({ pprcMaster: { players, nameIndex, ratings: master.ratings || {} }, clubs }, updates, { now: now() }));
+    const history = { ...utrHistory };
+    for (const [id, entries] of Object.entries(result.utrHistory)) history[id] = { ...(history[id] || {}), ...entries };
+    await need(env, 'writePprc')(JSON.parse(JSON.stringify({ players: { ...players, ...result.changedPlayers }, nameIndex: { ...nameIndex, ...result.newIndex }, utrHistory: history, ...result.derived })));
+    return result.summary;
+  } },
+
   ladderSweep: { auth: 'system', run: async ({ store, id, now }) => {
     const seasons = (await read(store, LADDER_KEY)).index?.seasons || {}, done = [];
     for (const [seasonId, season] of Object.entries(seasons)) if (season.status === 'active') { await ladderMutate(store, { action: 'sweep', seasonId }, { uid: 'system', system: true }, id(), now); done.push(seasonId); }
