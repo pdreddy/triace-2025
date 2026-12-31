@@ -75,6 +75,6 @@ Candidates, found by reading the code. Each gets a check before removal (grep fo
 
 - Step 1 and step 2 are done and tested (369 unit tests, 83 browser tests). A ladder organiser (`organiser:ladder`) may now run the ladder; an administrator may everywhere.
 - Step 3 (club shell) is done in the small form the code needed: the module switcher (All Formats), per-module tab rows and the phone bar already existed; now the Admin tab shows only to admins, the Ladder Admin tab to ladder organisers, and the sign-in chip says "Sign in" for everyone. Signed-in users carry `roles` in the browser.
-- Steps 4 and 5 (TRIACE tidy, TRIACE tidy, players and ladder screens) are NOT done: they are screen redesigns that need your eyes, so they were left for a session where you can review each one.
+- Step 4 (TRIACE tidy) is done in a small form: Schedule and Enter score are the front doors and point to the tier league view when it is running; the League subtabs stay for standings, tiers and groups. Step 5 (players and ladder screens) are NOT done: they are screen redesigns that need your eyes, so they were left for a session where you can review each one.
 - Step 6 (KOC move) needs your KOC data export; step 7 (go-live) needs your Supabase project. Neither was started.
 - Not yet built: a screen to give people roles (the `setRoles` call exists on the server only).

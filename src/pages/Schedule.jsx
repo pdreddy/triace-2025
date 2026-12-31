@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FixtureCard, shortDate, teamName } from '../components/League';
+import TierLeagueLink from '../components/TierLeagueLink';
 import { useGroups, groupLetter } from '../features/useGroups';
 import { groupIds } from '@traice/core/leagueGroups.js';
 
@@ -44,6 +45,7 @@ export default function Schedule() {
           </select>
         </div>
       </div>
+      <TierLeagueLink view="schedule" />
       {!ready && <div className="skeleton-list" aria-busy="true">{[0, 1].map(i => <div key={i} className="skeleton-card" />)}</div>}
       {ready && !all.length && <p className="notice">No fixtures yet. The organiser creates them in the admin, under League.</p>}
       {rounds.length > 0 && (

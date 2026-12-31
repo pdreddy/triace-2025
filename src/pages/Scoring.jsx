@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ScoreEntry, canEnterScore } from '../components/ScoreEntry';
+import TierLeagueLink from '../components/TierLeagueLink';
 import { useGroups, groupLetter } from '../features/useGroups';
 import { groupIds } from '@traice/core/leagueGroups.js';
 
@@ -22,6 +23,7 @@ export default function Scoring() {
         <h1>Enter score</h1>
         <p>{admin ? 'You can enter any match.' : signedIn ? 'You can enter your own team’s matches. Either captain can enter the score.' : 'Either captain can enter the score. Use your team password.'}</p>
       </header>
+      <TierLeagueLink view="score" />
       {!ready && <div className="skeleton-list" aria-busy="true"><div className="skeleton-card" /></div>}
       {ready && !signedIn && (
         <div className="card"><p>Sign in with your team login to enter a score.</p><Link className="button" to="/login">Captain sign in</Link></div>
