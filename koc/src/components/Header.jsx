@@ -148,6 +148,8 @@ export default function AppHeader() {
   return (
     <header className="app-header" data-testid="app-header">
       <div className="header-page-actions" aria-label="Page navigation">
+        {/* Player Home is the PPRC app outside /koc, so this is a plain link, not the KOC router. */}
+        <a href="/home" className="header-nav-btn all-formats" data-testid="header-all-formats" aria-label="All Formats">All Formats</a>
         {!isHome && !isPlayerHome && (
           <button type="button" className="header-nav-btn" onClick={goBack} data-testid="header-back-btn" aria-label="Go back">‹ Back</button>
         )}
@@ -169,7 +171,7 @@ export default function AppHeader() {
           <small>Tennis League</small>
         </span>
         <span className="header-logo-badge pprc-mark" aria-hidden="true">
-          <img src="/koc/logos/pprc-logo.svg" alt="" className="header-logo-img" />
+          <img src="/pprc-mark.webp" alt="" className="header-logo-img pprc-emblem" />
         </span>
       </Link>
 

@@ -8,6 +8,7 @@ import './styles/03-rescue.css';
 import './styles/04-auth.css';
 import './styles/05-schedule-standings.css';
 import './styles/06-rankings.css';
+import './styles/07-pprc.css';
 import App from './App';
 
 function isKnownExternalBrowserNoise(value = {}) {

@@ -28,3 +28,10 @@ test('Player Home opens KOC with a plain link, not the in-app router', () => {
   assert.match(read('src/features/modules.js'), /id: 'koc', name: 'KOC', path: '\/koc\/', status: 'active', external: true/);
   assert.match(read('src/features/home/PlayerHome.jsx'), /external \? <a href=\{to\}/);
 });
+test('KOC wears the PPRC look: PPRC emblem in its header, a link back to All Formats, PPRC surfaces', () => {
+  const header = read('koc/src/components/Header.jsx');
+  assert.match(header, /src="\/pprc-mark\.webp"/);
+  assert.match(header, /<a href="\/home"[^>]*aria-label="All Formats"/);
+  assert.match(read('koc/src/index.jsx'), /07-pprc\.css/);
+  assert.match(read('koc/src/styles/07-pprc.css'), /--paper:\s+#0e2033/);
+});
