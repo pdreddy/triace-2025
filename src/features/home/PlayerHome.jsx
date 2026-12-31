@@ -33,6 +33,7 @@ export default function PlayerHome() {
   return (
     <section className="page home">
       <header className="home-hero">
+        <img className="home-logo" src="/pprc-logo.webp" alt="Prosper Premier Racquet Club" width="260" height="163" />
         <p className="eyebrow">PPRC · All Formats</p>
         <h1>Player Home</h1>
         <p>Your next match starts here.</p>
