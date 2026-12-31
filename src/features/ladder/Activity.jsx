@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EmptyState, Message } from '../../components/UI';
+import { EmptyState, Message } from '@traice/ui';
 import { useLadder, useAction } from './LadderContext';
 import { entries, pointsBreakdown, POINT_LABELS } from './selectors';
 import { Chip, Form, Input, When, endOfDay, CategorySelect } from './ui';

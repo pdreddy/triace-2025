@@ -2,7 +2,7 @@
 // change atomically and writes the audit entry. Hiding this page from players is a convenience, not the protection.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EmptyState, Message } from '../../components/UI';
+import { EmptyState, Message } from '@traice/ui';
 import PprcLookup from '../../components/PprcLookup';
 import { useLadder, useLadderAdmin, useAction } from './LadderContext';
 import { standings, entries, isActive, exportCsv, STATUS_LABELS, verifiedLabel } from './selectors';

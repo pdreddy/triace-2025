@@ -14,7 +14,7 @@ test('there are packages to check', () => assert.ok(packages.length >= 2, packag
 for (const name of packages) {
   test(`packages/${name} imports only itself, Node built-ins and its declared dependencies`, () => {
     const dir = path.join(root, name), manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
-    const allowed = new Set([manifest.name, ...Object.keys(manifest.dependencies || {})]);
+    const allowed = new Set([manifest.name, ...Object.keys(manifest.dependencies || {}), ...Object.keys(manifest.peerDependencies || {})]);
     const problems = [];
     for (const file of walk(dir)) {
       const text = fs.readFileSync(file, 'utf8');

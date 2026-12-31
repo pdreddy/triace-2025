@@ -1,4 +1,4 @@
-import { EmptyState } from '../../components/UI';
+import { EmptyState } from '@traice/ui';
 import { useLadder } from './LadderContext';
 import { challengesOf, entries, isActive } from './selectors';
 import { ChallengeCard } from './ui';

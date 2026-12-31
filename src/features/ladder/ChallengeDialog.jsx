@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Icon } from '../../components/Icons';
-import { Message } from '../../components/UI';
+import { Icon, Message } from '@traice/ui';
 import { useLadder, useAction } from './LadderContext';
 import { challengeOption } from './selectors';
 

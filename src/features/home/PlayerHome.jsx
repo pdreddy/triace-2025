@@ -2,7 +2,7 @@
 // format's own service; formats that are not built yet are visibly disabled.
 import { Link } from 'react-router-dom';
 import { useTournament, useMyTeams } from '../../hooks/useTournament';
-import { Icon } from '../../components/Icons';
+import { Icon } from '@traice/ui';
 import { formatInZone } from '@ladder/core/time.js';
 import { MODULES } from '../modules';
 import { triaceSummary } from '../triace/summary';

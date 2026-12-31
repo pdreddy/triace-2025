@@ -7,8 +7,8 @@ Today only the first package is split out; the rest follow one at a time, each a
 packages/
   pprc/        @pprc/core      DONE   rating engine, names, rankings, badges, migration and UTR-sync logic
   ladder/      @ladder/core    DONE   ladder rules and engine, Ladder 2026 results reader, player-login helpers
-                               (screens in src/features/ladder move in after the ui package: they use 20 shared imports)
-  ui/          (next)                 shared components, icons and styles
+  ui/          @traice/ui      DONE   icons and the generic pieces (Message, Field, Stat, EmptyState, VerifiedSeal)
+  ladder web   (next)                 the ladder screens (src/features/ladder), once their app couplings are injected
   triace/      (later)                league, tiers, scoring, registration, partners
 src/           the web app (Vite + React): pages and the Firebase/demo services
 functions/     the Firebase backend: functions/index.js assembles the callables
@@ -38,6 +38,20 @@ point change, with the server deciding the time and the names), `time`, `results
 seasons) and `playerAccount`. It depends only on `@pprc/core`. A rule refusal is its own `ValidationError` (`errors.js`);
 the backend and the demo server recognise it by name. The `ladderAction` callable that wraps it in a transaction is still in
 `functions/index.js`, which assembles the callables.
+
+## @traice/ui (`packages/ui`)
+The icon set and the generic presentational pieces: `Icon`, `Message`, `Field`, `Stat`, `EmptyState`, `VerifiedSeal`.
+No data, routing or Firebase. `src/components/UI.jsx` and `Icons.jsx` re-export them so existing imports keep working;
+the ladder and home screens import `@traice/ui` directly. The Triace-specific pieces (`TeamCard`, `UtrMeter`, `PprcBadge`,
+`tierTone`) stay in the app.
+Known limit: these components use class names (`.message`, `.field`, `.stat`, `.empty-state`) from the app stylesheet
+`src/styles/app.css`, and its design tokens. Another project needs that stylesheet too, until those rules and the tokens
+are moved into the package.
+
+## What stops the ladder screens moving yet
+`src/features/ladder` still depends on the app for: `useTournament` / `useMyTeams` (the data and sign-in context),
+`PprcLookup`, the name decisions and the Ladder 2026 table (read as raw files by Vite). The next step injects these
+(context, lookup component and data passed in by the app) so the screens can live in a package.
 
 ## Rules the packages follow (checked by `tests/unit/packages.test.js`)
 A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `functions/`,

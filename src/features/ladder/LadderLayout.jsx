@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ResultCelebration from './ResultCelebration';
 import PracticeGuide from './PracticeGuide';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { EmptyState } from '../../components/UI';
+import { EmptyState } from '@traice/ui';
 import { useLadder } from './LadderContext';
 import { Chip } from './ui';
 

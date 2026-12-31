@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { EmptyState, Message } from '../../components/UI';
+import { EmptyState, Icon, Message } from '@traice/ui';
 import { useTournament } from '../../hooks/useTournament';
 import { useLadder, useAction } from './LadderContext';
 import { standings, challengeOption, challengesOf, isActive, verifiedLabel, entries, resultHighlights } from './selectors';
 import { ChallengeCard, Chip } from './ui';
-import { Icon } from '../../components/Icons';
 import ChallengeDialog from './ChallengeDialog';
 import { useRankMotion } from './useRankMotion';
 import TableResult, { RankTrail, ResultTag } from './TableResult';

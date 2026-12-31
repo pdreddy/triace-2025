@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Icon } from '../../components/Icons';
+import { Icon } from '@traice/ui';
 import { useLadder } from './LadderContext';
 
 export default function ResultCelebration({ challenge: c, onClose, onViewStandings }) {

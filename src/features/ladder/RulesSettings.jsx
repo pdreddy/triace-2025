@@ -1,7 +1,7 @@
 // Organizer-only: edit the season's rules. The form, its limits and its help text are generated from the shared
 // definition; validation here is the same function the server runs, and the server runs it again before saving.
 import { useEffect, useMemo, useState } from 'react';
-import { Message } from '../../components/UI';
+import { Message } from '@traice/ui';
 import { RULE_GROUPS, validateRules, diffRules, describeRules, completeRules } from '@ladder/core/config.js';
 import { useLadder, useAction } from './LadderContext';
 

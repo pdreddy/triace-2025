@@ -1,0 +1,13 @@
+{
+  "name": "@traice/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared presentational pieces: the icon set and the generic form and message components (Message, Field, Stat, EmptyState, VerifiedSeal). No data, no routing, no Firebase.",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

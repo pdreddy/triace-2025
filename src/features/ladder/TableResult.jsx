@@ -1,4 +1,4 @@
-import { Icon } from '../../components/Icons';
+import { Icon } from '@traice/ui';
 import { resultHighlights } from './selectors';
 
 export function RankTrail({ direction }) {

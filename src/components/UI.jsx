@@ -1,42 +1,10 @@
 import { Link } from 'react-router-dom';
 import { formatUtr, publicPprc } from '../../functions/lib/tournament.js';
-import { Icon } from './Icons';
+import { Icon, Message, Field, Stat, EmptyState, VerifiedSeal } from '@traice/ui';
+// The generic pieces live in the shared UI package; they are re-exported so the app's imports from this file keep working.
+export { Message, Field, Stat, EmptyState, VerifiedSeal };
 
 export const tierTone = id => (id === 'goat' ? 'goat' : id === 'rising' ? 'rising' : 'other');
-
-export function Message({ children, error = false }) {
-  if (!children) return null;
-  return <p className={`message${error ? ' error' : ''}`} role={error ? 'alert' : 'status'}>{children}</p>;
-}
-
-export function Field({ label, id, hint, ...props }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} {...props} />
-      {hint && <small className="field-hint">{hint}</small>}
-    </div>
-  );
-}
-
-export function Stat({ value, label, tone = '' }) {
-  return (
-    <div className={`stat ${tone}`}>
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
-  );
-}
-
-export function EmptyState({ icon = 'ball', title, children }) {
-  return (
-    <div className="empty-state">
-      <span className="empty-icon"><Icon name={icon} size={28} /></span>
-      <strong>{title}</strong>
-      {children}
-    </div>
-  );
-}
 
 // A combined-UTR scale drawn in SVG: every tier range is a band, the team's rating is the marker.
 // Tiers use hundredths, as stored ({ id, name, minCombinedUtr, maxCombinedUtr }).
@@ -64,14 +32,6 @@ export function UtrMeter({ tiers, value = 0 }) {
 export const utrPair = u => (u ? `${u.singles != null ? formatUtr(u.singles) : '—'} / ${u.doubles != null ? formatUtr(u.doubles) : '—'}` : '—');
 export const pprcPair = info => (info?.verified && info.singles != null ? `${info.singles.toFixed(2)} / ${info.doubles.toFixed(2)}` : 'NR');
 
-// The verified seal (a scalloped badge with a tick), as on social profiles.
-export function VerifiedSeal() {
-  return (
-    <svg className="verified-seal" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false">
-      <path fill="currentColor" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z" />
-    </svg>
-  );
-}
 // PPRC next to a UTR: the rating with the verified seal once the player has more than 5 rated matches, otherwise NR (not rated).
 export function PprcBadge({ info }) {
   const badge = info?.verified

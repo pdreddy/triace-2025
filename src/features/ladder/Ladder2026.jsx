@@ -7,8 +7,7 @@ import { ladderSeason } from '@ladder/core/results.js';
 import { playerIdFor } from '@pprc/core/pprc.js';
 import results from '../../../scripts/migration/ladder-2026.psv?raw';
 import decisions from '../../../scripts/migration/name-decisions.json';
-import { EmptyState } from '../../components/UI';
-import { Icon } from '../../components/Icons';
+import { EmptyState, Icon } from '@traice/ui';
 import { Chip } from './ui';
 
 const Player = ({ who, won }) => <Link className={`l26-player${won ? ' won' : ''}`} to={`/pprc/${playerIdFor(who.name)}`}>{who.name}</Link>;
