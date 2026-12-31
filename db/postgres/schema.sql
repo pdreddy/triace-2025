@@ -166,11 +166,29 @@ language sql stable security definer set search_path = public as $$
   where a.key = p_key
 $$;
 
+-- The shared PPRC player data (pprcMaster, pprcClubs) is public in Firebase. read_public('pprcMaster/players/p_uday_p') returns the node in
+-- exactly the shape Firebase's REST interface does, so the screens read it unchanged. Only those two roots can be asked for.
+create or replace function read_public(p_path text) returns jsonb
+language plpgsql stable security definer set search_path = public, raw as $$
+declare parts text[] := string_to_array(trim(both '/' from p_path), '/'); v jsonb;
+begin
+  if coalesce(parts[1], '') not in ('pprcMaster', 'pprcClubs') or exists (select 1 from unnest(parts) x where x = '' or x in ('__proto__')) then
+    raise exception 'not a public path: %', p_path using errcode = '42501';
+  end if;
+  if array_length(parts, 1) = 1 then
+    select jsonb_object_agg(substr(path, length(parts[1]) + 3), value) into v from raw.firebase_nodes where source = 'multiclub-890ea' and starts_with(path, '/' || parts[1] || '/');
+    return v;
+  end if;
+  select value into v from raw.firebase_nodes where source = 'multiclub-890ea' and path = '/' || parts[1] || '/' || parts[2];
+  if array_length(parts, 1) > 2 then v := v #> parts[3:]; end if;
+  return v;
+end $$;
+
 -- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
 revoke all on function get_state(text), put_state(text, bigint, jsonb) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text) to service_role; end if;
-  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text) to anon, authenticated; end if;
+  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; end if;
 end $$;
 
 -- Supabase serves the public schema through a REST API that anyone with the (public) anon key can call. Row-level security with no

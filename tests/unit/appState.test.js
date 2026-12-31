@@ -76,3 +76,19 @@ test('the Firebase tree splits into the root document and the ladder document; a
   assert.deepEqual((await loadAppState(db, docs, { replace: true })).loaded.length, 2);
   assert.equal((await pgStore(db).get('traice2_0')).state.settings.a, 1);
 });
+
+test('read_public returns PPRC nodes in the shape Firebase gives, at any depth, and refuses everything that is not PPRC data', async () => {
+  const db = new PGlite(), master = { players: { p_a: { name: 'A', clubs: { koc: true } } }, ratingHistory: { p_a: { 2026: { k1: { after: 4.1 } } } }, playerList: { p_a: { name: 'A', overall: 4 } } };
+  const raw = [...Object.entries(master).map(([k, value]) => ({ source: 'multiclub-890ea', path: `/pprcMaster/${k}`, value })), { source: 'multiclub-890ea', path: '/pprcClubs/koc', value: { seasons: { s3: { meta: { label: 'Season 3' } } } } },
+    { source: 'po-bid', path: '/pprcMaster/players', value: { p_evil: {} } }, { source: 'multiclub-890ea', path: '/accounts/u1', value: { email: 'secret' } }];
+  await loadAll(db, { rows: {}, raw });
+  const read = async path => (await db.query('select read_public($1) v', [path])).rows[0].v;
+  assert.deepEqual(await read('pprcMaster/players/p_a'), { name: 'A', clubs: { koc: true } });
+  assert.deepEqual(await read('/pprcMaster/ratingHistory/p_a/2026'), { k1: { after: 4.1 } });
+  assert.deepEqual(await read('pprcMaster/playerList'), { p_a: { name: 'A', overall: 4 } });
+  assert.deepEqual(Object.keys(await read('pprcMaster')).sort(), ['playerList', 'players', 'ratingHistory']);    // the whole root, one key per child
+  assert.equal(await read('pprcClubs/koc/seasons/s3/meta/label'), 'Season 3');
+  assert.equal(await read('pprcMaster/players/p_missing'), null);
+  assert.deepEqual(await read('pprcMaster/players'), { p_a: { name: 'A', clubs: { koc: true } } });             // only the multiclub source, never po-bid
+  for (const bad of ['accounts/u1', 'traice2_0', '', '//', 'pprcMaster//players', 'users']) await assert.rejects(read(bad), /not a public path/, bad);
+});

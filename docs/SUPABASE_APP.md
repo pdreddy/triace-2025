@@ -30,3 +30,8 @@ Every Cloud Function writes through one helper, `mutate(operation, path)`: read 
 
 ## Not testable from the development sandbox
 It cannot reach supabase.co. Everything is tested on real Postgres in memory (PGlite); the Edge Function wrappers, Supabase Auth and Realtime need a run against a Supabase project of yours (a staging project is recommended before production).
+
+## Phase B: the read path (built)
+- **SQL:** `public_state(key)` (tournament and ladder documents, allowlist) and `read_public(path)` (PPRC nodes in Firebase's exact shape; only `pprcMaster` and `pprcClubs`).
+- **App:** `src/services/supabaseReads.js`. With `VITE_DATA_SOURCE=supabase` (plus `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) the player data and the tournament and ladder reads come from Supabase, polled every 15 seconds. Sign-in and every write stay on Firebase, so the app then shows the last migration, not live edits. **For comparing the two sources only; do not run a tournament on it.**
+- **Check:** `node scripts/postgres/compare-reads.mjs --supabase-url https://<ref>.supabase.co --anon-key <anon key>` compares Firebase and Supabase for the player list, a sample of profiles, club meta and every public tournament node. Differences are expected only where Firebase changed since the last migration or fixes are not yet refreshed in Firebase.
