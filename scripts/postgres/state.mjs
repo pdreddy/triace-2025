@@ -21,3 +21,16 @@ export async function loadAppState(client, docs, { replace = false } = {}) {
   }
   return { loaded, kept };
 }
+
+// KOC's coins, XP and predictions (masterPprcUsers, walletTransactions, predictions) as the `koc/economy` document (@pprc/core/kocEconomy.js).
+// Keys are the Firebase uids, which moved accounts keep as legacy_uid. Returns null when the export has none of them.
+export function economyDoc(tree) {
+  const users = tree?.masterPprcUsers, wallet = tree?.walletTransactions, predictions = tree?.predictions;
+  if (!users && !wallet && !predictions) return null;
+  const doc = { users: {}, transactions: {}, predictions: {} };
+  for (const [uid, user] of Object.entries(users || {})) if (user && typeof user === 'object' && (user.coins !== undefined || user.xp !== undefined))
+    doc.users[uid] = { coins: Number(user.coins) || 0, xp: Number(user.xp) || 0, level: Number(user.level) || 1, updatedAt: Number(user.updatedAt) || 0 };
+  for (const [uid, list] of Object.entries(wallet || {})) doc.transactions[uid] = Object.values(list || {}).map(({ ts, ...t }) => t).sort((a, b) => (a.at || 0) - (b.at || 0)).slice(-200);
+  for (const [uid, list] of Object.entries(predictions || {})) doc.predictions[uid] = Object.fromEntries(Object.entries(list || {}).map(([id, { ts, ...p }]) => [id, p]));
+  return { key: 'koc/economy', state: doc };
+}

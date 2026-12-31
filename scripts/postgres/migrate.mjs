@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { transform, rawNodes } from './transform.mjs';
 import { loadAll, verify } from './load.mjs';
-import { splitState, loadAppState } from './state.mjs';
+import { splitState, loadAppState, economyDoc } from './state.mjs';
 
 const args = process.argv.slice(2), flag = name => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1]; };
 const dir = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--database-url') || '.local-migration';
@@ -33,7 +33,7 @@ if (dry) { const { PGlite } = await import('@electric-sql/pglite'); client = new
 else { const pg = (await import('pg')).default; client = new pg.Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } }); await client.connect(); close = () => client.end(); }
 try {
   await loadAll(client, { rows, raw }).catch(e => { throw Object.assign(e, { friendly: friendly(e) }); });
-  const state = await loadAppState(client, splitState(multiclub), { replace: args.includes('--replace-state') });
+  const state = await loadAppState(client, [...splitState(multiclub), ...others.map(([, tree]) => economyDoc(tree)).filter(Boolean).slice(0, 1)], { replace: args.includes('--replace-state') });
   const problems = await verify(client, rows);
   const { rows: bySeason } = await client.query(`select s.club_id, s.code, s.label, count(m.id)::int matches from seasons s left join matches m on m.season_id = s.id group by 1, 2, 3 order by 1, 2`);
   console.log(`${dry ? 'Dry run (in-memory Postgres)' : 'Loaded into Postgres'}:`);

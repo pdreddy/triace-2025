@@ -6,6 +6,7 @@ import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
 import { checkKocOps } from './kocAccess.js';
+import { applyPlaceBet, applySettle, lineupPlan, emptyEconomy } from '@pprc/core/kocEconomy.js';
 import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { applyRegistration, bootstrapState } from '@traice/core/tournament.js';
@@ -17,6 +18,7 @@ import { applyUtrUpdates, validateUtrUpdates } from '@pprc/core/pprcSync.js';
 import { readPrivate } from './privateReads.js';
 
 export const LADDER_KEY = `${ROOT_KEY}/ladder`;
+export const KOC_ECONOMY_KEY = 'koc/economy';
 const TEAM_ID = /^[a-zA-Z0-9_-]{16,80}$/;
 const refuse = (fn) => { try { return fn(); } catch (error) { throw new CallableError('failed-precondition', error.message); } };
 const pick = max => crypto.getRandomValues(new Uint32Array(1))[0] % max;          // unbiased enough for a 31-letter alphabet; never Math.random
@@ -41,6 +43,26 @@ const adminList = async authAdmin => (await authAdmin.list()).filter(user => use
   .map(user => ({ id: user.id, uid: uidOf(user), email: user.email || '', username: adminUsername(user.email), createdAt: Date.parse(user.created_at) || null, lastSignIn: Date.parse(user.last_sign_in_at) || null }))
   .sort((a, b) => a.username.localeCompare(b.username));
 const chosenAdmin = (data) => { const uid = data?.uid; if (typeof uid !== 'string' || !uid || uid.length > 128) throw new CallableError('invalid-argument', 'Choose an admin.'); return uid; };
+
+// What KOC's Cloud Functions did when data changed: a result settles the bets on it, a lineup change is checked and may reveal both lineups.
+async function kocTriggers(ops, { env, store, now }) {
+  if (!env.readKoc) return;
+  const at = (typeof now === 'function' ? now() : Date.now()), matches = new Set(), lineups = new Map();
+  for (const { path } of ops) {
+    const [, root, a, b] = path.split('/');
+    if (root === 'matches' && a) matches.add(a);
+    if (root === 'lineupSubmissions' && a && b) lineups.set(`${a}/${b}`, [a, b]);
+  }
+  for (const id of matches) {
+    const match = await env.readKoc(`koc_s3/matches/${id}`);
+    if (match) await mutate(store, KOC_ECONOMY_KEY, (state, ctx) => { const out = applySettle(state, id, match, ctx.now); return { state: out.state, result: out.settled }; }, { now });
+  }
+  for (const [scheduleId, teamId] of lineups.values()) {
+    const [after, fixture, teams, submissions] = await Promise.all([`lineupSubmissions/${scheduleId}/${teamId}`, `schedule/${scheduleId}`, 'teams', `lineupSubmissions/${scheduleId}`].map(p => env.readKoc(`koc_s3/${p}`)));
+    const plan = lineupPlan({ scheduleId, teamId, after, read: { fixture, teams: teams ?? {}, submissions: submissions ?? {} }, now: at });
+    if (plan.length) await env.writeKoc(plan);
+  }
+}
 
 // ---- ladder ----
 const pprcVerified = rating => ((rating?.played?.singles || 0) + (rating?.played?.doubles || 0) + (rating?.wins || 0) + (rating?.losses || 0)) > 0;
@@ -132,12 +154,28 @@ export const HANDLERS = {
   } },
 
   // KOC season writes (kocAccess.js says who may write what). Changes are applied together or not at all.
-  kocWrite: { auth: 'user', run: async ({ data, caller, env }) => {
+  kocWrite: { auth: 'user', run: async ({ data, caller, env, store, now }) => {
     if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in to change KOC data.');
     let ops;
     try { ops = checkKocOps(data?.ops, caller.roles ?? (caller.admin ? ['admin'] : []), caller.kocTeamId); }
     catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
-    return { written: await need(env, 'writeKoc')(ops) };
+    const written = await need(env, 'writeKoc')(ops);
+    await kocTriggers(ops, { env, store, now });   // what KOC's Cloud Functions did on a database change
+    return { written };
+  } },
+
+  // Coins: place a bet (server-authoritative, as the Cloud Function was) and read your own wallet. Needs a real account, not a visitor.
+  kocPlaceBet: { auth: 'user', run: async ({ data, caller, env, store, now }) => {
+    if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in first.');
+    const scheduleId = String(data?.scheduleId ?? '').trim(), readKoc = need(env, 'readKoc');
+    if (!/^[A-Za-z0-9_.:@-]{1,128}$/.test(scheduleId)) throw new CallableError('invalid-argument', 'Pick a team.');
+    const read1 = { fixture: await readKoc(`koc_s3/schedule/${scheduleId}`), teams: await readKoc('koc_s3/teams') };
+    const bet = (state, ctx) => { try { return applyPlaceBet(state, { ...data, uid: caller.uid }, read1, ctx.now); } catch (error) { throw error?.code ? new CallableError(error.code, error.message) : error; } };
+    return mutate(store, KOC_ECONOMY_KEY, bet, { now });
+  } },
+  kocWallet: { auth: 'user', run: async ({ caller, store }) => {
+    const economy = { ...emptyEconomy(), ...await read(store, KOC_ECONOMY_KEY) };
+    return { user: economy.users[caller.uid] ?? { coins: 0, xp: 0, level: 1 }, transactions: economy.transactions[caller.uid] ?? [], predictions: economy.predictions[caller.uid] ?? {} };
   } },
 
   // Every enabled account with its roles, for the roles screen. Never includes anything secret.

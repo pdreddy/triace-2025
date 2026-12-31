@@ -117,6 +117,8 @@ export function createSupabaseService({ url = env.VITE_SUPABASE_URL, anonKey = e
     listAdmins: () => call('listAdmins'),
     listAccounts: () => call('listAccounts'),
     kocWrite: ops => call('kocWrite', { ops }),
+    kocPlaceBet: payload => call('kocPlaceBet', payload),
+    kocWallet: () => call('kocWallet'),
     setRoles: payload => call('setRoles', payload),
     createAdmin: payload => call('createAdmin', payload),
     resetAdminPassword: payload => call('resetAdminPassword', payload),
