@@ -28,7 +28,7 @@ export default function TriaceHome() {
   ];
   return (
     <div className="triace-home">
-      <section className="hero">
+      <section className="court-hero">
         <Court />
         <div>
           <h1>TriAce Tennis</h1>

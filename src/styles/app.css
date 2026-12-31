@@ -57,6 +57,7 @@
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root:not([data-theme="dark"]) { color-scheme: light; }
+:root[data-theme="dark"] .topbar { background: #0b1f36; }
 
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -168,7 +169,7 @@ button, a, input, select, label { touch-action: manipulation; -webkit-tap-highli
   padding-top: env(safe-area-inset-top);
   /* The header is court blue in both themes; inside it the night palette applies, so chips and tabs read on it. */
   color-scheme: dark;
-  background: var(--court);
+  background: #173f7a;
   color: #fff;
   --surface: color-mix(in srgb, #fff 10%, transparent);
   --surface-2: color-mix(in srgb, #fff 16%, transparent);
@@ -178,7 +179,7 @@ button, a, input, select, label { touch-action: manipulation; -webkit-tap-highli
   --ink: #0b2244;
   border-bottom: 1px solid color-mix(in srgb, #000 25%, transparent);
 }
-.topbar-inner { display: flex; align-items: center; gap: 20px; min-height: 68px; padding: 8px var(--gutter); }
+.topbar-inner { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 8px var(--gutter); }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-family: var(--display); font-size: 30px; font-weight: 700; text-transform: uppercase; color: #fff; }
 .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 2px var(--lime); }
 .brand b { padding: 4px 7px; border-radius: 5px; font-size: 13px; line-height: 1; background: var(--lime); color: var(--ink); }
@@ -188,12 +189,12 @@ button, a, input, select, label { touch-action: manipulation; -webkit-tap-highli
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 6px 16px;
+  padding: 6px 11px;
   border-radius: 999px;
   font-family: var(--display);
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .03em;
   text-transform: uppercase;
   color: var(--muted);
   transition: color .15s, background .15s;
@@ -903,13 +904,16 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
   /* shell: no backdrop-filter here, it would trap the fixed tab bar */
   .topbar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .topbar-inner { min-height: 54px; padding: 6px var(--gutter); }
-  .brand { font-size: 24px; }
-  .brand img { width: 34px; height: 34px; }
+  .topbar-inner { gap: 8px; }
+  .brand { font-size: 19px; gap: 6px; }
+  .brand img { width: 30px; height: 30px; }
+  .all-formats span { display: none; }
+  .tabs a[href="/rankings"], .tabs a[href="/champions"] { display: none; }
   .status-pill { display: inline-flex; padding: 3px 9px; font-size: 11px; }
   .chip-button { min-height: 34px; padding: 4px 10px; }
   .chip-button span { display: none; }
   .tabs { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; justify-content: space-around; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: #07131ff2; }
-  .tabs a, .nav-locked { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 2px; border-radius: 12px; font-size: 13px; letter-spacing: .05em; }
+  .tabs a, .nav-locked { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 1px; border-radius: 12px; font-size: 10px; letter-spacing: .02em; }
   .tabs a.active { color: var(--lime); background: transparent; }
   main { padding-top: 12px; }
   .page-head { margin-bottom: 14px; }
@@ -1063,7 +1067,9 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 
   .tabs .admin-tab { display: none; }
   .admin-chip { display: inline-flex; }
-  .tabs a, .nav-locked { font-size: 11px; letter-spacing: .02em; }
+  .tabs a, .nav-locked { font-size: 10px; letter-spacing: 0; }
+  .topbar-inner > .all-formats svg { display: block; }
+  .topbar-inner > .all-formats span { display: none; }
   .lineups { grid-template-columns: 1fr; }
   .singles-check ul, .rules-grid, .slot-grid, .season-list, .team-edit-row { grid-template-columns: 1fr; }
   .fixture-top { flex-wrap: wrap; }
@@ -1639,7 +1645,7 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
    PPRC shell: Player Home and the Singles Ladder.
    Same navy surfaces and lime accent as TRIACE, with teal as the PPRC colour.
    ========================================================================= */
-:root { --teal: #2ec4b6; --teal-2: #7fe6dc; }
+:root { --teal: light-dark(#0f8a7e, #2ec4b6); --teal-2: light-dark(#0b6f66, #7fe6dc); }
 .topbar-inner > .all-formats { flex: none; white-space: nowrap; }
 .topbar-inner > .all-formats svg { display: none; }
 .topbar-inner > .all-formats span { display: inline; }
@@ -1815,7 +1821,7 @@ a.format-card:hover, a.format-card:focus-visible { transform: translateY(-3px); 
 
 /* All Formats shares the header with the tabs: between phone and desktop the tabs drop their icons so none is clipped,
    and on the narrowest phones the tab bar gives its side padding to the tabs so each stays a 32px tap target. */
-@media (min-width: 761px) and (max-width: 1240px) {
+@media (min-width: 761px) and (max-width: 1440px) {
   .tabs a svg, .nav-locked svg { display: none; }
   .tabs a, .nav-locked { padding: 6px 5px; font-size: 13px; letter-spacing: 0; }
   .tabs .admin-tab { display: none; }                       /* the shield chip beside Sign out does this job here */
@@ -2095,20 +2101,19 @@ a.format-card:hover, a.format-card:focus-visible { transform: translateY(-3px); 
 
 
 /* ---------- TRIACE home (the TriAce 2026 court) ---------- */
-.triace-home { margin: -20px calc(-1 * var(--gutter)) 0; }
-.triace-home > section:not(.hero) { padding: 0 var(--gutter); max-width: calc(1200px + 2 * var(--gutter)); margin-inline: auto; }
-.hero { position: relative; background: #0c2f63; color: #fff; overflow: hidden; margin-bottom: 20px; }
+.triace-home { margin-top: -20px; }
+.court-hero { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); position: relative; background: #0c2f63; color: #fff; overflow: hidden; margin-bottom: 20px; }
 .court-art { overflow: visible; position: absolute; right: 0; bottom: 0; height: 94%; width: 100%; }
-.hero > div { position: relative; max-width: 1200px; margin: 0 auto; min-height: 380px; padding: 34px var(--gutter); }
+.court-hero > div { position: relative; max-width: 1200px; margin: 0 auto; min-height: 380px; padding: 34px var(--gutter); }
 .court-names { font: 800 27px Archivo, sans-serif; font-stretch: 122%; letter-spacing: .04em; }
-.hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1; color: #fff; text-shadow: 0 2px 0 #0b2244; }
-.hero p { margin-top: 10px; font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px #0b2244; }
-.hero .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.court-hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1; color: #fff; text-shadow: 0 2px 0 #0b2244; }
+.court-hero p { margin-top: 10px; font-size: 18px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px #0b2244; }
+.court-hero .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .button.ball { background: var(--ball); border-color: var(--ball); color: #0b2244; }
 .button.ball:hover:not(:disabled) { background: #ecff8c; }
 .button.line { background: transparent; color: #fff; border: 1.5px solid #ffffffb0; box-shadow: none; }
 .button.line:hover:not(:disabled) { background: #ffffff22; }
-.hero :focus-visible { outline-color: var(--ball); }
+.court-hero :focus-visible { outline-color: var(--ball); }
 .progress { margin-bottom: 20px; }
 .progress b { font-size: 26px; font-weight: 800; }
 progress { appearance: none; width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: var(--line); display: block; margin-top: 6px; }
@@ -2122,8 +2127,20 @@ progress::-moz-progress-bar { background: light-dark(#4f8a3c, #d9f24b); }
 .tool-card p { font-size: 14px; }
 .theme-toggle { gap: 6px; }
 @media (max-width: 600px) {
-  .hero > div { min-height: 0; padding-top: 22px; padding-bottom: calc(62.5vw + 18px); }
+  .court-hero > div { min-height: 0; padding-top: 22px; padding-bottom: calc(62.5vw + 18px); }
   .court-art { height: auto; aspect-ratio: 8 / 5; }
 }
 @media (min-width: 601px) and (max-width: 1000px) { .court-art { width: 62%; height: 72%; } }
-@media (max-width: 350px) { .hero h1 { font-size: 33px; } }
+@media (max-width: 350px) { .court-hero h1 { font-size: 33px; } }
+
+/* The header must fit: Archivo is wider than the old condensed type, and Home was added to the tabs. */
+@media (min-width: 761px) and (max-width: 1440px) { .tabs .tab-long { display: none; } .tabs .tab-short { display: inline; } }
+.tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  .tabs { overflow: visible; }
+  .topbar-inner > .all-formats svg { display: block; }
+  .topbar-inner > .all-formats span { display: none; }
+  .topbar-inner > .all-formats { padding: 4px 9px; }
+}
+@media (min-width: 761px) and (max-width: 1440px) { .topbar-inner { gap: 8px; } .brand:not(.pprc) b { display: none; } }
