@@ -26,6 +26,15 @@ if [ "$DRY" = 0 ] && [ -z "${DATABASE_URL:-}" ]; then
 fi
 [ -d node_modules/pg ] || npm install >/dev/null || fail "npm install failed."
 
+# Catch the usual connection-string mistakes before connecting.
+if [ "$DRY" = 0 ]; then
+  DATABASE_URL=$(printf '%s' "$DATABASE_URL" | tr -d '[:space:]' | sed -E "s/^['\"]//; s/['\"]$//")
+  DB_USER=$(printf '%s' "$DATABASE_URL" | sed -E 's#^[a-z]+://([^:@/]+).*#\1#'); DB_HOST=$(printf '%s' "$DATABASE_URL" | sed -E 's#.*@([^:/?]+).*#\1#')
+  bad() { printf '\033[31m%s\033[0m\n' "$1"; echo "Fix it: rm $URL_FILE   then run this again and paste the corrected string."; exit 1; }
+  case "$DATABASE_URL" in *'['*|*']'*) bad "The connection string still has square brackets: [YOUR-PASSWORD] must be replaced by the real password, without brackets." ;; esac
+  case "$DB_HOST" in *pooler.supabase.com) case "$DB_USER" in postgres.*) ;; *) bad "On the Supabase pooler the user must be postgres.<project-ref> (yours is \"$DB_USER\"). Copy the Session pooler URI from Connect in the Supabase dashboard." ;; esac ;; esac
+fi
+
 # Console exports (koc2-20fb8-default-rtdb-export.json and friends) are the easiest source: no key files, nothing written to Firebase.
 EXPORTS=$(dirname "$(ls -t "$HOME"/Desktop/koc2-20fb8-default-rtdb-export.json "$HOME"/Desktop/*/koc2-20fb8-default-rtdb-export.json "$HOME"/Downloads/koc2-20fb8-default-rtdb-export.json "$HOME"/Downloads/*/koc2-20fb8-default-rtdb-export.json 2>/dev/null | head -1)" 2>/dev/null)
 [ -f "$EXPORTS/koc2-20fb8-default-rtdb-export.json" ] || EXPORTS=""

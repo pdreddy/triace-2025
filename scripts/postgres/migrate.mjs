@@ -19,11 +19,18 @@ if (!multiclub) { console.error(`No pg-multiclub.json in ${dir}. Run: node scrip
 const rows = transform(multiclub);
 const raw = [...rawNodes('multiclub-890ea', multiclub), ...others.flatMap(([source, tree]) => rawNodes(source, tree))];
 
+const friendly = e => ({
+  EINVALIDUSERINFO: 'Supabase rejected the user name. On the pooler it must be postgres.<project-ref>. Copy the Session pooler URI from Connect in the Supabase dashboard.',
+  '28P01': 'The password is wrong. Reset it in Supabase (Project settings, Database) and use it in the string, without brackets.',
+  ENOTFOUND: 'The host name was not found. Check the connection string, or try the Session pooler URI.',
+  ECONNREFUSED: 'The database refused the connection. Check the host and port (5432 for the Session pooler).'
+}[e.code] || (/EINVALIDUSERINFO/.test(e.message) ? 'Supabase rejected the user name. On the pooler it must be postgres.<project-ref>.' : null));
+
 let client, close = async () => {};
 if (dry) { const { PGlite } = await import('@electric-sql/pglite'); client = new PGlite(); }
 else { const pg = (await import('pg')).default; client = new pg.Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } }); await client.connect(); close = () => client.end(); }
 try {
-  await loadAll(client, { rows, raw });
+  await loadAll(client, { rows, raw }).catch(e => { throw Object.assign(e, { friendly: friendly(e) }); });
   const problems = await verify(client, rows);
   const { rows: bySeason } = await client.query(`select s.club_id, s.code, s.label, count(m.id)::int matches from seasons s left join matches m on m.season_id = s.id group by 1, 2, 3 order by 1, 2`);
   console.log(`${dry ? 'Dry run (in-memory Postgres)' : 'Loaded into Postgres'}:`);
@@ -32,4 +39,6 @@ try {
   console.log('Seasons:'); for (const s of bySeason) console.log(`  ${s.club_id}-${s.code}  ${s.label}: ${s.matches} matches`);
   if (problems.length) { console.log('\nCheck these:'); problems.forEach(p => console.log('  - ' + p)); }
   if (problems.some(p => !p.startsWith('warning:'))) process.exitCode = 1; else console.log('\nAll counts match.');
+} catch (e) {
+  console.error(`\nCould not load: ${e.friendly || e.message}${e.friendly ? `\n(${e.message})` : ''}\nNothing was changed in the database.`); process.exitCode = 1;
 } finally { await close(); }
