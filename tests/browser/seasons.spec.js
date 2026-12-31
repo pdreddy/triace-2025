@@ -241,7 +241,8 @@ test('group schedules and score entry update only the selected group standings',
   await captain.getByLabel('Username').fill(login.username);
   await captain.getByLabel('Password').fill(login.password);
   await captain.getByRole('button', { name: 'Sign in' }).click();
-  await expect(captain).toHaveURL(/\/league$/);
+  await expect(captain).toHaveURL(/\/home$/);
+  await captain.goto('/league');
   await captain.getByRole('link', { name: 'Score entry', exact: true }).click();
   await captain.getByLabel('Fixture to score').selectOption({ index: 1 });
   const form = captain.getByRole('form', { name: /Score for/ });

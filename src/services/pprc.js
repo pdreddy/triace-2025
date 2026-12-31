@@ -8,7 +8,7 @@ async function read(path) {
   if (!DEMO) return readPublic(rpc ||= createRpc(), path);
   const response = await fetch(`/pprc-db/${path}.json`);
   if (response.status === 404) throw new Error((await response.json().catch(() => ({}))).error || 'No local PPRC data.');
-  if (!response.ok) throw new Error(`Could not load player data (${response.status}).`);
+  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'The player data is not readable yet.' : `Could not load player data (${response.status}).`);
   return response.json();
 }
 

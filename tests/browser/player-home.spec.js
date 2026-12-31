@@ -7,7 +7,7 @@ test('Player Home lists the formats; TRIACE and Ladder open with All Formats alw
   await expect(page.getByRole('link', { name: /^Active KOC/ })).toHaveAttribute('href', '/koc/');   // KOC is its own page; the Coming Soon card (PO) is not a link
   await page.getByRole('link', { name: /Active TRIACE 2.0/ }).click();
   await expect(page).toHaveURL(/\/triace$/);
-  await expect(page.getByRole('link', { name: 'Traice 2.0 home' })).toBeVisible();    // TRIACE keeps its own brand
+  await expect(page.getByRole('link', { name: 'TriAce home' })).toBeVisible();    // TRIACE keeps its own brand
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
   await page.getByRole('link', { name: 'All Formats', exact: true }).click();
   await page.getByRole('link', { name: /Active Singles Ladder/ }).click();

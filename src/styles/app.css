@@ -2221,3 +2221,8 @@ progress::-moz-progress-bar { background: light-dark(#4f8a3c, #d9f24b); }
 .s26-seat + .s26-seat { border-top: 1px solid var(--line); }
 @media (min-width: 761px) { .s26-stages > div:not(:last-child) .s26-game::after { content: ""; position: absolute; left: 100%; top: 50%; width: 34px; border-top: 2px solid var(--line-2); } }
 @media (max-width: 760px) { .s26-stages { grid-template-columns: 1fr; gap: 16px; } .s26-order li { grid-template-columns: 40px 1fr; } .s26-pairs { grid-column: 2; line-height: 2.3; } .s26-minimum > b { font-size: 60px; } }
+/* The rules deck must fit each card without scrolling: normal-width headings keep the cards short. */
+
+
+.brand { min-height: 36px; min-width: 36px; }
+.screen-rules .site-foot { display: none; }
