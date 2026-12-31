@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PGlite } from '@electric-sql/pglite';
+import { transform } from '../../scripts/postgres/transform.mjs';
+import { loadAll, verify } from '../../scripts/postgres/load.mjs';
+
+// A small Firebase tree shaped like the live pprcMaster / pprcClubs: two clubs, three seasons, one match with a singles and a doubles court.
+const match = (id, ts, home, away) => ({ id, club: 'koc', season: 's3', stage: 'rr', ts, home: { name: 'Rudra Racquets', teamId: 'team1' }, away: { name: 'Court Conquerors', teamId: 'team9' }, source: { path: 'koc_s3/matches' },
+  courts: [{ label: 'Singles', type: 'singles', home: [home], away: [away], homeGames: 8, awayGames: 3, score: '8-3', winner: 'home' },
+           { label: 'Doubles 1', type: 'doubles', home: [home, 'p_c'], away: [away, 'p_d'], homeGames: 4, awayGames: 8, score: '4-8', winner: 'away' }] });
+const tree = () => ({
+  pprcClubs: {
+    koc: { meta: { name: 'KOC' }, seasons: {
+      s2: { meta: { label: 'Season 2' }, matches: { m0: { id: 'koc-s2--m0', ts: Date.UTC(2025, 5, 1), courts: [] } } },
+      s3: { meta: { label: 'Season 3' }, teams: { team1: { name: 'Rudra Racquets', abbreviation: 'RR', group: 'A', captain: 'p_a', players: ['p_a', 'p_c'] } },
+            matches: { k1: match('koc-s3--m1', Date.UTC(2026, 1, 1), 'p_a', 'p_b') } } } },
+    ladder: { seasons: { y2026: { meta: { label: 'Ladder 2026' }, matches: {} } } }
+  },
+  pprcMaster: {
+    meta: { algorithm: { version: 2, damping: 0.5 }, builtFrom: ['KOC2DB'] },
+    players: { p_a: { name: 'A One', nameKey: 'a one', clubs: { koc: true }, seedSource: 'utr' } },
+    ratings: { p_a: { singles: 4.2, doubles: 4.0, overall: 4.1, played: { singles: 6, doubles: 2 }, wins: 7, losses: 1, lastPlayed: Date.UTC(2026, 1, 1), seed: { singles: 3.5, doubles: 3.5 }, seasons: { koc_s3: { club: 'koc', season: 's3', courts: 8, wins: 7, losses: 1 } } } },
+    playerList: { p_a: { name: 'A One', clubs: ['koc'], utr: { singles: 4.0, doubles: 3.9 } }, p_b: { name: 'B Two', clubs: ['koc'], overall: 3.2 }, p_c: { name: 'C Three', clubs: ['koc'] }, p_d: { name: 'D Four', clubs: ['koc'] } },
+    ratingHistory: { p_a: { 2026: {
+      'koc-s3--m1_000': { club: 'koc', season: 's3', matchId: 'koc-s3--m1', type: 'singles', court: 'Singles', won: true, date: '2026-02-01', after: 4.1, change: 0.1, overall: 4.0, score: '8-3' },
+      'koc-s3--m1_001': { club: 'koc', season: 's3', matchId: 'koc-s3--m1', type: 'singles', court: 'Singles', won: true, date: '2026-02-08', after: 4.2, change: 0.1, overall: 4.1, score: '8-1' },
+      'koc-s3--m1_002': { club: 'koc', season: 's3', matchId: 'koc-s3--m1', type: 'doubles', court: 'Doubles 1', won: false, date: '2026-02-08', after: 4.0, change: 0, overall: 4.1, score: '4-8' } } } }
+  }
+});
+
+test('transform: seasons are per club, matches carry their courts and players', () => {
+  const r = transform(tree());
+  assert.deepEqual(r.seasons.map(s => s.id), ['koc-s2', 'koc-s3', 'ladder-y2026']);
+  assert.equal(r.seasons.find(s => s.id === 'ladder-y2026').year, 2026);
+  assert.equal(r.seasons.find(s => s.id === 'koc-s2').year, 2025);
+  assert.equal(r.matches.length, 2); assert.equal(r.match_courts.length, 2);
+  assert.equal(r.court_players.length, 6);
+  assert.deepEqual(r.teams.map(t => t.id), ['koc-s3:team1']); assert.equal(r.team_members.length, 2);
+  assert.equal(r.players.length, 4);
+  assert.equal(r.players.find(p => p.id === 'p_a').utr_singles, 4);
+  assert.equal(r.player_season_stats.length, 1);
+});
+
+test('the schema and loader run on real Postgres, are repeatable, and the counts check out', async () => {
+  const db = new PGlite(), rows = transform(tree());
+  await loadAll(db, { rows, raw: [{ source: 'po-bid', path: '/koc_s3/teams', value: { team1: { name: 'RR' } } }] });
+  assert.deepEqual(await verify(db, rows), []);
+  await loadAll(db, { rows, raw: [{ source: 'po-bid', path: '/koc_s3/teams', value: { team1: { name: 'RR' } } }] });   // a second run replaces, it does not double
+  assert.deepEqual(await verify(db, rows), []);
+  assert.equal((await db.query('select count(*)::int n from raw.firebase_nodes')).rows[0].n, 1);
+  const q = async sql => (await db.query(sql)).rows;
+  assert.deepEqual(await q("select label, n from (select s.label, count(m.id)::int n from seasons s left join matches m on m.season_id = s.id group by s.label) x order by label"), [{ label: 'Ladder 2026', n: 0 }, { label: 'Season 2', n: 1 }, { label: 'Season 3', n: 1 }]);
+  assert.deepEqual(await q("select court_type, as_of::text, rating_after::float r from season_end_ratings where player_id = 'p_a' order by court_type"), [{ court_type: 'doubles', as_of: '2026-02-08', r: 4 }, { court_type: 'singles', as_of: '2026-02-08', r: 4.2 }]);   // the season-end view takes the last change of each type
+  assert.deepEqual(await q("select raw->>'id' id from matches where id = 'koc-s3--m1'"), [{ id: 'koc-s3--m1' }]);   // the match is kept exactly as Firebase had it
+});
+
+test('verify reports a player id on a court that is not in the player list', async () => {
+  const db = new PGlite(), t = tree(); t.pprcClubs.koc.seasons.s3.matches.k1.courts[0].home = ['p_ghost'];
+  const rows = transform(t); await loadAll(db, { rows });
+  assert.match((await verify(db, rows)).join(), /player ids on courts are not in players/);
+});
+
+test('a failed load leaves the database as it was', async () => {
+  const db = new PGlite(), rows = transform(tree()); await loadAll(db, { rows });
+  const bad = { ...rows, matches: [{ id: 'x', season_id: 'no-such-season', raw: {} }] };
+  await assert.rejects(loadAll(db, { rows: bad }));
+  assert.equal((await db.query('select count(*)::int n from matches')).rows[0].n, 2);
+});
