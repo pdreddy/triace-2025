@@ -40,3 +40,14 @@ test('a verified player (more than 5 rated courts) carries the PPRC rating, othe
   assert.deepEqual(resolve('Hari', 'a5'), { name: 'Hari Mothukuri', id: 'p_hari_mothukuri', rating: 6.11, singles: 5.9, doubles: 6.3, verified: true });
   assert.deepEqual(resolve('Prashanth', 'zz'), { name: 'Prashanth Gourineni', id: 'p_prashanth_gourineni' });
 });
+
+test('settled decisions: Team B2 "Uday" is Uday P, and the two roster look-alikes are the existing players', async () => {
+  const { makeResolver: make } = await import('@pprc/core/nameResolver.js'), fs = await import('node:fs');
+  const decisions = JSON.parse(fs.readFileSync(new URL('../../scripts/migration/name-decisions.json', import.meta.url), 'utf8'));
+  const list = [{ id: 'p_uday_p', name: 'Uday P' }, { id: 'p_uday_katikala', name: 'Uday Katikala' }, { id: 'p_venu_sarvepalli', name: 'Venu Sarvepalli' }, { id: 'p_anand_krishnamurthy', name: 'Anand Krishnamurthy' }];
+  const resolve = make(list, decisions);
+  assert.equal(resolve('Uday', 'B2').id, 'p_uday_p');
+  assert.equal(resolve('uday', 'B2').id, 'p_uday_p');
+  assert.equal(resolve('Venu Servepalli').id, 'p_venu_sarvepalli');
+  assert.equal(resolve('Anand Krishnamoorthy').id, 'p_anand_krishnamurthy');
+});
