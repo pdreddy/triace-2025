@@ -13,6 +13,7 @@ import AppLadderHost from './features/AppLadderHost';
 import { LadderProvider } from '@ladder/web/LadderContext.jsx';
 import { NotFound } from './shell/NotFound.jsx';
 
+const Account = lazy(() => import('./pages/Account'));
 const Koc = lazy(() => import('./pages/Koc'));
 const PlayerHome = lazy(() => import('./features/home/PlayerHome'));
 const ComingSoon = lazy(() => import('./features/home/PlayerHome').then(m => ({ default: m.ComingSoon })));
@@ -87,6 +88,7 @@ function Layout() {
             </Route>
             <Route path="/ladder/2026" element={<AppLadderHost><Ladder2026 /></AppLadderHost>} />
             {MODULES.filter(m => m.status === 'soon').map(m => <Route key={m.id} path={m.path} element={<ComingSoon name={m.name} />} />)}
+            <Route path="/account" element={<Account />} />
             <Route path="/koc/*" element={<Koc />} />
             <Route path="/rules" element={<Rules />} />
             <Route path="/register" element={accepted ? <Register /> : <Navigate to="/rules" replace />} />

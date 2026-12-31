@@ -102,3 +102,82 @@ test('PostgreSQL API enforces roles, commits accounts with teams and revokes old
     1,
   );
 });
+
+test('organizer links one player account to the shared profile and TRIACE team', async (t) => {
+  const db = await localDatabase({
+    TRAICE_ADMIN_USERNAME: 'organizer',
+    TRAICE_ADMIN_PASSWORD: 'local-test-only-4321',
+  });
+  const server = createServer(express().use(createApi(db)));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await db.close();
+  });
+  await db.query(
+    `insert into raw.source_nodes(source,path,value) values ('multiclub-890ea','/pprcMaster/players',$1)`,
+    [JSON.stringify({ p_example: { name: 'Example Player' }, p_captain: { name: 'Captain Player' } })],
+  );
+  const base = 'http://127.0.0.1:' + server.address().port;
+  function client() {
+    let cookie = '';
+    return async (path, body, expected = 200, method = body ? 'POST' : 'GET') => {
+      const res = await fetch(base + path, {
+        method,
+        headers: { cookie, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      if (res.headers.get('set-cookie')) cookie = res.headers.get('set-cookie').split(';')[0];
+      const text = await res.text();
+      let value;
+      try {
+        value = JSON.parse(text);
+      } catch {
+        value = text;
+      }
+      assert.equal(res.status, expected, JSON.stringify(value));
+      return value;
+    };
+  }
+  const guest = client(),
+    admin = client(),
+    player = client();
+  await guest('/api/player-accounts', { action: 'list' }, 403);
+  await admin('/api/login', { username: 'organizer', password: 'local-test-only-4321' });
+  const made = await admin('/api/player-accounts', {
+    action: 'create',
+    username: 'example',
+    playerId: 'p_example',
+    triaceTeam: 'A1',
+  });
+  assert.equal(typeof made.password, 'string');
+  await admin('/api/player-accounts', { action: 'create', username: 'duplicate', playerId: 'p_example' }, 409);
+  await player('/api/player-login', { username: made.username, password: made.password });
+  const second = client();
+  await second('/api/player-login', { username: made.username, password: made.password });
+  await player('/api/change-password', { currentPassword: 'wrong', newPassword: 'new-password-123' }, 401);
+  await player('/api/change-password', { currentPassword: made.password, newPassword: 'new-password-123' });
+  assert.equal((await second('/api/session')).anonymous, true);
+  await second('/api/player-login', { username: made.username, password: made.password }, 401);
+  await second('/api/player-login', { username: made.username, password: 'new-password-123' });
+  assert.equal((await player('/api/session')).playerId, 'p_example');
+  assert.equal((await player('/api/triace/session')).role, 'A1');
+  await player('/api/triace/teams/A1', { balls: 3 }, 200, 'PATCH');
+  await player('/api/triace/teams/A2', { balls: 3 }, 403, 'PATCH');
+  await player('/api/player-accounts', { action: 'list' }, 403);
+  const reset = await admin('/api/player-accounts', { action: 'reset', uid: made.uid });
+  assert.equal((await player('/api/session')).anonymous, true);
+  await player('/api/player-login', { username: made.username, password: reset.password });
+  await admin('/api/player-accounts', { action: 'remove', uid: made.uid });
+  assert.equal((await player('/api/session')).anonymous, true);
+  await player('/api/player-login', { username: made.username, password: reset.password }, 401);
+  const registered = await admin('/api/register', team('captain-link-team-0001','Captain',600));
+  const captain = client();
+  await captain('/api/captain-login', registered.login);
+  const captainUid = (await captain('/api/session')).uid;
+  await admin('/api/player-accounts', {action:'link',uid:captainUid,playerId:'p_captain',triaceTeam:'B1'});
+  assert.equal((await captain('/api/session')).playerId,'p_captain');
+  assert.equal((await captain('/api/triace/session')).role,'B1');
+  await admin('/api/player-accounts', {action:'remove',uid:captainUid},404);
+});

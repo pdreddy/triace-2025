@@ -35,7 +35,18 @@ export async function getSession(db, token) {
     left join club_private.accounts a using(uid) where digest=$1 and expires>now() for share of s`,
     [digest(token)],
   );
-  return rows.length ? identity(rows[0]) : null;
+  if (!rows.length) return null;
+  const user = identity(rows[0]);
+  if (!user.anonymous) {
+    const { rows: links } = await db.query(
+      `select coalesce(l.player_id, a.state->'accounts'->>$1) as player_id
+      from app_state a left join club_private.player_links l on l.uid=$1
+      where a.key='traice2_0/ladder'`,
+      [user.uid],
+    );
+    if (links[0]?.player_id) user.playerId = links[0].player_id;
+  }
+  return user;
 }
 
 export async function rotate(db, token, account = { uid: 'guest_' + id() }) {
@@ -77,6 +88,35 @@ export async function login(db, token, role, payload, ip) {
   }
   await db.query('delete from club_private.attempts where bucket=$1', [bucket]);
   return rotate(db, token, user);
+}
+
+export async function changePassword(db, token, session, input) {
+  if (!session || session.anonymous) fail(401, 'Sign in before changing your password.');
+  const {
+    rows: [account],
+  } = await db.query('select * from club_private.accounts where uid=$1 for update', [session.uid]);
+  if (!account) fail(401, 'Your account is no longer available.');
+  const bucket = digest('password-change:' + account.uid);
+  const {
+    rows: [rate],
+  } = await db.query(
+    `insert into club_private.attempts as t values ($1,1,now()+interval '1 minute')
+    on conflict(bucket) do update set attempts=case when t.expires<now() then 1 else t.attempts+1 end,
+    expires=case when t.expires<now() then excluded.expires else t.expires end returning attempts`,
+    [bucket],
+  );
+  if (rate.attempts > 10) return { status: 429, body: { error: 'Too many attempts. Wait one minute.' } };
+  const old = String(input.currentPassword || '');
+  const checked = await derive(account.role === 'captain' ? normalizePassword(old) : old, account.salt, 64);
+  if (!timingSafeEqual(checked, Buffer.from(account.password_hash, 'hex')))
+    return { status: 401, body: { error: 'Current password is incorrect.' } };
+  const next = String(input.newPassword || '');
+  const normalized = account.role === 'captain' ? normalizePassword(next) : next;
+  if (normalized.length < 12 || normalized.length > 128)
+    fail(400, 'Use a password between 12 and 128 characters.');
+  await setAccount(db, account.uid, account.role, account.username, next);
+  await db.query('delete from club_private.attempts where bucket=$1', [bucket]);
+  return rotate(db, token, account);
 }
 
 export async function manageAdmins(db, endpoint, payload, actor) {

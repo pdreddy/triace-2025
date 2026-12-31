@@ -50,6 +50,18 @@ export async function ladderAction(db, payload, session, demo) {
     { uid: session.uid, admin: session.admin },
     { now: Date.now(), id: id() },
   );
+  if (action === 'enroll') {
+    const { rows } = await db.query('select uid from club_private.player_links where player_id=$1', [playerId]);
+    const uid = rows[0]?.uid;
+    if (uid && !out.state.accounts?.[uid] && !Object.values(out.state.accounts || {}).includes(playerId)) {
+      out.state = applyLadder(
+        out.state,
+        { action: 'link', uid, playerId, reason: 'Linked player account' },
+        { uid: session.uid, admin: true },
+        { now: Date.now(), id: id() },
+      ).state;
+    }
+  }
   await save(db, key, out.state);
   return out.result;
 }

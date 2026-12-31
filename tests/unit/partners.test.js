@@ -164,7 +164,7 @@ test('picked posts disappear from the board after two weeks', () => {
 });
 
 
-test('the first reply works after Firebase removes the empty interests object', () => {
+test('the first reply works after an empty interests object is dropped from storage', () => {
   const state = post(initialState(), player()).state;
   delete state.partnerPrivate.post_000001.interests;
   const { state: next, result } = applyExpressInterest(state, interest(), 'u2', 2000, 'int_0000001');

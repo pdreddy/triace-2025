@@ -17,6 +17,7 @@ export default function PlayerHome() {
         </div>
       </header>
       <nav className="club-links" aria-label="Club shortcuts">
+        {user?.playerId && <Link to={`/pprc/${encodeURIComponent(user.playerId)}`}><Icon name="user" size={18}/>My profile</Link>}
         <Link to="/rules"><Icon name="register" size={18}/>Team registration</Link>
         <Link to="/rankings"><Icon name="ladder" size={18}/>Rankings</Link>
         <Link to="/pprc"><Icon name="users" size={18}/>Player directory</Link>

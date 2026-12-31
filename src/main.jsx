@@ -2,7 +2,9 @@ try {
   document.documentElement.dataset.theme = localStorage.getItem('triace-theme') === 'dark' ? 'dark' : 'light';
 } catch { document.documentElement.dataset.theme = 'light'; }
 
-if (location.pathname === '/triace') location.replace('/triace/' + location.search + location.hash);
+const legacyPages = { '/schedule': 'schedule.html', '/scoring': 'scoring.html' };
+if (legacyPages[location.pathname]) location.replace('/triace/' + legacyPages[location.pathname] + location.search + location.hash);
+else if (location.pathname === '/triace') location.replace('/triace/' + location.search + location.hash);
 else if (location.pathname.startsWith('/triace/')) import('../triace/web/main.jsx');
 else import('./club.jsx');
 

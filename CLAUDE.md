@@ -21,12 +21,9 @@ caution over speed; for trivial tasks use judgment.
 - For multi-step work, state a short plan with a check for each step, and loop until the checks pass.
 
 ## This project
-- Web tooling needs Node 24.12+ (below 25); Cloud Functions run Node 22. Unit tests: `npm test`; build: `npm run build`.
-- One command to deploy: `bash ship.sh` (`--dry-run` first). PPRC data refresh: `bash refresh-pprc.sh`.
-- Code is split into packages under `packages/` (see `docs/ARCHITECTURE.md`): `@pprc/core` (PPRC engine), `@traice/core` (TRAICE tournament logic), `@ladder/core` (ladder engine), `@traice/ui` (shared icons and generic components) and `@ladder/web` (ladder screens; the app supplies their data through `src/features/AppLadderHost.jsx`). A package may import only itself and its declared dependencies. The backend is bundled by `scripts/build-functions.mjs` before every deploy; do not import `packages/` from inside `functions/` by relative path.
-- Brand: the PPRC logo (Prosper Premier Racquet Club: gold crown, crossed racket and paddle, PPRC, laurels) is the brand of every PPRC page. Original: `docs/brand/pprc-logo.png`; web copies `public/pprc-logo.webp` (full, with the club name: Player Home) and `public/pprc-mark.webp` (emblem only: the header badge on every non-TRAICE page). Use these for any logo or icon on a PPRC page; do not redraw or recolour them. The browser tab, home-screen and installed-app icons (`public/icon-*.png`) are the PPRC emblem too (how they were made: `docs/brand/README.md`). TRAICE pages keep the TRAICE logo (`public/traice-tennis.webp`).
-- Postgres copy (branch `codex/postgres`): `docs/POSTGRES.md`; `bash migrate-postgres.sh --dry-run`. Schema `db/postgres/schema.sql`, code `scripts/postgres/`. The app still runs on Firebase.
-- Moving the app to Supabase (branch `codex/supabase-app`): plan and phases in `docs/SUPABASE_APP.md`; shared state helper `@pprc/state`. Firebase stays the source of truth until the cutover phase.
-- Shared Firebase project `multiclub-890ea`: never read, write or expose `clubs/koc` (live KOC data). PPRC data lives under
-  `pprcMaster` and `pprcClubs`.
-- Name spellings are settled in `scripts/migration/name-decisions.json`; results and UTRs in `scripts/migration/`.
+- Use Node 24.12 or later in the 24.x series. Run `npm test`, `npm run build` and `npm run check:pwa`.
+- The active app serves React and its API from `server/start.js` using PostgreSQL. See `README.md`, `docs/ARCHITECTURE.md` and `docs/POSTGRES.md` for setup and migration.
+- `packages/` holds the shared PPRC rating, tournament, ladder and UI rules. Keep packages independent of the application and list their dependencies explicitly.
+- `triace/` contains the 2026 season screens and rules. Its server adapter uses the shared PostgreSQL database and checks the signed-in role on every write.
+- The Supabase Edge Function sources are retained from the merged source branch. The active Node app does not use them.
+- The PPRC logos and app icons live in `public/`. The TRIACE 2026 art is in `public/triace-logo.png` and `triace/web/components/Court.jsx`.

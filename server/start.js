@@ -7,7 +7,11 @@ const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:' + port).ori
 const store = postgres(process.env.DATABASE_URL);
 await store.transaction(async (db) => {
   const { rows } = await db.query("select key from app_state where key in ('traice2_0','traice2_0/ladder','koc','triace2026')");
-  if (rows.length !== 4) throw new Error('Run npm run db:setup before starting the club API.');
+  const { rows: [schema] } = await db.query(`select to_regclass('club_private.player_links') as player_links,
+    to_regclass('club_private.season_codes') as season_codes,
+    to_regclass('club_private.season_sessions') as season_sessions`);
+  if (rows.length !== 4 || !schema.player_links || !schema.season_codes || !schema.season_sessions)
+    throw new Error('Run npm run db:setup before starting the club API.');
 });
 const app = express();
 app.disable('x-powered-by');

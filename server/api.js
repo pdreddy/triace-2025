@@ -1,9 +1,10 @@
 import { triaceRequest } from './triace.js';
 import { readKoc, manageKoc } from './koc.js';
+import { managePlayers } from './players.js';
 import express from 'express';
 import { publicState, isOwner } from '@traice/core/tournament.js';
 import { document, save } from './database.js';
-import { getSession, login, rotate, manageAdmins, fail } from './auth.js';
+import { getSession, login, rotate, changePassword, manageAdmins, fail } from './auth.js';
 import { ladderAction } from './ladder.js';
 import { writeTournament } from './tournament.js';
 import { readPublic, syncRatings } from './ratings.js';
@@ -83,6 +84,7 @@ async function dispatch(db, req, demo) {
     return { body: await readKoc(db) };
   }
   if (endpoint === '/logout') return rotate(db, token);
+  if (endpoint === '/change-password') return changePassword(db, token, session, payload);
   if (demo && endpoint.startsWith('/ladder-demo-')) {
     const { DEMO_ROSTER, demoUid, seedDemoLadder } = await import('../scripts/ladder-dev-fixtures.mjs');
     const key = 'traice2_0/ladder';
@@ -99,6 +101,7 @@ async function dispatch(db, req, demo) {
     fail(403, 'Seed the local ladder first.');
   }
   if (endpoint === '/ladder-action') return { body: await ladderAction(db, payload, session, demo) };
+  if (endpoint === '/player-accounts') return { body: await managePlayers(db, payload, session) };
   if (session?.admin && endpoint.startsWith('/admin')) {
     const body = await manageAdmins(db, endpoint, payload, session.uid);
     if (endpoint === '/admin-reset' && body.uid === session.uid) {
@@ -135,7 +138,7 @@ export function createApi(store, { origin, demo = false } = {}) {
         if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object')
           fail(400, 'Expected a JSON object.');
       }
-      if (triace) return await triaceRequest(store,req,res,expected);
+      if (triace) return await triaceRequest(store, req, res, expected);
       const result = await store.transaction((db) => dispatch(db, req, demo));
       if (result.cookie)
         res.setHeader(
@@ -169,7 +172,9 @@ export function createApi(store, { origin, demo = false } = {}) {
             error.httpStatus || validation
               ? error.message
               : duplicate
-                ? 'That username is already in use.'
+                ? error.constraint === 'player_links_player_id_key'
+                  ? 'This player profile is already linked to another account.'
+                  : 'That username is already in use.'
                 : 'The request could not be completed.',
         }),
       );

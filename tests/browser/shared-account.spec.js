@@ -1,0 +1,51 @@
+import { test, expect } from './fixtures.js';
+import { groupAPractice, GROUP_A_PASSWORD } from '../../scripts/group-a-practice.mjs';
+
+test.use({ practiceProfile: 'group-a' });
+test('a signed-in player opens the shared profile and changes their password', async ({ page }) => {
+  const account = groupAPractice().accounts[0];
+  await page.goto('/player-login');
+  await page.getByLabel('Username', { exact: true }).fill(account.username);
+  await page.getByLabel('Password', { exact: true }).fill(GROUP_A_PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('link', { name: 'My profile' })).toHaveAttribute('href', `/pprc/${account.playerId}`);
+  await page.getByRole('link', { name: 'My account' }).click();
+  await page.getByLabel('Current password').fill(GROUP_A_PASSWORD);
+  await page.getByLabel('New password', { exact: true }).fill('new-player-password-2026');
+  await page.getByLabel('Confirm new password').fill('new-player-password-2026');
+  await page.getByRole('button', { name: 'Update password' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Password updated.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open my PPRC profile' })).toHaveAttribute('href', `/pprc/${account.playerId}`);
+});
+
+test('an organizer links a player to a profile and a TRIACE team', async ({ page }) => {
+  const data = groupAPractice();
+  const linkedIds = new Set(Object.values(data.ladder.accounts || {}));
+  const playerId = Object.keys(data.ladder.public[data.practice.seasonId].players).find(id => !linkedIds.has(id));
+  const player = data.pprc.pprcMaster.players[playerId];
+  await page.goto('/admin/login');
+  await page.getByLabel('Username or email').fill('reddi2026');
+  await page.getByLabel('Password', { exact: true }).fill('local-e2e-test-password');
+  await page.getByRole('button', { name: 'Sign in ↗' }).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await page.goto('/admin');
+  await page.getByRole('tab', { name: 'Admins', exact: true }).click();
+  const panel = page.getByRole('region', { name: 'Player accounts' });
+  await panel.getByLabel('Username', { exact: true }).fill('sharedplayer');
+  await panel.getByLabel('Find PPRC player').fill(player.name);
+  await panel.getByTestId('pprc-suggest').getByRole('button').filter({hasText: player.name}).first().click();
+  await panel.getByLabel('TRIACE captain access').selectOption('A1');
+  await panel.getByRole('button', {name:'Create player'}).click();
+  await expect(panel.getByLabel('Issued player username')).toHaveText('sharedplayer');
+  const password = await panel.getByLabel('Issued player password').innerText();
+  await page.getByRole('button', {name:'Sign out', exact:true}).click();
+  await page.goto('/player-login');
+  await page.getByLabel('Username', {exact:true}).fill('sharedplayer');
+  await page.getByLabel('Password', {exact:true}).fill(password);
+  await page.getByRole('button', {name:'Sign in',exact:true}).click();
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(page.getByRole('link', {name:'My profile'})).toHaveAttribute('href',`/pprc/${playerId}`);
+  await page.goto('/triace/');
+  await expect(page.getByRole('button', {name:'Team A1'})).toBeVisible();
+});

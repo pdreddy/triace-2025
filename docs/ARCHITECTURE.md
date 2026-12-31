@@ -27,3 +27,9 @@ Each mutation runs in a transaction on a single database connection. The server 
 The three application documents in `app_state` hold the tournament, singles ladder and KOC competitions. The `club_private` schema stores accounts, session token digests, login counters and operational snapshots. The typed history tables are an import-time view of club data. The player directory and profiles use the current PostgreSQL source documents. Rating uploads update these documents, while historical typed ratings are refreshed during an import.
 
 Use a dedicated database. The application database role needs access to private tables and application state. Browser clients never use this role. Keep HTTPS termination and the configured origin consistent. At a reverse proxy, apply per-client sign-in limits because the built-in limits use the server's immediate peer address.
+
+## Player accounts
+
+Administrators explicitly link a club player account to a PPRC profile in `club_private.player_links`. A player ID is unique to one linked account. An optional TRIACE team assignment grants that account the existing team-level score permissions. The server checks the account session and assignment on every request. It never infers access from player names. Ladder account links are updated when an already-enrolled player is linked, or when a linked player is enrolled.
+
+The PPRC singles and doubles values use the existing club rating engine and imported match history. TRIACE 2026 and KOC scores are not automatically added to the shared rating history yet.

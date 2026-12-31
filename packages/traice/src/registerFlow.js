@@ -1,6 +1,6 @@
 // Registering a team also creates the captain's login. A failure to create the login must never lose the registration:
 // the team is saved without a login (loginPending) and the admin can create it later with "Reset login".
-// Dependencies are passed in so the flow can be tested without Firebase.
+// Dependencies are passed in so the flow can be tested without Supabase.
 import { ValidationError } from './tournament.js';
 import { captainUid } from './captainAccount.js';
 

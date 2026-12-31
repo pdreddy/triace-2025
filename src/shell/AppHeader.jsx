@@ -40,6 +40,7 @@ function AppHeader({triace,module,accepted,path,user,service,connected,online,ca
           <div className="topbar-actions">
             <ThemeSwitch /><StatusPill mode={service.mode} connected={connected} online={online} />
             {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/admin/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
+            {(user?.player || user?.captain || user?.admin) && <NavLink className="chip-button" to="/account" aria-label="My account"><Icon name="user" size={16} /><span>Account</span></NavLink>}
             {user?.player && <NavLink className="chip-button" to="/ladder/matches" aria-label="My ladder"><Icon name="user" size={16} /><span>My ladder</span></NavLink>}
             {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={triace ? '/captain' : '/player-login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}
             {canInstall && <button type="button" className="chip-button" aria-label="Install app" onClick={install}><Icon name="download" size={16} /><span>Install app</span></button>}

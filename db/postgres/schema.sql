@@ -191,6 +191,38 @@ begin
   return v;
 end $$;
 
+-- Backups: a snapshot of every live document. take_backup() is called by the backupNow function and every 6 hours by the database scheduler
+-- (docs/SUPABASE_APP.md); the newest 80 are kept. Replaces the Cloud Storage copies the Firebase version made.
+create table if not exists app_state_backups (id bigserial primary key, taken_at timestamptz not null default now(), documents jsonb not null);
+create or replace function take_backup() returns jsonb language plpgsql security definer set search_path = public as $$
+declare docs jsonb; at timestamptz := now(); teams int;
+begin
+  select coalesce(jsonb_object_agg(key, jsonb_build_object('revision', revision, 'state', state)), '{}'::jsonb) into docs from app_state;
+  if docs = '{}'::jsonb then raise exception 'There is nothing to back up yet.' using errcode = 'P0001'; end if;
+  insert into app_state_backups (taken_at, documents) values (at, docs);
+  delete from app_state_backups where id not in (select id from app_state_backups order by id desc limit 80);
+  select count(*) into teams from jsonb_object_keys(coalesce(docs #> '{traice2_0,state,registrations}', '{}'::jsonb));
+  return jsonb_build_object('takenAt', at, 'documents', (select count(*) from jsonb_object_keys(docs)), 'teams', teams);
+end $$;
+revoke all on function take_backup() from public;
+
+
+-- Writes whole pprcMaster nodes (players, nameIndex, utrHistory, ratings, ...) after an admin's UTR upload. Service role only; the app's
+-- reads (read_public) see the change at once. The typed tables above are not touched: re-running the migration rebuilds them from these nodes.
+create or replace function write_pprc_nodes(p_nodes jsonb) returns int
+language plpgsql security definer set search_path = public, raw as $$
+declare k text; n int := 0;
+begin
+  for k in select jsonb_object_keys(p_nodes) loop
+    if k !~ '^[A-Za-z0-9_]+$' then raise exception 'bad node name: %', k; end if;
+    insert into raw.source_nodes (source, path, value) values ('multiclub-890ea', '/pprcMaster/' || k, p_nodes -> k)
+      on conflict (source, path) do update set value = excluded.value, loaded_at = now();
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+
 -- One consistent snapshot of the four public nodes used by a player profile.
 -- Treat the id as a JSON key so it can never select a different path.
 create or replace function public.player_profile(p_id text) returns jsonb
@@ -216,7 +248,7 @@ end $$;
 do $$ declare t record; begin
   for t in select schemaname, tablename from pg_tables where
     (schemaname = 'public' and tablename in ('clubs','seasons','players','teams','team_members','matches',
-      'match_courts','court_players','rating_changes','player_season_stats','rating_algorithm','app_state','state_public_fields'))
+      'match_courts','court_players','rating_changes','player_season_stats','rating_algorithm','app_state','state_public_fields','app_state_backups'))
     or (schemaname = 'raw' and tablename = 'source_nodes') loop
     execute format('alter table %I.%I enable row level security', t.schemaname, t.tablename);
   end loop;
@@ -276,6 +308,33 @@ do $$ declare r text; begin
   foreach r in array array['anon','authenticated'] loop
     if exists (select 1 from pg_roles where rolname=r) then
       execute format('revoke all on all tables in schema club_private from %I',r);
+    end if;
+  end loop;
+end $$;
+
+revoke all on function write_pprc_nodes(jsonb), take_backup() from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function write_pprc_nodes(jsonb), take_backup() to service_role;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke all on function write_pprc_nodes(jsonb), take_backup() from anon, authenticated;
+  end if;
+end $$;
+
+-- An organizer explicitly links an account to a shared player profile and,
+-- when applicable, authorizes it to act for one TRIACE team.
+create table if not exists club_private.player_links (
+  uid text primary key references club_private.accounts(uid) on delete cascade,
+  player_id text not null unique,
+  triace_team text,
+  updated_at timestamptz not null default now()
+);
+revoke all on club_private.player_links from public;
+do $$ declare r text; begin
+  foreach r in array array['anon','authenticated'] loop
+    if exists (select 1 from pg_roles where rolname=r) then
+      execute format('revoke all on club_private.player_links from %I',r);
     end if;
   end loop;
 end $$;

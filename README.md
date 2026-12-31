@@ -29,6 +29,7 @@ Setup requires a database owner with permission to create schemas, tables, and f
 ## Operations
 
 - TRIACE season sign-in uses a separate password for each team and for the season organizer. Run `npm run db:triace-code -- A1` or `npm run db:triace-code -- ADMIN` on the server to create or rotate one password. Share it privately. Rotating it ends previous season sessions for that role. In demo mode the sample codes are `A1#` through `B9#` and `ADMIN#2026`.
+- Organizers can create or link player accounts in Admin → Administrators. Choose an existing PPRC profile and optionally grant access to one TRIACE team. The temporary password is shown once. The same player sign-in provides access to the profile, any linked ladder entry, and the authorized TRIACE team. Existing ladder and captain accounts need an explicit profile link.
 - Sign in at `/admin/login`. Use the organizer dashboard to manage registrations, calendars, league results, season history, and other administrators. Captains get a generated password at registration. Reset imported captains' credentials in the dashboard.
 - Enroll a player on the ladder before linking a new account. With `PLAYER_PASSWORD` set in the server environment, run `npm run db:player -- username player_id`. The enrollment and player ID must already exist. Unlink a previous identity first if needed.
 - Schedule `npm run db:maintenance` hourly for ladder deadlines and expired sessions. Add `-- --backup` on the runs that should create a snapshot. Snapshots keep the last 80 app-state versions inside PostgreSQL. They exclude account credentials and the rating archive. Configure database-level backups and test restoration separately.
@@ -41,3 +42,5 @@ The old hosting setup and authentication provider have been retired on this bran
 KOC now shares the club shell at `/koc/`. It supports imported season results, organizer-created seasons and teams, auction sale recording with budget checks, scores, and standings. Its standings use wins followed by court difference. The original standalone KOC app remains on `codex/supabase-app`. Live bid submission, fantasy and prediction games, messaging, sponsorship, rewards, and self-service account flows from that app have not been ported.
 
 See [architecture](docs/ARCHITECTURE.md) and [the PostgreSQL import guide](docs/POSTGRES.md).
+
+The main application uses the Node/PostgreSQL service. The merged `supabase/` Edge Functions and `src/services/supabase.js` are retained from the source branch for review. They are not connected to the active app and do not yet support the shared player account or KOC screens.

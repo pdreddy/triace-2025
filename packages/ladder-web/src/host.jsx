@@ -2,7 +2,7 @@
 // routes in <LadderHostProvider host={host}>; the screens read it with useLadderHost(). Nothing else is imported from the app.
 //
 //   host.service      the data service: { loading, setupError, subscribeLadder(path, onValue, onError) -> unsubscribe,
-//                     ladderAction(payload) -> Promise, ladderDemo? } (Firebase, or the local demo server)
+//                     ladderAction(payload) -> Promise, ladderDemo? } (Supabase, or the local demo server)
 //   host.user         the signed-in person: { uid, anonymous, admin } or null
 //   host.practice     the local Group A practice description (the demo only), or undefined
 //   host.PprcLookup   a React component to find a PPRC player: props { query, linked, onPick, onUnlink }

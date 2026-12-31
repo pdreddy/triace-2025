@@ -17,6 +17,7 @@ import AdminCalendar from '../components/AdminCalendar';
 import { LeagueManagement } from '../features/admin/LeagueManagement.jsx';
 import AdminPprc from '../components/AdminPprc';
 import AdminUsers from '../components/AdminUsers';
+import PlayerAccounts from '../components/PlayerAccounts';
 import DatabasePanel from '../components/DatabasePanel';
 
 export default function Admin() {
@@ -279,6 +280,7 @@ export default function Admin() {
             Administrators
           </SectionTitle>
           <AdminUsers service={service} disabled={busy || !connected || !data?.settings} />
+          <PlayerAccounts service={service} disabled={busy || !connected || !data?.settings} />
         </div>
       </div>
       <div className="pane pane-settings">

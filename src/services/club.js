@@ -5,6 +5,7 @@ export function createClubService(demo = false) {
   const authListeners = new Set();
   let authRequest;
   let authTransition = Promise.resolve();
+  let pendingAuthChanges = 0;
   async function request(path, data) {
     const response = await fetch(`/api/${path}`, {
       credentials: 'same-origin',
@@ -33,13 +34,18 @@ export function createClubService(demo = false) {
   // Finish a pending session read before changing cookies. Queue auth changes so
   // overlapping clicks cannot restore an older user after sign-in or sign-out.
   function changeAuth(path, payload) {
-    const next = authTransition.catch(() => {}).then(async () => {
-      if (authRequest) await authRequest.catch(() => {});
-      await request(path, payload);
-      await refreshAuth();
+    pendingAuthChanges++;
+    const next = authTransition
+      .catch(() => {})
+      .then(async () => {
+        if (authRequest) await authRequest.catch(() => {});
+        await request(path, payload);
+        await refreshAuth();
+      });
+    authTransition = next.finally(() => {
+      pendingAuthChanges--;
     });
-    authTransition = next;
-    return next;
+    return authTransition;
   }
   return {
     mode: demo ? 'Local demo' : 'PostgreSQL',
@@ -76,8 +82,15 @@ export function createClubService(demo = false) {
     },
     subscribeAuth(callback, error) {
       authListeners.add(callback);
-      refreshAuth().catch(error);
-      const timer = setInterval(() => authTransition.catch(() => {}).then(() => refreshAuth()).catch(error), 60000);
+      (pendingAuthChanges ? authTransition.catch(() => {}).then(() => refreshAuth()) : refreshAuth()).catch(error);
+      const timer = setInterval(
+        () =>
+          authTransition
+            .catch(() => {})
+            .then(() => refreshAuth())
+            .catch(error),
+        60000,
+      );
       return () => {
         clearInterval(timer);
         authListeners.delete(callback);
@@ -103,6 +116,9 @@ export function createClubService(demo = false) {
     async login(username, password) {
       await changeAuth('login', { username, password });
     },
+    async changePassword(currentPassword, newPassword) {
+      await changeAuth('change-password', { currentPassword, newPassword });
+    },
     async logout() {
       await changeAuth('logout', {});
     },
@@ -122,6 +138,7 @@ export function createClubService(demo = false) {
     saveCalendar: (payload) => request('calendar', payload),
     autoSchedule: (payload) => request('auto-schedule', payload),
     addBufferWeeks: (payload) => request('add-buffer', payload),
+    managePlayers: (payload) => request('player-accounts', payload),
     listAdmins: () => request('admins', {}),
     createAdmin: (payload) => request('admin-create', payload),
     resetAdminPassword: (payload) => request('admin-reset', payload),

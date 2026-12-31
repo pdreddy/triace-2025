@@ -1,7 +1,7 @@
 // Server-side helpers for captain logins. The pattern is simple on purpose, so a captain can work it out and the admin can help:
 //   username  = first 4 letters of the captain's first name + first 3 letters of Ace 2's name          Arjun / Raj Mehta  ->  arjuraj
 //   password  = first 3 letters of the captain's last name + first 3 of the first name + 4 random digits   Arjun Rana  ->  ranarj4172
-// A taken username gets a number (arjuraj2, arjuraj3 ...). Behind the scenes a login is a Firebase Email/Password account with a
+// A taken username gets a number (arjuraj2, arjuraj3 ...). Behind the scenes a login is an email-and-password account with a
 // made-up address, so nobody has to give an email.
 import { randomInt } from 'node:crypto';
 import { PASSWORD_DIGITS } from './captainAccount.js';

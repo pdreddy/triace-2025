@@ -48,3 +48,12 @@ test('admin login opens Player Home with organizer navigation', async ({ page })
   await page.getByRole('link', { name: 'TRIACE organizer dashboard →' }).click();
   await expect(page).toHaveURL(/\/admin$/);
 });
+
+test('season shortcuts keep the schedule and score links working', async ({ page }) => {
+  await page.goto('/schedule?group=B');
+  await expect(page).toHaveURL(/\/triace\/schedule\.html\?group=B$/);
+  await expect(page.getByRole('heading', {name:'Schedule',level:1})).toBeVisible();
+  await page.goto('/scoring');
+  await expect(page).toHaveURL(/\/triace\/scoring\.html$/);
+  await expect(page.getByRole('heading', {name:'Enter score',level:1})).toBeVisible();
+});

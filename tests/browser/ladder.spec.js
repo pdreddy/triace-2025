@@ -1,5 +1,5 @@
 // The Singles Ladder end to end on the local demo server, which runs the same rules engine as the Cloud Function.
-// The roster is the development fixture (scripts/ladder-dev-fixtures.mjs); nothing here touches Firebase.
+// The roster is the development fixture (scripts/ladder-dev-fixtures.mjs); nothing here touches a real database.
 import { test, expect } from './fixtures.js';
 
 async function adminLogin(page) {
