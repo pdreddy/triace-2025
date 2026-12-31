@@ -12,7 +12,7 @@ DATABASE_URL='postgresql://...' bash migrate-postgres.sh
 Dry run loads into an in-memory Postgres and prints the counts. The second form replaces the tables in your database (Supabase: Project settings, Database, Connection string, URI). Re-running is safe: the tables are derived, so each run replaces them.
 
 ## Where the data comes from
-| Source | Key file in Desktop or Downloads | Becomes |
+| Source | Key file in Desktop or Downloads (or a folder inside them) | Becomes |
 | --- | --- | --- |
 | `multiclub-890ea` `pprcMaster`, `pprcClubs` (public paths) | none | the typed tables below |
 | `multiclub-890ea` every other root (live TRIACE, ladder, accounts) | `multiclub-890ea-firebase-adminsdk-*.json` | `raw.firebase_nodes` |
