@@ -260,3 +260,22 @@ do $$ declare api_role text; begin
     end if;
   end loop;
 end $$;
+
+-- TriAce team access codes are independently revocable. Only their digests
+-- and the digests of expiring session tokens are stored.
+create table if not exists club_private.season_codes (
+  role text primary key, digest text unique not null
+);
+create table if not exists club_private.season_sessions (
+  digest text primary key, role text not null references club_private.season_codes(role) on delete cascade,
+  expires timestamptz not null default now() + interval '12 hours'
+);
+
+revoke all on all tables in schema club_private from public;
+do $$ declare r text; begin
+  foreach r in array array['anon','authenticated'] loop
+    if exists (select 1 from pg_roles where rolname=r) then
+      execute format('revoke all on all tables in schema club_private from %I',r);
+    end if;
+  end loop;
+end $$;

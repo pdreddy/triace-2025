@@ -31,6 +31,7 @@ export async function initialize(db) {
   for (const [key, state] of [
     ['traice2_0', initialState()],
     ['traice2_0/ladder', {}],
+    ['triace2026', {}],
     ['koc', { version: 0, seasons: [] }],
   ]) {
     await db.query('insert into app_state(key,state,revision) values ($1,$2,1) on conflict do nothing', [

@@ -11,6 +11,7 @@
     "start": "node --env-file-if-exists=.env.local server/start.js",
     "preview": "node --env-file-if-exists=.env.local server/start.js",
     "db:setup": "node --env-file-if-exists=.env.local server/setup.js",
+    "db:triace-code": "node --env-file-if-exists=.env.local server/issueCode.js",
     "db:player": "node --env-file-if-exists=.env.local server/player.js",
     "db:maintenance": "node --env-file-if-exists=.env.local server/maintenance.js",
     "test": "node --test tests/unit/*.test.js",
@@ -22,12 +23,13 @@
     "demo:group-a": "node scripts/group-a-demo.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "express": "^5.1.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
-    "zustand": "^5.1.1",
-    "pg": "^8.23.1",
-    "express": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",

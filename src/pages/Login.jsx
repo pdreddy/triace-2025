@@ -28,7 +28,7 @@ export default function Login() {
       </form>
       {user && !user.anonymous && !user.admin && (
         <div className="auth-notice">
-          <Message error>This account has no administrator role. The project owner must grant the admin custom claim.</Message>
+          <Message error>This account has no administrator role. Sign in with an organizer account to access the dashboard.</Message>
           <button type="button" className="secondary" onClick={() => service.logout().catch(e => setError(e.message))}>Sign out of this account</button>
         </div>
       )}

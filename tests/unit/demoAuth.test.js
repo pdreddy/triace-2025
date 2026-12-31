@@ -17,3 +17,26 @@ test('concurrent auth subscriptions share the initial session request', async t 
   assert.deepEqual(errors, []);
   offA(); offB();
 });
+
+test('sign-in waits for an in-flight session read before changing the cookie', async t => {
+  let release;
+  const initial = new Promise(resolve => { release = resolve; });
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    calls.push(url);
+    if (calls.length === 1) return initial;
+    if (url.endsWith('/login')) return { ok: true, json: async () => ({}) };
+    return { ok: true, json: async () => ({ uid: 'admin', admin: true }) };
+  });
+  const users = [];
+  const service = createClubService();
+  const stop = service.subscribeAuth(user => users.push(user), () => {});
+  const signingIn = service.login('organizer', 'password');
+  await Promise.resolve();
+  assert.equal(calls.length, 1);
+  release({ ok: true, json: async () => ({ uid: 'guest', anonymous: true }) });
+  await signingIn;
+  assert.deepEqual(calls, ['/api/session', '/api/login', '/api/session']);
+  assert.equal(users.at(-1).uid, 'admin');
+  stop();
+});

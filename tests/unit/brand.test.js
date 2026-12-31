@@ -13,7 +13,10 @@ test('the header shows the logo on every PPRC page and keeps the accessible name
   assert.match(app, /className="brand pprc" aria-label="PPRC Player Home"><img src="\/pprc-mark\.webp"/);
   assert.match(app, /className="brand" aria-label="Traice 2\.0 home"><img src="\/traice-tennis\.webp"/);
 });
-test('Player Home shows the full logo', () => assert.match(read('src/features/home/PlayerHome.jsx'), /src="\/pprc-logo\.webp"[^>]*alt="Prosper Premier Racquet Club"/));
+test('Player Home uses the two-logo season court', () => {
+  assert.match(read('src/features/home/PlayerHome.jsx'), /<Court \/>/);
+  for (const file of ['triace-logo.png','pprc-logo.webp']) assert.ok(read('triace/web/components/Court.jsx').includes('/' + file));
+});
 test('the logo works offline: the service worker caches it up front', () => {
   const sw = read('public/sw.js');
   assert.match(sw, /'\/pprc-mark\.webp'/); assert.match(sw, /'\/pprc-logo\.webp'/);

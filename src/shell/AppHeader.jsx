@@ -2,16 +2,22 @@ import { Link, NavLink } from 'react-router-dom';
 import { Icon } from '../components/Icons';
 import { StatusPill } from './StatusPill.jsx';
 
+import { useTheme, setTheme } from '../../triace/web/lib/theme.js';
+function ThemeSwitch() {
+  const night = useTheme() === 'dark';
+  return <button className="chip-button theme-switch" aria-label={night?'Day theme':'Night theme'} onClick={()=>setTheme(night?'light':'dark')}>{night?'☀':'☾'}</button>;
+}
+
 function AppHeader({triace,module,accepted,path,user,service,connected,online,canInstall,install,loggingOut,logout}){return <>
       <header className="topbar">
         <div className="topbar-inner">
           {/* Each format keeps its own brand and tabs inside the shared PPRC header; All Formats is always one tap away. */}
           {triace
-            ? <Link to="/triace" className="brand" aria-label="Traice 2.0 home"><img src="/traice-tennis.webp" alt="" /><span>traice</span><b>2.0</b></Link>
+            ? <Link reloadDocument to="/triace/" className="brand" aria-label="Traice 2.0 home"><img src="/traice-tennis.webp" alt="" /><span>traice</span><b>2.0</b></Link>
             : <Link to="/home" className="brand pprc" aria-label="PPRC Player Home"><img src="/pprc-mark.webp" alt="" width="68" height="34" />{module === 'ladder' && <b>Ladder</b>}{module === 'koc' && <b>KOC</b>}</Link>}
           {module !== 'home' && <NavLink className="chip-button all-formats" to="/home" aria-label="All Formats"><Icon name="grid" size={16} /><span>All Formats</span></NavLink>}
           {triace && <nav aria-label="Main navigation" className="tabs">
-            <NavLink to="/triace" end><Icon name="rules" /><span>Rules</span></NavLink>
+            <NavLink to="/rules" end><Icon name="rules" /><span>Rules</span></NavLink>
             {accepted
               ? <NavLink to="/register"><Icon name="register" /><span>Register</span></NavLink>
               : <span className="nav-locked" aria-disabled="true" title="Read and agree to all rules first"><Icon name="lock" /><span>Register</span></span>}
@@ -32,7 +38,7 @@ function AppHeader({triace,module,accepted,path,user,service,connected,online,ca
             {user?.admin && <NavLink to="/ladder/admin"><Icon name="shield" /><span>Admin</span></NavLink>}
           </nav>}
           <div className="topbar-actions">
-            <StatusPill mode={service.mode} connected={connected} online={online} />
+            <ThemeSwitch /><StatusPill mode={service.mode} connected={connected} online={online} />
             {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/admin/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
             {user?.player && <NavLink className="chip-button" to="/ladder/matches" aria-label="My ladder"><Icon name="user" size={16} /><span>My ladder</span></NavLink>}
             {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={triace ? '/captain' : '/player-login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}

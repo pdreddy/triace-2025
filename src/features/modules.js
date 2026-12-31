@@ -1,5 +1,5 @@
 export const MODULES = [
-  { id: 'triace', name: 'TRIACE 2.0', path: '/triace', status: 'active', tagline: 'Teams, tiers, fixtures and results' },
+  { id: 'triace', name: 'TRIACE 2.0', path: '/triace/', status: 'active', tagline: 'Teams, tiers, fixtures and results' },
   { id: 'ladder', name: 'Singles Ladder', path: '/ladder', status: 'active', tagline: 'Challenge, compete and climb' },
   { id: 'koc', name: 'KOC', path: '/koc/', status: 'active', tagline: 'Auctions, teams, scores and standings' },
   { id: 'po', name: 'PO', path: '/po', status: 'soon', tagline: 'Coming soon' }

@@ -1,0 +1,91 @@
+@import '../../triace/web/styles/tokens.css';
+
+/* Map the shared season palette onto the club components. */
+:root {
+  --display: Archivo,system-ui,sans-serif;
+  --body: var(--display);
+  --text:light-dark(#0b2244,#f4f8ff);
+  --ink:var(--on-main);
+  --surface:var(--card);
+  --surface-2:var(--tint);
+  --surface-3:light-dark(#e8eee4,#18334f);
+  --line-2:light-dark(#b5c4d5,#2e5475);
+  --lime:var(--main);
+  --lime-2:light-dark(#1c5aa8,#ecff8c);
+  --muted:var(--soft);
+  --faint:light-dark(#596a80,#93a9bf);
+  --sky:var(--link);
+  --clay:var(--b-text);
+  --teal:light-dark(#126359,#2ec4b6);
+  --teal-2:light-dark(#11625b,#7fe6dc);
+  --danger:var(--bad);
+  --warn:light-dark(#844900,#ffc15e);
+  --r:var(--round);
+  --r-lg:14px;
+  --gutter:max(16px,calc((100% - var(--page))/2 + 16px));
+  --shadow:0 8px 20px #0b224412;
+  font-family:var(--body);
+  font-variant-numeric:tabular-nums;
+}
+body { background:var(--bg); font-size:16px; line-height:1.5; }
+h1,h2,h3,.button,.secondary,.danger,.chip-button,.tabs a,.nav-locked {
+  text-transform:none;
+  letter-spacing:-.01em;
+}
+h1,h2,h3,strong {color:var(--text)}
+h1,h2 {font-weight:800; font-stretch:122%;line-height:1.1}
+h1 {font-size:clamp(30px,5vw,46px)}
+h2 {font-size:clamp(20px,2.6vw,26px)}
+h1 em,h2 em {color:var(--main)}
+.button,.secondary,.danger {border-radius:var(--round);font-size:16px;box-shadow:none}
+.topbar {background:var(--court);border:0;color:white;--lime:var(--ball);--ink:#0b2244;--muted:#dce8f9;--text:white;--surface:transparent;--line:#ffffff44;--line-2:#ffffff55;--good:var(--ball);--faint:#becde2}
+.topbar-inner {min-height:60px;gap:10px}
+.topbar .chip-button {color:white;border-color:#ffffff55;background:transparent}
+.topbar .theme-switch {font:24px/1 system-ui;min-width:36px;padding:4px 8px}
+.topbar .tabs {border:0;background:var(--court)}
+.topbar .tabs a,.topbar .nav-locked {font-size:14px;letter-spacing:0}
+.topbar .tabs a.active {background:var(--ball);color:#0b2244}
+.topbar .brand {font-stretch:122%;font-weight:800;color:white}
+.home .home-hero {
+  display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+  background:#0c2f63;color:white;margin:-20px calc(-1 * var(--gutter)) 20px;
+  padding:34px var(--gutter);min-height:clamp(320px,31vw,420px);
+}
+.home-hero .court-art {position:absolute;width:min(62%,810px);height:94%;right:max(0px,calc((100% - 1420px)/2));bottom:0;z-index:-1;overflow:visible}
+.court-names {font:800 27px Archivo,sans-serif;font-stretch:122%;letter-spacing:.04em}
+.home-intro {max-width:41%}
+.home-intro .eyebrow {color:var(--ball)}
+.home-intro h1 {font-size:clamp(36px,5vw,64px);color:white;line-height:1;margin-block:10px}
+.home-intro p {color:white;font-weight:600;font-size:17px}
+.home-intro .button {background:var(--ball);color:#0b2244;border-color:var(--ball)}
+.home-intro .secondary {color:white;border-color:white;background:transparent}
+.club-links a {border-radius:var(--round);color:var(--link);background:var(--tint)}
+.club-links a:hover {background:var(--main);color:var(--on-main)}
+.club-links a:hover svg {color:inherit}
+.home .format-card {background:var(--card);border-color:var(--line);border-radius:var(--round)}
+.home .format-card::before {background:var(--a)}
+.home .format-card.ladder::before {background:var(--good)}
+.home .format-card.koc::before {background:var(--b)}
+.home .format-card h2 {font-size:clamp(21px,2vw,26px)}
+.home .format-state {background:var(--good-bg);color:var(--good);letter-spacing:.02em}
+.home .format-card .format-open {color:var(--link)}
+.home .format-card.soon .format-state {background:var(--tint);color:var(--soft)}
+:root:not([data-theme=dark]) main :is(input,textarea,select,option,.card,.toolbar,.table-wrap,.team-card,.lcard,.field input,.field select) {
+  background:var(--card);color:var(--text);border-color:var(--line-2);
+}
+:root:not([data-theme=dark]) main :is(input,textarea)::placeholder {color:var(--soft)}
+:root:not([data-theme=dark]) main :is(.table-wrap th,.table-wrap td,.toolbar,.subtabs) {color:var(--text)}
+@media(max-width:900px) {
+  .home .home-hero {min-height:305px}
+  .home-hero .court-art {width:54%;height:80%}
+}
+@media(max-width:700px) {
+  .home .home-hero {margin-top:-12px;min-height:0;padding:22px 16px calc(62vw + 12px)}
+  .home .home-intro {max-width:100%}
+  .home-hero .court-art {height:auto;width:100%;aspect-ratio:8/5}
+  .home-intro p {font-size:15px}
+  .home-intro .home-signin {gap:8px}
+  .home-signin a {padding:6px 10px;font-size:14px}
+  .topbar-inner {gap:6px}
+  .topbar .tabs a,.topbar .nav-locked {font-size:10px}
+}

@@ -261,7 +261,7 @@ export default function Register() {
               </div>
               <p className="confirmed">
                 <Icon name="check" size={16} /> Tournament rules accepted in this session.{' '}
-                <Link to="/triace">Review rules</Link>
+                <Link to="/rules">Review rules</Link>
               </p>
               <label className="checkbox">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />

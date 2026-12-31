@@ -126,7 +126,7 @@ test('early bird: shown on every page, editable by the admin without a rebuild',
   await adminLogin(page);
   await savePlan(page, { opens: localDay(-1), ends: localDay(3), fee: 25 });          // open now: 4 days left
   const visitor = await (await browser.newContext()).newPage();
-  for (const route of ['/triace', '/tiers', '/league', '/champions', '/history', '/captain']) {
+  for (const route of ['/rules', '/tiers', '/league', '/champions', '/history', '/captain']) {
     await visitor.goto(route);
     const bar = visitor.locator('.early-bar');
     await expect(bar, `${route} shows the early-bird bar`).toBeVisible();
@@ -142,7 +142,7 @@ test('early bird: shown on every page, editable by the admin without a rebuild',
   await expect(card.locator('.early-steps li.current')).toHaveCount(1);
   await visitor.screenshot({ path: 'test-results/early-bird-register.png' });
   // the rules card shows it too
-  await visitor.goto('/triace');
+  await visitor.goto('/rules');
   await expect(visitor.locator('.rule-card.hero .early-bird')).toContainText('+$25');
 
   await savePlan(page, { opens: localDay(-10), ends: localDay(-2), fee: 25 });        // ended: the late fee applies now
@@ -152,11 +152,11 @@ test('early bird: shown on every page, editable by the admin without a rebuild',
   await expect(visitor.locator('.early-bar')).toHaveCount(0);                          // the top bar is only for open / coming up
 
   await savePlan(page, { opens: localDay(5), ends: localDay(9), fee: 10 });            // coming up
-  await visitor.goto('/triace');
+  await visitor.goto('/rules');
   await expect(visitor.locator('.early-bar')).toContainText('Opens in 5 days');
 
   await savePlan(page, { enabled: false, opens: localDay(5), ends: localDay(9), fee: 10 });   // off: nothing anywhere
-  await visitor.goto('/triace');
+  await visitor.goto('/rules');
   await expect(visitor.locator('.early-bar')).toHaveCount(0);
   await expect(visitor.locator('.rule-card.hero .early-bird')).toHaveCount(0);
   await visitor.goto('/register');

@@ -6,8 +6,8 @@ const port = Number(process.env.PORT || 3000);
 const origin = new URL(process.env.APP_ORIGIN || 'http://localhost:' + port).origin;
 const store = postgres(process.env.DATABASE_URL);
 await store.transaction(async (db) => {
-  const { rows } = await db.query("select key from app_state where key in ('traice2_0','traice2_0/ladder','koc')");
-  if (rows.length !== 3) throw new Error('Run npm run db:setup before starting the club API.');
+  const { rows } = await db.query("select key from app_state where key in ('traice2_0','traice2_0/ladder','koc','triace2026')");
+  if (rows.length !== 4) throw new Error('Run npm run db:setup before starting the club API.');
 });
 const app = express();
 app.disable('x-powered-by');

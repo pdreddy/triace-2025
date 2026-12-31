@@ -41,7 +41,7 @@ const Pprc = lazy(() => import('./pages/Pprc'));
 const Rankings = lazy(() => import('./pages/Rankings'));
 const PprcPlayer = lazy(() => import('./pages/Pprc').then(m => ({ default: m.PprcPlayer })));
 const FRIENDLY_ERROR = 'We can’t reach the tournament right now. Please check your connection and try again shortly.';
-const SCREENS = { '/home': 'home', '/triace': 'rules', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
+const SCREENS = { '/home': 'home', '/rules': 'rules', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
 function Layout() {
   const { service, connected, error, user, savedAt } = useTournament();
   const { accepted } = useRulesAccess();
@@ -88,8 +88,8 @@ function Layout() {
             <Route path="/ladder/2026" element={<AppLadderHost><Ladder2026 /></AppLadderHost>} />
             {MODULES.filter(m => m.status === 'soon').map(m => <Route key={m.id} path={m.path} element={<ComingSoon name={m.name} />} />)}
             <Route path="/koc/*" element={<Koc />} />
-            <Route path="/triace" element={<Rules />} />
-            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/triace" replace />} />
+            <Route path="/rules" element={<Rules />} />
+            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/rules" replace />} />
             <Route path="/tiers" element={<Tiers />} />
             <Route path="/league" element={<League />} />
             <Route path="/team/:teamId" element={<Team />} />

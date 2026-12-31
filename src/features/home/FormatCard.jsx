@@ -6,7 +6,7 @@ const FACTS = { triace: TriaceFacts, ladder: LadderFacts };
 export function FormatCard({ format }) {
   const Facts = FACTS[format.id];
   return format.status === 'active' ? (
-    <Link className={`format-card ${format.id}`} to={format.path} aria-label={`Active ${format.name}`}>
+    <Link reloadDocument={format.id === 'triace'} className={`format-card ${format.id}`} to={format.path} aria-label={`Active ${format.name}`}>
       <small className="format-state">Active</small>
       <h2>{format.name}</h2>
       <p>{format.tagline}</p>

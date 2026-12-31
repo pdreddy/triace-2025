@@ -6,9 +6,9 @@ test('Player Home lists the formats; TRIACE and Ladder open with All Formats alw
   await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: /^Active KOC/ })).toHaveAttribute('href', '/koc/');   // KOC is its own page; the Coming Soon card (PO) is not a link
   await page.getByRole('link', { name: /Active TRIACE 2.0/ }).click();
-  await expect(page).toHaveURL(/\/triace$/);
-  await expect(page.getByRole('link', { name: 'Traice 2.0 home' })).toBeVisible();    // TRIACE keeps its own brand
-  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+  await expect(page).toHaveURL(/\/triace\/$/);
+  await expect(page.locator('.court-art')).toBeVisible();
+  await expect(page.getByRole('navigation', {name:'Club'})).toBeVisible();
   await page.getByRole('link', { name: 'All Formats', exact: true }).click();
   await page.getByRole('link', { name: /Active Singles Ladder/ }).click();
   await expect(page).toHaveURL(/\/ladder$/);
@@ -23,11 +23,11 @@ test('direct URLs work on refresh; PO is reserved', async ({ page }) => {
     await page.reload();
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
   }
-  await page.goto('/triace');
+  await page.goto('/rules');
   await expect(page.getByText('Official tournament rules').first()).toBeVisible();
 });
 test('existing TRIACE pages still open from their own navigation', async ({ page }) => {
-  await page.goto('/triace');
+  await page.goto('/rules');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const [link, url] of [['Tier list', /\/tiers$/], ['League', /\/league$/], ['Players', /\/players$/], ['Rankings', /\/rankings$/], ['Champions', /\/champions$/]]) {
     await nav.getByRole('link', { name: link }).click();

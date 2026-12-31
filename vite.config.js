@@ -57,6 +57,7 @@ export default defineConfig(({ mode }) => {
           res.end('Private local files are not served.');
           return;
         }
+        if (/^\/triace\/[a-z-]+\.html$/.test(pathname)) req.url = '/index.html';
         next();
       });
     },

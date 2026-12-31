@@ -1,3 +1,4 @@
+import { triaceRequest } from './triace.js';
 import { readKoc, manageKoc } from './koc.js';
 import express from 'express';
 import { publicState, isOwner } from '@traice/core/tournament.js';
@@ -122,9 +123,10 @@ export function createApi(store, { origin, demo = false } = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     if (demo && !/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host)) return res.writeHead(403).end('{}');
     const expected = origin || 'http://' + req.headers.host;
+    const triace = req.url.startsWith('/api/triace/');
     try {
       if (req.method !== 'GET') {
-        if (req.method !== 'POST') fail(405, 'Method not allowed.');
+        if (req.method !== 'POST' && !triace) fail(405, 'Method not allowed.');
         if (req.headers.origin && req.headers.origin !== expected)
           fail(403, 'Cross-origin requests are not accepted.');
         if (!/^application\/json(;|$)/i.test(req.headers['content-type'] || ''))
@@ -133,6 +135,7 @@ export function createApi(store, { origin, demo = false } = {}) {
         if (!req.body || Array.isArray(req.body) || typeof req.body !== 'object')
           fail(400, 'Expected a JSON object.');
       }
+      if (triace) return await triaceRequest(store,req,res,expected);
       const result = await store.transaction((db) => dispatch(db, req, demo));
       if (result.cookie)
         res.setHeader(

@@ -1,3 +1,4 @@
+import { issueCode, roles } from './triace.js';
 import { randomBytes } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { createApi } from './api.js';
@@ -11,6 +12,7 @@ export async function localDatabase(env = {}) {
   if (!env.TRAICE_ADMIN_PASSWORD) console.log('Local demo password for this run:', password);
   await store.transaction(async (db) => {
     await initialize(db);
+    for (const role of roles) await issueCode(db,role,role==='ADMIN'?'ADMIN#2026':role+'#');
     await setAccount(db, 'demo-admin', 'admin', env.TRAICE_ADMIN_USERNAME || 'reddi2026', password);
     if (env.TRAICE_DEMO_PROFILE === 'group-a') {
       const { groupAPractice, GROUP_A_PASSWORD } = await import('../scripts/group-a-practice.mjs');

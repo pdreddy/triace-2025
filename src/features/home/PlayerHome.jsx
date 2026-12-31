@@ -1,3 +1,4 @@
+import Court from '../../../triace/web/components/Court.jsx';
 import { Link } from 'react-router-dom';
 import { useTournament } from '../../hooks/useTournament';
 import { Icon } from '@traice/ui';
@@ -8,7 +9,7 @@ export default function PlayerHome() {
   return (
     <section className="page home">
       <header className="home-hero">
-        <img className="home-logo" src="/pprc-logo.webp" alt="Prosper Premier Racquet Club" width="260" height="163" />
+        <Court />
         <div className="home-intro"><p className="eyebrow">PPRC · All Formats</p>
         <h1>Player Home</h1>
         <p>{signedIn ? "See your next match and club standings." : "Choose a competition or sign in for your match schedule."}</p>
@@ -16,6 +17,7 @@ export default function PlayerHome() {
         </div>
       </header>
       <nav className="club-links" aria-label="Club shortcuts">
+        <Link to="/rules"><Icon name="register" size={18}/>Team registration</Link>
         <Link to="/rankings"><Icon name="ladder" size={18}/>Rankings</Link>
         <Link to="/pprc"><Icon name="users" size={18}/>Player directory</Link>
         <Link to="/partners"><Icon name="partner" size={18}/>Find a partner</Link>

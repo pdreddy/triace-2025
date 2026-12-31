@@ -21,34 +21,6 @@ a.format-card:hover, a.format-card:focus-visible { transform: translateY(-3px); 
 .format-note { margin: 6px 0 !important; font-size: 13.5px; color: var(--muted) !important; }
 .format-open { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--lime); }
 .format-card.ladder .format-open { color: var(--teal-2); }
-
-.home-hero {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(170px,25%);
-  align-items: center;
-  gap: clamp(20px,5vw,72px);
-  padding: clamp(24px,4vw,56px);
-  border: 1px solid #347076;
-  border-radius: var(--r-lg);
-  background: linear-gradient(105deg,#0d2337 30%,#104946 100%);
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-}
-.home-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -35% -4% -35% 57%;
-  transform: rotate(26deg);
-  border: 2px solid #92eed03d;
-  background: linear-gradient(#92eed03d,#92eed03d) center/2px 100% no-repeat,
-    linear-gradient(#92eed03d,#92eed03d) center/100% 2px no-repeat;
-  box-shadow: 28px 0 0 #15534f, 30px 0 0 #92eed03d, -28px 0 0 #15534f, -30px 0 0 #92eed03d;
-}
-.home-intro { grid-area: 1 / 1; }
-.home-intro > p:not(.eyebrow) { color: var(--soft); }
-.home-hero .home-logo { grid-area: 1 / 2; justify-self: center; width: min(100%, 210px); margin: 0; }
 .club-links { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0 30px; }
 .club-links a { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--soft); text-decoration:none; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:24px; font-weight:600; min-height:44px; }
 .club-links svg { color:var(--teal-2); }
@@ -64,7 +36,7 @@ a.format-card:hover, a.format-card:focus-visible { transform: translateY(-3px); 
   .home .format-grid { grid-template-columns:1fr; }
   .home-hero { grid-template-columns:1fr; padding:20px; }
   .home-hero .home-logo { display:none; }
-  .home-hero::before { opacity:.38; }
+
   .club-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .club-links a { font-size:13px; padding:8px 4px; gap:5px; }
   .home .home-signin { gap:8px; }

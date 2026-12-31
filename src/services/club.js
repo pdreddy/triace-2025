@@ -4,6 +4,7 @@ import { publicStateToApp } from '../models/tournament.js';
 export function createClubService(demo = false) {
   const authListeners = new Set();
   let authRequest;
+  let authTransition = Promise.resolve();
   async function request(path, data) {
     const response = await fetch(`/api/${path}`, {
       credentials: 'same-origin',
@@ -11,8 +12,12 @@ export function createClubService(demo = false) {
       method: data ? 'POST' : 'GET',
       ...(data ? { body: JSON.stringify(data) } : {}),
     });
+    const contentType = response.headers?.get('content-type') || '';
+    if (response.headers && !contentType.includes('application/json')) {
+      throw new Error('The club server did not return an API response. Check the server and try again.');
+    }
     const body = await response.json();
-    if (!response.ok) throw new Error(body.error || 'The club request failed.');
+    if (!response.ok) throw new Error(body?.error || 'The club request failed.');
     return body;
   }
   const connections = new Set();
@@ -24,6 +29,17 @@ export function createClubService(demo = false) {
     });
     const user = await authRequest;
     authListeners.forEach((fn) => fn(user));
+  }
+  // Finish a pending session read before changing cookies. Queue auth changes so
+  // overlapping clicks cannot restore an older user after sign-in or sign-out.
+  function changeAuth(path, payload) {
+    const next = authTransition.catch(() => {}).then(async () => {
+      if (authRequest) await authRequest.catch(() => {});
+      await request(path, payload);
+      await refreshAuth();
+    });
+    authTransition = next;
+    return next;
   }
   return {
     mode: demo ? 'Local demo' : 'PostgreSQL',
@@ -61,7 +77,7 @@ export function createClubService(demo = false) {
     subscribeAuth(callback, error) {
       authListeners.add(callback);
       refreshAuth().catch(error);
-      const timer = setInterval(() => refreshAuth().catch(error), 60000);
+      const timer = setInterval(() => authTransition.catch(() => {}).then(() => refreshAuth()).catch(error), 60000);
       return () => {
         clearInterval(timer);
         authListeners.delete(callback);
@@ -85,12 +101,10 @@ export function createClubService(demo = false) {
     getMyRegistration: (teamId) => request(`my-registration?teamId=${encodeURIComponent(teamId)}`),
     subscribeMyTeams: (uid, callback) => poll('my-teams', callback, () => callback({})),
     async login(username, password) {
-      await request('login', { username, password });
-      await refreshAuth();
+      await changeAuth('login', { username, password });
     },
     async logout() {
-      await request('logout', {});
-      await refreshAuth();
+      await changeAuth('logout', {});
     },
     register: (payload) => request('register', payload),
     saveConfiguration: (payload) => request('configuration', payload),
@@ -123,12 +137,10 @@ export function createClubService(demo = false) {
     withdrawTeam: (payload) => request('withdraw-team', payload),
     resetCaptainLogin: (payload) => request('reset-captain-login', payload),
     async playerLogin(username, password) {
-      await request('player-login', { username, password });
-      await refreshAuth();
+      await changeAuth('player-login', { username, password });
     },
     async captainLogin(username, password) {
-      await request('captain-login', { username, password });
-      await refreshAuth();
+      await changeAuth('captain-login', { username, password });
     },
     importSeason1: (season) => request('import-season1', { season }),
     manageSeason: (payload) => request('season', payload),

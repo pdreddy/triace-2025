@@ -28,6 +28,7 @@ Setup requires a database owner with permission to create schemas, tables, and f
 
 ## Operations
 
+- TRIACE season sign-in uses a separate password for each team and for the season organizer. Run `npm run db:triace-code -- A1` or `npm run db:triace-code -- ADMIN` on the server to create or rotate one password. Share it privately. Rotating it ends previous season sessions for that role. In demo mode the sample codes are `A1#` through `B9#` and `ADMIN#2026`.
 - Sign in at `/admin/login`. Use the organizer dashboard to manage registrations, calendars, league results, season history, and other administrators. Captains get a generated password at registration. Reset imported captains' credentials in the dashboard.
 - Enroll a player on the ladder before linking a new account. With `PLAYER_PASSWORD` set in the server environment, run `npm run db:player -- username player_id`. The enrollment and player ID must already exist. Unlink a previous identity first if needed.
 - Schedule `npm run db:maintenance` hourly for ladder deadlines and expired sessions. Add `-- --backup` on the runs that should create a snapshot. Snapshots keep the last 80 app-state versions inside PostgreSQL. They exclude account credentials and the rating archive. Configure database-level backups and test restoration separately.

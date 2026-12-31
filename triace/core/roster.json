@@ -1,0 +1,416 @@
+{
+  "A1": {
+    "combined": 19.05,
+    "players": [
+      {
+        "name": "Yogesh Dhadge",
+        "role": "Captain",
+        "rating": 5.63,
+        "pprc": 5.63
+      },
+      {
+        "name": "Dinkar Bhardwaj",
+        "role": "Ace 1",
+        "rating": 7.39,
+        "pprc": 6.98
+      },
+      {
+        "name": "Sudarshan Paliwal",
+        "role": "Ace 2",
+        "rating": 6.03,
+        "pprc": 5.32
+      }
+    ]
+  },
+  "A2": {
+    "combined": 16.17,
+    "players": [
+      {
+        "name": "Durga Kalavakolanu",
+        "role": "Captain",
+        "rating": 5.5,
+        "pprc": 5.77
+      },
+      {
+        "name": "Satish Orugunta",
+        "role": "Ace 1",
+        "rating": 5.25,
+        "pprc": 4.89
+      },
+      {
+        "name": "Srinath Elitem",
+        "role": "Ace 2",
+        "rating": 5.42,
+        "pprc": 5.51
+      }
+    ]
+  },
+  "A3": {
+    "combined": 16.03,
+    "players": [
+      {
+        "name": "Vinod Aripaka",
+        "role": "Captain",
+        "rating": 5.46,
+        "pprc": 5.46
+      },
+      {
+        "name": "Rajasekhar Chintha",
+        "role": "Ace 1",
+        "rating": 5.42,
+        "pprc": 6.4
+      },
+      {
+        "name": "Krishna Vennapusa",
+        "role": "Ace 2",
+        "rating": 5.15,
+        "pprc": 5.15
+      }
+    ]
+  },
+  "A4": {
+    "combined": 15.93,
+    "players": [
+      {
+        "name": "Anand Krishnamurthy",
+        "role": "Captain",
+        "rating": 5.7,
+        "pprc": 6.01
+      },
+      {
+        "name": "Mathivanan Ramalingam",
+        "role": "Ace 1",
+        "rating": 5.5,
+        "pprc": null
+      },
+      {
+        "name": "Karthik Kumaresan",
+        "role": "Ace 2",
+        "rating": 4.73,
+        "pprc": 4.17
+      }
+    ]
+  },
+  "A5": {
+    "combined": null,
+    "players": [
+      {
+        "name": "Biju Koshy",
+        "role": "Captain",
+        "rating": null,
+        "pprc": null
+      },
+      {
+        "name": "Manish",
+        "role": "Ace 1",
+        "rating": 5.0,
+        "pprc": 5.29
+      },
+      {
+        "name": "Jitender",
+        "role": "Ace 2",
+        "rating": 4.0,
+        "pprc": 4.83
+      }
+    ]
+  },
+  "A6": {
+    "combined": 13.58,
+    "players": [
+      {
+        "name": "Ratnesh Sinha",
+        "role": "Captain",
+        "rating": 4.57,
+        "pprc": 4.11
+      },
+      {
+        "name": "Vasu Gandhi",
+        "role": "Ace 1",
+        "rating": 4.89,
+        "pprc": 4.12
+      },
+      {
+        "name": "Jay Sermadevi",
+        "role": "Ace 2",
+        "rating": 4.12,
+        "pprc": 5.4
+      }
+    ]
+  },
+  "A7": {
+    "combined": 13.42,
+    "players": [
+      {
+        "name": "Vidya Sagar Reddy",
+        "role": "Captain",
+        "rating": 5.14,
+        "pprc": 3.8
+      },
+      {
+        "name": "Malla Reddy Cheerke",
+        "role": "Ace 1",
+        "rating": 4.64,
+        "pprc": 4.36
+      },
+      {
+        "name": "Avinash Terala",
+        "role": "Ace 2",
+        "rating": 3.64,
+        "pprc": 3.64
+      }
+    ]
+  },
+  "A8": {
+    "combined": 12.22,
+    "players": [
+      {
+        "name": "Bharath Sunku",
+        "role": "Captain",
+        "rating": 4.52,
+        "pprc": 4.52
+      },
+      {
+        "name": "Sridhar Kuppuswamy",
+        "role": "Ace 1",
+        "rating": 4.7,
+        "pprc": 4.58
+      },
+      {
+        "name": "Suresh Bukkara Nagaraju",
+        "role": "Ace 2",
+        "rating": 3.0,
+        "pprc": null
+      }
+    ]
+  },
+  "A9": {
+    "combined": 12.0,
+    "players": [
+      {
+        "name": "Vikas Reddy",
+        "role": "Captain",
+        "rating": 3.5,
+        "pprc": null
+      },
+      {
+        "name": "Sivaji Vikram",
+        "role": "Ace 1",
+        "rating": 4.5,
+        "pprc": null
+      },
+      {
+        "name": "Vinod Reddy",
+        "role": "Ace 2",
+        "rating": 4.0,
+        "pprc": null
+      }
+    ]
+  },
+  "B1": {
+    "combined": 18.37,
+    "players": [
+      {
+        "name": "Rajib Sarkar",
+        "role": "Captain",
+        "rating": 6.22,
+        "pprc": 6.22
+      },
+      {
+        "name": "Volkan Bal",
+        "role": "Ace 1",
+        "rating": 6.48,
+        "pprc": 5.61
+      },
+      {
+        "name": "Bernard Salvosa",
+        "role": "Ace 2",
+        "rating": 5.67,
+        "pprc": null
+      }
+    ]
+  },
+  "B2": {
+    "combined": 17.98,
+    "players": [
+      {
+        "name": "Vivekvardhan Mereddy",
+        "role": "Captain",
+        "rating": 6.19,
+        "pprc": 5.05
+      },
+      {
+        "name": "Dinesh Reddy Timmareddy",
+        "role": "Ace 1",
+        "rating": 5.78,
+        "pprc": 5.78
+      },
+      {
+        "name": "Rajasekhar Mangalampally",
+        "role": "Ace 2",
+        "rating": 6.01,
+        "pprc": 6.01
+      }
+    ]
+  },
+  "B3": {
+    "combined": 16.92,
+    "players": [
+      {
+        "name": "Sankara Lakshmanan",
+        "role": "Captain",
+        "rating": 4.97,
+        "pprc": 4.44
+      },
+      {
+        "name": "Anand Mehta",
+        "role": "Ace 1",
+        "rating": 6.0,
+        "pprc": null
+      },
+      {
+        "name": "Ravi Bhoopathy",
+        "role": "Ace 2",
+        "rating": 5.95,
+        "pprc": null
+      }
+    ]
+  },
+  "B4": {
+    "combined": 15.2,
+    "players": [
+      {
+        "name": "Karthik Ragunathan",
+        "role": "Captain",
+        "rating": 5.0,
+        "pprc": 4.61
+      },
+      {
+        "name": "Ganesh Deivarayan",
+        "role": "Ace 1",
+        "rating": 5.2,
+        "pprc": 3.54
+      },
+      {
+        "name": "Dinesh Kaliyamperumal",
+        "role": "Ace 2",
+        "rating": 5.0,
+        "pprc": 4.11
+      }
+    ]
+  },
+  "B5": {
+    "combined": 13.9,
+    "players": [
+      {
+        "name": "Anshul Goyal",
+        "role": "Captain",
+        "rating": 5.2,
+        "pprc": 4.32
+      },
+      {
+        "name": "Amit",
+        "role": "Ace 1",
+        "rating": 3.5,
+        "pprc": 4.08
+      },
+      {
+        "name": "Aditya",
+        "role": "Ace 2",
+        "rating": 5.2,
+        "pprc": null
+      }
+    ]
+  },
+  "B6": {
+    "combined": 13.8,
+    "players": [
+      {
+        "name": "UMA Vommi",
+        "role": "Captain",
+        "rating": 4.0,
+        "pprc": 4.65
+      },
+      {
+        "name": "Narayan P",
+        "role": "Ace 1",
+        "rating": 5.3,
+        "pprc": 4.68
+      },
+      {
+        "name": "Aki",
+        "role": "Ace 2",
+        "rating": 4.5,
+        "pprc": null
+      }
+    ]
+  },
+  "B7": {
+    "combined": 13.04,
+    "players": [
+      {
+        "name": "Kalam Shaik",
+        "role": "Captain",
+        "rating": 4.28,
+        "pprc": 4.28
+      },
+      {
+        "name": "Janaki Ram Kantheti",
+        "role": "Ace 1",
+        "rating": 5.16,
+        "pprc": 5.16
+      },
+      {
+        "name": "Damodhara Palavali",
+        "role": "Ace 2",
+        "rating": 3.6,
+        "pprc": 3.6
+      }
+    ]
+  },
+  "B8": {
+    "combined": 12.88,
+    "players": [
+      {
+        "name": "Trinadh Cheepilla",
+        "role": "Captain",
+        "rating": 4.02,
+        "pprc": 3.35
+      },
+      {
+        "name": "Ravi Bachala",
+        "role": "Ace 1",
+        "rating": 4.52,
+        "pprc": null
+      },
+      {
+        "name": "Radhakrishnan Thalaimalai",
+        "role": "Ace 2",
+        "rating": 4.34,
+        "pprc": 5.16
+      }
+    ]
+  },
+  "B9": {
+    "combined": 12,
+    "players": [
+      {
+        "name": "Mayur Patel",
+        "role": "Captain",
+        "rating": 3.7,
+        "pprc": 2.39
+      },
+      {
+        "name": "Chandu M",
+        "role": "Ace 1",
+        "rating": 4.8,
+        "pprc": 4.41
+      },
+      {
+        "name": "Manohar Veligeti",
+        "role": "Ace 2",
+        "rating": 3.5,
+        "pprc": null
+      }
+    ]
+  }
+}
