@@ -5,6 +5,7 @@ import { RulesAccessProvider, useRulesAccess } from './hooks/useRulesAccess';
 import { usePwa } from './hooks/usePwa';
 import { Message } from './components/UI';
 import { Icon } from './components/Icons';
+import ThemeToggle from './components/ThemeToggle';
 import { EarlyBirdBar } from './components/EarlyBird';
 import { diagnose } from './services/diagnose.js';
 import { MODULES, moduleForPath } from './features/modules.js';
@@ -21,6 +22,7 @@ const LadderRules = lazy(() => import('@ladder/web/RulesPage.jsx'));
 const LadderOrganizer = lazy(() => import('@ladder/web/Organizer.jsx'));
 const Ladder2026 = lazy(() => import('@ladder/web/Ladder2026.jsx'));
 const Rules = lazy(() => import('./pages/Rules'));
+const TriaceHome = lazy(() => import('./pages/TriaceHome'));
 const Register = lazy(() => import('./pages/Register'));
 const Tiers = lazy(() => import('./pages/Tiers'));
 const Login = lazy(() => import('./pages/Login'));
@@ -39,7 +41,7 @@ const Rankings = lazy(() => import('./pages/Rankings'));
 const PprcPlayer = lazy(() => import('./pages/Pprc').then(m => ({ default: m.PprcPlayer })));
 
 const FRIENDLY_ERROR = 'We can’t reach the tournament right now. Please check your connection and try again shortly.';
-const SCREENS = { '/home': 'home', '/triace': 'rules', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
+const SCREENS = { '/home': 'home', '/triace': 'triace-home', '/rules': 'rules', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
 
 function StatusPill({ mode, connected, online }) {
   const state = !online ? 'offline' : connected ? 'live' : 'connecting';
@@ -53,7 +55,7 @@ function NotFound() {
       <Icon name="ball" size={56} />
       <h1>Out of <em>bounds.</em></h1>
       <p>That page isn’t on the court. Head back to the rules to get started.</p>
-      <Link className="button" to="/triace">Back to rules <Icon name="arrow" size={18} /></Link>
+      <Link className="button" to="/triace">Back to TRIACE <Icon name="arrow" size={18} /></Link>
     </section>
   );
 }
@@ -81,7 +83,8 @@ function Layout() {
             : <Link to="/home" className="brand pprc" aria-label="PPRC Player Home"><img src="/pprc-mark.webp" alt="" width="68" height="34" />{module === 'ladder' && <b>Ladder</b>}</Link>}
           {module !== 'home' && <NavLink className="chip-button all-formats" to="/home" aria-label="All Formats"><Icon name="grid" size={16} /><span>All Formats</span></NavLink>}
           {triace && <nav aria-label="Main navigation" className="tabs">
-            <NavLink to="/triace" end><Icon name="rules" /><span>Rules</span></NavLink>
+            <NavLink to="/triace" end><Icon name="home" /><span>Home</span></NavLink>
+            <NavLink to="/rules"><Icon name="rules" /><span>Rules</span></NavLink>
             {accepted
               ? <NavLink to="/register"><Icon name="register" /><span>Register</span></NavLink>
               : <span className="nav-locked" aria-disabled="true" title="Read and agree to all rules first"><Icon name="lock" /><span>Register</span></span>}
@@ -103,6 +106,7 @@ function Layout() {
           </nav>}
           <div className="topbar-actions">
             <StatusPill mode={service.mode} connected={connected} online={online} />
+            <ThemeToggle />
             {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/admin/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
             {user?.player && <NavLink className="chip-button" to="/ladder/matches" aria-label="My ladder"><Icon name="user" size={16} /><span>My ladder</span></NavLink>}
             {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={triace ? '/captain' : '/player-login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}
@@ -143,8 +147,9 @@ function Layout() {
             </Route>
             <Route path="/ladder/2026" element={<AppLadderHost><Ladder2026 /></AppLadderHost>} />
             {MODULES.filter(m => m.status === 'soon').map(m => <Route key={m.id} path={m.path} element={<ComingSoon name={m.name} />} />)}
-            <Route path="/triace" element={<Rules />} />
-            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/triace" replace />} />
+            <Route path="/triace" element={<TriaceHome />} />
+            <Route path="/rules" element={<Rules />} />
+            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/rules" replace />} />
             <Route path="/tiers" element={<Tiers />} />
             <Route path="/league" element={<League />} />
             <Route path="/team/:teamId" element={<Team />} />

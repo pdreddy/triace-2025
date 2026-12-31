@@ -3,7 +3,7 @@
 const VERSION = '__BUILD_VERSION__';
 const CACHE = `triace-shell-${VERSION}`;
 const PRECACHE = /*__PRECACHE__*/[];
-const STATIC = ['/', '/manifest.webmanifest', '/offline.html', '/fonts/fonts.css', '/fonts/barlow-condensed-latin-600-normal.woff2', '/fonts/barlow-condensed-latin-700-normal.woff2', '/fonts/barlow-condensed-latin-800-normal.woff2', '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2', '/fonts/inter-latin-600-normal.woff2', '/fonts/inter-latin-700-normal.woff2', '/traice-tennis.webp', '/goat-tier.webp', '/rising-tier.webp', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/pprc-mark.webp', '/pprc-logo.webp'];
+const STATIC = ['/', '/manifest.webmanifest', '/offline.html', '/fonts/fonts.css', '/fonts/archivo-latin-wdth-normal.woff2', '/traice-tennis.webp', '/triace-logo.png', '/pprc-logo.webp', '/goat-tier.webp', '/rising-tier.webp', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/pprc-mark.webp', '/pprc-logo.webp'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(async cache => {

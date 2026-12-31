@@ -29,4 +29,5 @@ caution over speed; for trivial tasks use judgment.
 - TRIACE, the ladder and PPRC run only on Supabase (no Firebase code left in them): plan, setup and phases in `docs/SUPABASE_APP.md`; shared state helper `@pprc/state`. Only KOC (`koc/`, mounted at `/koc/`) still uses Firebase until its own migration.
 - Shared Firebase project `multiclub-890ea`: never read, write or expose `clubs/koc` (live KOC data). PPRC data lives under
   `pprcMaster` and `pprcClubs`.
+- Look: one stylesheet (`src/styles/app.css`) with day (white, court blue) and night (navy, tennis-ball lime) themes via `light-dark()` tokens, Archivo type (`public/fonts/`), and the TriAce 2026 court artwork (`src/components/Court.jsx`) on the TRIACE home (`/triace`; the rules cards moved to `/rules`). Never hard-code a colour: use the tokens (`--text`, `--strong`, `--lime` accent, `--surface`, ...). The header stays court blue in both themes. Choice kept in `localStorage` key `triace-theme`.
 - Name spellings are settled in `scripts/migration/name-decisions.json`; results and UTRs in `scripts/migration/`.
