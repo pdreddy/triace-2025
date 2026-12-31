@@ -14,7 +14,8 @@ Player Home offers TRIACE, Singles Ladder and KOC. PO is reserved. The ladder us
 | `/ladder/rules` | Rules, written from the season's configuration |
 | `/ladder/admin` | Admin dashboard (admins only; enforced on the server). `/ladder/organizer` redirects here |
 | `/ladder/2026` | Ladder 2026 as played: champions and playoffs, the four groups with records and results by week. Read-only, built from `scripts/migration/ladder-2026.psv` with names settled by `name-decisions.json`; add new result rows to that file and the page (and the next PPRC refresh) picks them up |
-| `/po`, `/koc` | Reserved, Coming Soon |
+| `/po` | Reserved |
+| `/koc/` | Teams, auction sales, scores and standings |
 
 Every format links back to Player Home. Express serves the app shell on direct navigation and refresh.
 
