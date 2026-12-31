@@ -1,9 +1,9 @@
 // LOCAL ONLY: actual Group A names, UTR seeds and reference matches; fresh practice results.
 import fs from 'node:fs';
 import { ladderSeason, parseLadder, LADDER } from '../functions/lib/ladder.js';
-import { buildMultiClub } from '../functions/lib/pprcMigrate.js';
-import { parseUtrFile } from '../functions/lib/pprcSync.js';
-import { nameKey } from '../functions/lib/pprc.js';
+import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
+import { parseUtrFile } from '@pprc/core/pprcSync.js';
+import { nameKey } from '@pprc/core/pprc.js';
 import { applyLadder } from '../functions/lib/singlesLadder/engine.js';
 import { DEFAULT_RULES } from '../functions/lib/singlesLadder/config.js';
 import { matchRoster } from './ladder-setup.mjs';

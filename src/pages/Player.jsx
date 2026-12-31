@@ -3,7 +3,7 @@ import { useTournament } from '../hooks/useTournament';
 import { EmptyState, PprcBadge, Stat, pprcPair, utrPair } from '../components/UI';
 import { playerName, teamName } from '../components/League';
 import { ROLE_LABELS, playerId } from '../../functions/lib/league.js';
-import { splitHistory } from '../../functions/lib/pprc.js';
+import { splitHistory } from '@pprc/core/pprc.js';
 import { signed, useRatings } from './Players';
 import { PprcHistory, usePprcProfile } from './Pprc';
 

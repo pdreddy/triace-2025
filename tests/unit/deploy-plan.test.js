@@ -85,3 +85,9 @@ test('quick plan deploys only what changed since each target’s own last deploy
   const netlify = quickPlan({ fnBase: 'f', siteBase: null, hosting: false }, deps({ f: ['src/pages/Partners.jsx', 'functions/lib/captainLogin.js'] }));
   assert.deepEqual([netlify.deployFunctions, netlify.deploySite, netlify.build], [true, false, true]);
 });
+
+test('a change in a workspace package feeds both the functions bundle and the site, and runs every browser test', () => {
+  const result = plan(['packages/pprc/src/pprc.js']);
+  assert.deepEqual([result.functions, result.hosting], [true, true]);
+  assert.equal(result.specs, 'all');
+});

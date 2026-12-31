@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMultiClub, reportText } from '../../functions/lib/pprcMigrate.js';
-import { displayName } from '../../functions/lib/pprc.js';
+import { buildMultiClub, reportText } from '@pprc/core/pprcMigrate.js';
+import { displayName } from '@pprc/core/pprc.js';
 
 const line = (label, type, t1, t2, g1, g2, extra = {}) => ({ label, type, players: { team1: t1, team2: t2 }, g1, g2, ...extra });
 const day = n => Date.UTC(2026, 0, n);

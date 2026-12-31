@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playerBadges, clubRanks, isVerified, seasonLabel } from '../../functions/lib/pprcBadges.js';
+import { playerBadges, clubRanks, isVerified, seasonLabel } from '@pprc/core/pprcBadges.js';
 
 const rating = (extra = {}) => ({ singles: 5.8, doubles: 6.2, played: { singles: 7, doubles: 22 }, record: { singles: { wins: 6, losses: 1 }, doubles: { wins: 17, losses: 5 } },
   seasons: { koc_s2: { club: 'koc', season: 's2' }, koc_s3: { club: 'koc', season: 's3' }, triace_s1: { club: 'triace', season: 's1' } }, ...extra });

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseLadder, parseSets, LADDER } from '../../functions/lib/ladder.js';
-import { buildMultiClub, applySeeds } from '../../functions/lib/pprcMigrate.js';
-import { parseUtrFile } from '../../functions/lib/pprcSync.js';
-import { playerBadges, seasonLabel } from '../../functions/lib/pprcBadges.js';
+import { buildMultiClub, applySeeds } from '@pprc/core/pprcMigrate.js';
+import { parseUtrFile } from '@pprc/core/pprcSync.js';
+import { playerBadges, seasonLabel } from '@pprc/core/pprcBadges.js';
 
 const file = name => fs.readFileSync(new URL(`../../scripts/migration/${name}`, import.meta.url), 'utf8');
 

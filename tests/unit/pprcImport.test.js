@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { flatten, batches, planImport, clean } from '../../functions/lib/pprcImport.js';
+import { flatten, batches, planImport, clean } from '@pprc/core/pprcImport.js';
 
 const tree = { pprcMaster: { players: { p_a: { name: 'A' }, p_b: { name: 'B' } }, ratingHistory: { p_a: { 2026: { m1: { x: 1 }, m2: { x: 2 } } } } }, clubs: { koc: { seasons: { s3: { matches: { m1: { id: 'm1' } }, teams: { t1: { name: 'T' } } } } } } };
 
@@ -44,7 +44,7 @@ test('the project rules keep Triace as it was and add public reads of the shared
 });
 
 
-import { planTriacePlayers } from '../../functions/lib/pprcImport.js';
+import { planTriacePlayers } from '@pprc/core/pprcImport.js';
 
 test('Triace registrations: known players are marked, new full names are created from their UTR, first names wait', () => {
   const master = { nameIndex: { 'dinkar bhardwaj': 'p_dinkar_bhardwaj' }, playerList: { p_dinkar_bhardwaj: { name: 'Dinkar Bhardwaj', clubs: ['koc'] }, p_other: { name: 'Other One', clubs: ['koc'] } } };
@@ -69,7 +69,7 @@ test('Triace registrations: known players are marked, new full names are created
   assert.deepEqual(writes['pprcMaster/playerList/p_new_person_here'], { name: 'New Person Here', overall: 6, played: 0, clubs: ['triace'], singles: 5.5, doubles: 6.5, utr: { singles: 5.5, doubles: 6.5 } });
 });
 
-import { runImport, runTriaceImport, ImportRefused } from '../../functions/lib/pprcImport.js';
+import { runImport, runTriaceImport, ImportRefused } from '@pprc/core/pprcImport.js';
 
 // A tiny in-memory Realtime Database with the admin shape the importer uses: ref(path).once/set/update/remove.
 function fakeDb(initial = {}) {

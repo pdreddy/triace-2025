@@ -6,7 +6,7 @@
 // given, and with --replace it first saves what was there to a local backup file.
 import fs from 'node:fs';
 import path from 'node:path';
-import { planImport, runImport, ImportRefused } from '../functions/lib/pprcImport.js';
+import { planImport, runImport, ImportRefused } from '@pprc/core/pprcImport.js';
 import { openDatabase } from './lib/rtdb.mjs';
 
 const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

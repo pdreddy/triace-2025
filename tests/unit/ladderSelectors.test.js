@@ -88,7 +88,7 @@ test('real-roster setup: every player in the Ladder 2026 file once, seeded by UT
   assert.throws(() => planSeason([], { seasonId: 's1', title: 'Again', now: T0, existing }), /already in use/);
 });
 test('roster names are matched like the PPRC migration: settled spellings, exact names, unique name parts, never a guess', async () => {
-  const { matchRoster } = await import('../../scripts/ladder-setup.mjs'), { nameKey } = await import('../../functions/lib/pprc.js');
+  const { matchRoster } = await import('../../scripts/ladder-setup.mjs'), { nameKey } = await import('@pprc/core/pprc.js');
   const players = { p_dinesh_reddy_timmareddy: { name: 'Dinesh Reddy Timmareddy', seed: { singles: 5.46 } }, p_joel_kodoru: { name: 'Joel Kodoru', seed: { singles: 4.4 } }, p_raj_chava: { name: 'Raj Chava' },
     p_krishna_vennapusa: { name: 'Krishna Vennapusa' }, p_krishna_pamarthi: { name: 'Krishna Pamarthi' }, p_old: { name: 'Old Name', mergedInto: 'p_raj_chava' } };
   const index = Object.fromEntries(Object.entries(players).map(([id, p]) => [nameKey(p.name), id]));

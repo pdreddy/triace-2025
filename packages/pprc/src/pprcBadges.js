@@ -1,6 +1,6 @@
 // The badges on a PPRC profile: verified or NR, the club seasons played (KOC S2, KOC S3, Triace S1) and a few
 // earned ones (star player of a club, specialist, hot streak). Pure, so the browser and the tests share it.
-import { PPRC_VERIFIED_AFTER } from './tournament.js';
+import { PPRC_VERIFIED_AFTER } from './constants.js';
 
 const CLUB_NAMES = { koc: 'KOC', triace: 'Triace', ladder: 'Ladder' };
 const clubLabel = id => CLUB_NAMES[id] || String(id).toUpperCase();

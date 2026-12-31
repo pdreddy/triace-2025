@@ -23,6 +23,7 @@ caution over speed; for trivial tasks use judgment.
 ## This project
 - Web tooling needs Node 24.12+ (below 25); Cloud Functions run Node 22. Unit tests: `npm test`; build: `npm run build`.
 - One command to deploy: `bash ship.sh` (`--dry-run` first). PPRC data refresh: `bash refresh-pprc.sh`.
+- Code is split into packages under `packages/` (see `docs/ARCHITECTURE.md`): `@pprc/core` is the PPRC engine. The backend is bundled by `scripts/build-functions.mjs` before every deploy; do not import `packages/` from inside `functions/` by relative path.
 - Shared Firebase project `multiclub-890ea`: never read, write or expose `clubs/koc` (live KOC data). PPRC data lives under
   `pprcMaster` and `pprcClubs`.
 - Name spellings are settled in `scripts/migration/name-decisions.json`; results and UTRs in `scripts/migration/`.

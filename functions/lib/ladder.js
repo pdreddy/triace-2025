@@ -2,7 +2,7 @@
 // the PPRC migration resolves the names and rates them like every other match.
 // Only played, confirmed matches count: ties, walkovers, byes and results still waiting for confirmation are listed in the
 // report and left out of the ratings.
-import { nameKey } from './pprc.js';
+import { nameKey } from '@pprc/core/pprc.js';
 
 export const LADDER = { club: 'ladder', season: 'y2026', path: 'ladder_2026' };
 const COUNTED = new Set(['locked', 'confirmed']);

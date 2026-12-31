@@ -2,7 +2,7 @@
 // standings and player ratings. Like tournament.js, every apply* function takes the whole
 // tournament state and returns { state, result }.
 import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from './leagueGroups.js';
-import { computePprc } from './pprc.js';
+import { computePprc } from '@pprc/core/pprc.js';
 import { COURTS, validateCourt, cleanCourt, courtScoreText, SCORE_ERRORS, standings as scoreStandings, matchResult } from './scoring.js';
 import { addDays, roundStart, validateBuffers, calendarOf } from './calendar.js';
 import { guard, seatTeam, promoteWaitlist, PPRC_VERIFIED_AFTER, ValidationError, DEFAULT_LEAGUE_RULES, DEFAULT_SEASON_NAME, rulesOf, isOwner, validateRegistration } from './tournament.js';

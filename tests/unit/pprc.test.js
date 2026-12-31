@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PPRC_PARAMS, matchPlayers, displayName, nameKey, playerIdFor, createRegistry, resolveName, computePprc, splitHistory } from '../../functions/lib/pprc.js';
+import { PPRC_PARAMS, matchPlayers, displayName, nameKey, playerIdFor, createRegistry, resolveName, computePprc, splitHistory } from '@pprc/core/pprc.js';
 
 test('name keys ignore case, accents, punctuation and spacing', () => {
   assert.equal(nameKey('  José  O’Neil-Smith '), 'jose o neil smith');

@@ -3,7 +3,7 @@
 //   node scripts/import-triace-players.mjs <triace-players.json> --database-url <url>            (plan only)
 //   node scripts/import-triace-players.mjs <triace-players.json> --database-url <url> --write    (needs GOOGLE_APPLICATION_CREDENTIALS)
 import fs from 'node:fs';
-import { planTriacePlayers, runTriaceImport } from '../functions/lib/pprcImport.js';
+import { planTriacePlayers, runTriaceImport } from '@pprc/core/pprcImport.js';
 import { openDatabase } from './lib/rtdb.mjs';
 
 const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

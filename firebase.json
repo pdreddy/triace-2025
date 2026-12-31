@@ -8,6 +8,9 @@
         "node_modules",
         "*.test.js",
         "*-debug.log"
+      ],
+      "predeploy": [
+        "node scripts/build-functions.mjs"
       ]
     }
   ],

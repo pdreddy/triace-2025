@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState, Stat, VerifiedSeal } from '../components/UI';
 import { Icon } from '../components/Icons';
-import { clubRanks, isVerified, playerBadges, courtsPlayed } from '../../functions/lib/pprcBadges.js';
-import { rankPlayers } from '../../functions/lib/rankings.js';
-import { formOf, trendOf, sparkPoints } from '../../functions/lib/pprcProfile.js';
+import { clubRanks, isVerified, playerBadges, courtsPlayed } from '@pprc/core/pprcBadges.js';
+import { rankPlayers } from '@pprc/core/rankings.js';
+import { formOf, trendOf, sparkPoints } from '@pprc/core/pprcProfile.js';
 import { fetchPlayer, fetchPlayerList, fetchYear } from '../services/pprc';
 
 const signed = v => (Math.abs(v) < 0.005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`);

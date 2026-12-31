@@ -26,9 +26,9 @@ const SPECS = [
   [/^tests\/browser\/([\w-]+)\.spec\.js$/, null]                    // a changed test file runs itself
 ];
 
-const isHosting = f => /^(src|public)\//.test(f) || ['index.html', 'vite.config.js', 'package.json', 'package-lock.json', 'firebase.json', 'netlify.toml'].includes(f)
+const isHosting = f => /^(src|public|packages)\//.test(f) || ['index.html', 'vite.config.js', 'package.json', 'package-lock.json', 'firebase.json', 'netlify.toml'].includes(f)
   || SHARED_WITH_BROWSER.some(name => f === `functions/lib/${name}.js`);
-const isFunctions = f => f.startsWith('functions/') && !f.startsWith('functions/node_modules/') && !/\.(test|spec)\./.test(f);
+const isFunctions = f => (f.startsWith('functions/') && !f.startsWith('functions/node_modules/') && !/\.(test|spec)\./.test(f)) || (f.startsWith('packages/') && !/\.(test|spec)\./.test(f)) || f === 'scripts/build-functions.mjs'; // packages/ is bundled into the functions
 const isRules = f => /^database\.rules(\.template)?\.json$/.test(f) || ['functions/lib/paths.js', 'functions/lib/rules.js', 'scripts/generate-rules.mjs'].includes(f);
 const isDocsOnly = f => /\.md$|^docs\//.test(f);
 

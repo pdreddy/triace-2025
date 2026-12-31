@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computePprc } from '../../functions/lib/pprc.js';
+import { computePprc } from '@pprc/core/pprc.js';
 
 const players = { strong: { singles: 6.4, doubles: 6.4 }, weak: { singles: 4.2, doubles: 4.2 } };
 const sweep = (id, winner, homeGames, awayGames, ts) => ({ id, club: 'ladder', season: 'y2026', ts, courts: [{ label: 'Singles', type: 'singles', home: ['strong'], away: ['weak'], homeGames, awayGames, winner }] });

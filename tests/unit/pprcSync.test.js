@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUtrFile, planUtrUpload, validateUtrUpdates } from '../../functions/lib/pprcSync.js';
+import { parseUtrFile, planUtrUpload, validateUtrUpdates } from '@pprc/core/pprcSync.js';
 
 test('parses CSV with a name column', () => {
   const r = parseUtrFile('name,singles,doubles\nAsha Rao,6.5,6.8\n', 'a.csv');

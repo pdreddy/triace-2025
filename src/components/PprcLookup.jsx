@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { matchPlayers } from '../../functions/lib/pprc.js';
+import { matchPlayers } from '@pprc/core/pprc.js';
 import { fetchPlayer, fetchPlayerList } from '../services/pprc';
 
 // The shared player list is downloaded once, the first time someone types a name. If it cannot be read the lookup

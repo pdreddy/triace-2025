@@ -1,5 +1,5 @@
 // The PPRC leaderboard: filter and order the shared player list (the same list /pprc reads), then number the rows.
-import { PPRC_VERIFIED_AFTER } from './tournament.js';
+import { PPRC_VERIFIED_AFTER } from './constants.js';
 
 export const METRICS = { overall: 'Overall', singles: 'Singles', doubles: 'Doubles' };
 

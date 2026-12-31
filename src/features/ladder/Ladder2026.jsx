@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ladderSeason } from '../../../functions/lib/ladder.js';
-import { playerIdFor } from '../../../functions/lib/pprc.js';
+import { playerIdFor } from '@pprc/core/pprc.js';
 import results from '../../../scripts/migration/ladder-2026.psv?raw';
 import decisions from '../../../scripts/migration/name-decisions.json';
 import { EmptyState } from '../../components/UI';

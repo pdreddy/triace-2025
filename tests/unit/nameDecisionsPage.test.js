@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderDecisionPage } from '../../scripts/name-decisions-page.mjs';
-import { buildMultiClub } from '../../functions/lib/pprcMigrate.js';
+import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
 
 test('the decision page embeds its rows safely and offers the player list', () => {
   const html = renderDecisionPage({ rows: [{ raw: 'Vinod </script><b>', team: 'Team A', count: 3, kind: 'ambiguous', candidates: ['Vinod Aripaka'], examples: [] }], players: ['Vinod Aripaka'] });

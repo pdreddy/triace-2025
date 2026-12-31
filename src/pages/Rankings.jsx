@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState, VerifiedSeal } from '../components/UI';
 import { Icon } from '../components/Icons';
 import { fetchPlayerList } from '../services/pprc';
-import { METRICS, rankPlayers } from '../../functions/lib/rankings.js';
+import { METRICS, rankPlayers } from '@pprc/core/rankings.js';
 
 const CLUBS = { all: 'All clubs', koc: 'KOC', triace: 'Triace', ladder: 'Ladder 2026' };
 const two = n => (Number.isFinite(n) ? n.toFixed(2) : '—');

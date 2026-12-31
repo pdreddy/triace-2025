@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formOf, trendOf, sparkPoints } from '../../functions/lib/pprcProfile.js';
+import { formOf, trendOf, sparkPoints } from '@pprc/core/pprcProfile.js';
 
 const recent = [{ won: true, overall: 7 }, { won: false, overall: 6.5 }, { won: true, overall: 6.6 }];
 

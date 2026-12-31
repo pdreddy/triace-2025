@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rankPlayers } from '../../functions/lib/rankings.js';
+import { rankPlayers } from '@pprc/core/rankings.js';
 
 const list = [
   { id: 'a', name: 'Asha', overall: 7.19, singles: 7.39, doubles: 6.98, played: 38, clubs: ['koc', 'triace'] },

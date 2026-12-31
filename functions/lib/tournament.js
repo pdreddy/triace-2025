@@ -1,3 +1,4 @@
+import { PPRC_VERIFIED_AFTER } from '@pprc/core/constants.js';
 import { groupIds, publishedAceNames } from './leagueGroups.js';
 import { validateEarlyBird } from './earlyBird.js';
 import { validateCalendar, calendarOf, registrationWindow } from './calendar.js';
@@ -131,7 +132,7 @@ export function validateRegistration(payload, settings, tiers, gapLimit = UTR_GA
   return { teamId: payload.teamId, captain, ace1, ace2, ...(pprcIds ? { pprcIds } : {}), ...Object.fromEntries(['whatsappPhone', 'ace1Phone', 'ace2Phone'].filter(key => Object.hasOwn(payload, key)).map(key => [key, normalizeWhatsAppPhone(payload[key])])), combinedUtr, selectedTier: payload.selectedTier, assignedTier, listedTiers: listedTiers(combinedUtr, tiers, payload.selectedTier), rulesAccepted: true };
 }
 // A PPRC rating counts as verified once the player has played more than this many rated matches; until then it shows as "NR".
-export const PPRC_VERIFIED_AFTER = 5;
+export { PPRC_VERIFIED_AFTER };
 // What the public sees per player: the rating only when verified, otherwise just that it is not rated. The id and the
 // provisional number stay private.
 export function publicPprc(team) {

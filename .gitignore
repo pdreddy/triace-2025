@@ -20,3 +20,4 @@ dist-pwa/
 .DS_Store
 *.swp
 work/
+functions/dist/

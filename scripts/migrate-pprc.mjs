@@ -8,10 +8,10 @@
 // overrides.json also works: { "Team A4::Vinod": "Vinod Aripaka", "Kalam": { "name": "Kalam Shaik", "singles": 4.5 } }.
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildMultiClub, reportText } from '../functions/lib/pprcMigrate.js';
+import { buildMultiClub, reportText } from '@pprc/core/pprcMigrate.js';
 import { parseLadder, LADDER } from '../functions/lib/ladder.js';
-import { parseUtrFile } from '../functions/lib/pprcSync.js';
-import { nameKey } from '../functions/lib/pprc.js';
+import { parseUtrFile } from '@pprc/core/pprcSync.js';
+import { nameKey } from '@pprc/core/pprc.js';
 import { renderDecisionPage } from './name-decisions-page.mjs';
 
 const csvLine = cells => cells.map(c => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(',');

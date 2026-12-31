@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computePprc } from '../../functions/lib/pprc.js';
+import { computePprc } from '@pprc/core/pprc.js';
 
 // One singles court and many doubles courts: the overall rating must still be the plain average of the two ratings shown.
 test('overall is the plain average of the singles and doubles ratings, however many courts of each were played', () => {

@@ -14,7 +14,7 @@
 // season id that already exists.
 import fs from 'node:fs';
 import { ladderRoster } from '../functions/lib/ladder.js';
-import { nameKey, createRegistry, resolveName } from '../functions/lib/pprc.js';
+import { nameKey, createRegistry, resolveName } from '@pprc/core/pprc.js';
 import { applyLadder } from '../functions/lib/singlesLadder/engine.js';
 import { resolveDbPaths } from '../functions/lib/paths.js';
 

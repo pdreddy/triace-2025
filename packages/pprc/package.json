@@ -1,0 +1,11 @@
+{
+  "name": "@pprc/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PPRC: the shared player list, rating engine, names, rankings, badges and the migration/sync logic. Pure JavaScript with no framework and no Firebase, so a website, Cloud Functions, a script or another project (KOC) can all import it.",
+  "exports": {
+    "./*.js": "./src/*.js"
+  },
+  "engines": { "node": ">=22" }
+}

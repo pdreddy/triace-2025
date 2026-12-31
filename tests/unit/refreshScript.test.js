@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { planImport } from '../../functions/lib/pprcImport.js';
-import { buildMultiClub } from '../../functions/lib/pprcMigrate.js';
+import { planImport } from '@pprc/core/pprcImport.js';
+import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
 import { parseLadder, LADDER } from '../../functions/lib/ladder.js';
 
 // The admin UTR upload re-rates everyone from the stored match records (pprcClubs), so a refresh that loads only the

@@ -1,6 +1,6 @@
 import { test, expect, acceptRulesFast , showEverything } from './fixtures.js';
 import fs from 'node:fs';
-import { buildMultiClub } from '../../functions/lib/pprcMigrate.js';
+import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
 
 const court = (label, type, a, b, ga, gb) => ({ label, type, players: { team1: a, team2: b }, g1: ga, g2: gb, winnerTeamNum: ga > gb ? 1 : 2 });
 let n = 0; // distinct totals, so the migration does not treat the matches as one match listed twice
