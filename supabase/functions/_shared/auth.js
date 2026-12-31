@@ -21,3 +21,12 @@ export const supabaseAuthenticator = ({ url, anonKey, fetchImpl = (...args) => f
   if (!response.ok) throw new Error(`Supabase Auth answered ${response.status}`);   // a failure of ours is not "signed out"
   return callerFromUser(await response.json());
 };
+
+// The database scheduler (ladder sweep, backups) is not a person: it proves itself with a shared secret in the x-cron-secret header.
+// The comparison takes the same time wherever the strings differ, and no secret configured means nobody can be the scheduler.
+const sameSecret = (a, b) => { let diff = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return diff === 0; };
+export const withCronSecret = (secret, authenticate) => async request => {
+  const sent = request.headers.get('x-cron-secret');
+  if (sent && secret && secret.length >= 16 && sameSecret(sent, secret)) return { uid: 'system', admin: false, system: true };
+  return authenticate(request);
+};

@@ -38,21 +38,13 @@ export const CALLABLES = {
 
 // The same codes the Firebase callables throw, so the app's error handling does not change.
 export class CallableError extends Error { constructor(code, message) { super(message); this.name = 'CallableError'; this.code = code; } }
-const newId = () => crypto.randomUUID().replaceAll('-', '').slice(0, 20);
+export const newId = () => crypto.randomUUID().replaceAll('-', '').slice(0, 20);
 
-// caller = { uid, admin } as established by the sign-in layer (phase D); uid is null for someone not signed in.
-export async function runCallable(name, data, caller, store, { now = Date.now, id = newId } = {}) {
-  const entry = CALLABLES[Object.hasOwn(CALLABLES, name) ? name : ''];
-  if (!entry) throw new CallableError('not-found', `Unknown function: ${name}`);
-  if (!caller?.uid) throw new CallableError('unauthenticated', 'Sign in to continue.');
-  if (entry.auth === 'admin' && caller.admin !== true) throw new CallableError('permission-denied', 'Administrator access is required.');
-  const known = { data, uid: caller.uid, admin: caller.admin === true, id: entry.args.includes('id') ? id() : undefined };
+// The Edge counterpart of functions/index.js mutate(): one operation on one document, retried on a competing save, errors in the callable codes.
+// `operation(state, { now })` returns { state, result }. The tournament document also gets the roster-name sync on every save, as in Firebase.
+export async function mutate(store, key, operation, { now = Date.now } = {}) {
   try {
-    const out = await mutateState(store, ROOT_KEY, (state, ctx) => {
-      const result = entry.apply(state, ...entry.args.map(arg => (arg === 'now' ? ctx.now : known[arg])));
-      syncGroupRosterNames(result.state);
-      return result;
-    }, { now });
+    const out = await mutateState(store, key, (state, ctx) => { const result = operation(state, ctx); if (key === ROOT_KEY) syncGroupRosterNames(result.state); return result; }, { now });
     return out.result;
   } catch (error) {
     if (error instanceof CallableError) throw error;
@@ -62,3 +54,7 @@ export async function runCallable(name, data, caller, store, { now = Date.now, i
     throw new CallableError('internal', 'Could not save the update. Please retry.');
   }
 }
+
+// What one entry of CALLABLES does with a request: build the arguments, apply the operation.
+export const runSimple = (entry, { data, caller, id }) => (state, ctx) =>
+  entry.apply(state, ...entry.args.map(arg => (arg === 'now' ? ctx.now : { data, uid: caller.uid, admin: caller.admin === true, id }[arg])));

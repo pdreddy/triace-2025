@@ -51,3 +51,31 @@ Nothing here deploys anything: sign-in (phase D) supplies `authenticate`, and th
 - **Private reads** (`privateReads.js`): `database.rules.json` ported rule by rule, tested for every private path against owner, someone else, administrator and signed-out: registrations (owner, co-owner, admin), teamsByOwner, partnerPrivate, partnerByOwner, ladder accounts, requests and notifications. Everything else non-public is administrator-only.
 - **Moving the accounts** (`scripts/postgres/accounts.mjs`): `firebase auth:export` once, plan, then `--apply` with the service-role key in your own terminal (never pasted anywhere). Usernames and uids are kept. **Passwords cannot move** (Firebase scrypt vs Supabase bcrypt): each account gets a new random password, written to a private file; captains get theirs again with Reset login. Anonymous visitors are not moved.
 - **Still to do for this phase:** the Edge Function entry file that joins `supabaseAuthenticator`, `handle` and `readPrivate`; the account functions (create, reset and remove admin, captain login create and reset) on the Supabase Auth admin API; the browser sign-in screens. These need a Supabase project to try against, so they come with a staging run.
+
+## Phase C and D, completed on the server side
+**Every Cloud Function except `syncPprcUtr` now has a Supabase version**, in `supabase/functions/_shared/` (`callables.js` simple table, `handlers.js` the rest, `dispatch.js` the single entry, `http.js` the envelope and CORS, `authAdmin.js` accounts, `auth.js` who is calling, `privateReads.js` owner-scoped reads). `supabase/functions-src/api.js` is the one Edge Function ("api"); `node scripts/build-edge.mjs` bundles it into `supabase/functions/api/index.js` (not committed). The browser calls `POST <project>/functions/v1/api/<name>` with `{"data": ...}`; private reads are the `readPrivate` callable.
+
+| Firebase | Supabase |
+| --- | --- |
+| Admin claim on the account | `app_metadata.admin`, read live on every request |
+| Anonymous visitors | Supabase anonymous sign-in (switch it on under Authentication → Sign In / Providers) |
+| Captain uid `cap_<teamId>` | `app_metadata.legacy_uid`, so ownership in the state still matches |
+| Cloud Storage backups every 6 h | `take_backup()` snapshots in `app_state_backups`, newest 80 kept |
+| Scheduled functions | database scheduler (below) calling the function with `x-cron-secret` |
+
+### One-time setup on the Supabase project (needs your project; not done from the sandbox)
+1. `supabase secrets set CRON_SECRET=<a random string of 20+ characters>`, then `node scripts/build-edge.mjs && supabase functions deploy api`.
+2. Run once in the SQL editor (replace the two values; this stores the secret in your database, so only do it on your own project):
+```sql
+create extension if not exists pg_cron; create extension if not exists pg_net;
+select cron.schedule('ladder-sweep', '0 * * * *', $$ select net.http_post('https://<ref>.supabase.co/functions/v1/api/ladderSweep', '{"data":{}}'::jsonb, headers := '{"Content-Type":"application/json","x-cron-secret":"<CRON_SECRET>"}'::jsonb) $$);
+select cron.schedule('backup', '0 */6 * * *', $$ select take_backup() $$);
+```
+
+### Not yet confirmed against a real project (check on first run)
+- Ending a person's other sessions (`DELETE /auth/v1/admin/users/<id>/sessions`) is best effort and unconfirmed. Admin removal does not depend on it (the right is read live); a captain whose password was reset may keep an old session until it expires.
+- Edge Function database access through `npm:pg` and `SUPABASE_DB_URL`, and the account admin API calls, are tested only against fakes.
+- Backups lose the readable registrations `.txt` the Firebase version also wrote.
+
+### Still to move
+`syncPprcUtr` (rewrites PPRC ratings; needs the PPRC player data as live Postgres tables rather than a Firebase copy) and everything in the browser (sign-in, writes, live updates) and in the removal of Firebase.

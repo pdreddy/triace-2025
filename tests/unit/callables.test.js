@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { CALLABLES, CallableError, runCallable } from '../../supabase/functions/_shared/callables.js';
+import { CALLABLES, CallableError } from '../../supabase/functions/_shared/callables.js';
+import { runCallable } from '../../supabase/functions/_shared/dispatch.js';
 import { pgStore } from '@pprc/state/mutate.js';
 import { initialState, applyEarlyBird } from '@traice/core/tournament.js';
 import { applyCreatePost } from '@traice/core/partners.js';
@@ -89,4 +90,23 @@ test('the HTTP layer speaks the callable envelope: result on success, a status a
   assert.equal((await call('saveEarlyBird', { method: 'POST', body: '{oops' })).status, 400);
   const crash = await handle(new Request('https://x/saveEarlyBird', post({ data: {} })), { store, authenticate: async () => { throw new Error('secret db password'); } });
   assert.equal(crash.status, 500); assert.ok(!(await crash.text()).includes('secret'));
+});
+
+test('the Edge bundle builds with every workspace package inlined, and the scheduler and CORS rules hold', async () => {
+  const { buildEdge } = await import('../../scripts/build-edge.mjs'), os = await import('node:os'), path = await import('node:path');
+  const out = path.join(os.tmpdir(), `edge-${process.pid}`, 'index.js');
+  const { metafile } = await buildEdge({ outfile: out, metafile: true });
+  const bundled = fs.readFileSync(out, 'utf8');
+  assert.ok(!/from ['"]@(traice|ladder|pprc)\//.test(bundled), 'no workspace import left for Deno to fail on');
+  assert.ok(/Deno\.serve/.test(bundled) && /npm:pg@8/.test(bundled));
+  assert.ok(!Object.keys(metafile.inputs).some(f => /functions\/index\.js|firebase/.test(f)), 'the Edge bundle contains no Firebase code');
+  const { withCronSecret } = await import('../../supabase/functions/_shared/auth.js'), { handle } = await import('../../supabase/functions/_shared/http.js');
+  const as = async (secret, header) => withCronSecret(secret, async () => ({ uid: 'person' }))(new Request('https://x', { headers: header ? { 'x-cron-secret': header } : {} }));
+  assert.deepEqual(await as('0123456789abcdef-secret', '0123456789abcdef-secret'), { uid: 'system', admin: false, system: true });
+  for (const [secret, header] of [['0123456789abcdef-secret', 'wrong'], ['0123456789abcdef-secret', '0123456789abcdef-secreT'], ['short', 'short'], ['', ''], [undefined, 'x'], ['0123456789abcdef-secret', null]])
+    assert.deepEqual(await as(secret, header), { uid: 'person' }, `${secret}/${header} is not the scheduler`);
+  const options = await handle(new Request('https://x/api/saveEarlyBird', { method: 'OPTIONS' }), { store: {}, authenticate: async () => { throw new Error('not asked'); } });
+  assert.equal(options.status, 204); assert.match(options.headers.get('access-control-allow-headers'), /authorization/);
+  const refused = await handle(new Request('https://x/api/saveEarlyBird', { method: 'GET' }), { store: {}, authenticate: async () => ({}) });
+  assert.equal(refused.headers.get('access-control-allow-origin'), '*');
 });

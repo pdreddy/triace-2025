@@ -21,3 +21,6 @@ dist-pwa/
 *.swp
 work/
 functions/dist/
+
+# Built by scripts/build-edge.mjs
+supabase/functions/api/index.js

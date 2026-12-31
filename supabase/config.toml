@@ -1,0 +1,4 @@
+# Supabase CLI settings for the one Edge Function. The function checks the caller itself (supabase/functions/_shared/auth.js),
+# and some callables are open to visitors, so the gateway's own JWT check is off.
+[functions.api]
+verify_jwt = false

@@ -166,6 +166,21 @@ language sql stable security definer set search_path = public as $$
   where a.key = p_key
 $$;
 
+-- Backups: a snapshot of every live document. take_backup() is called by the backupNow function and every 6 hours by the database scheduler
+-- (docs/SUPABASE_APP.md); the newest 80 are kept. Replaces the Cloud Storage copies the Firebase version made.
+create table if not exists app_state_backups (id bigserial primary key, taken_at timestamptz not null default now(), documents jsonb not null);
+create or replace function take_backup() returns jsonb language plpgsql security definer set search_path = public as $$
+declare docs jsonb; at timestamptz := now(); teams int;
+begin
+  select coalesce(jsonb_object_agg(key, jsonb_build_object('revision', revision, 'state', state)), '{}'::jsonb) into docs from app_state;
+  if docs = '{}'::jsonb then raise exception 'There is nothing to back up yet.' using errcode = 'P0001'; end if;
+  insert into app_state_backups (taken_at, documents) values (at, docs);
+  delete from app_state_backups where id not in (select id from app_state_backups order by id desc limit 80);
+  select count(*) into teams from jsonb_object_keys(coalesce(docs #> '{traice2_0,state,registrations}', '{}'::jsonb));
+  return jsonb_build_object('takenAt', at, 'documents', (select count(*) from jsonb_object_keys(docs)), 'teams', teams);
+end $$;
+revoke all on function take_backup() from public;
+
 -- The shared PPRC player data (pprcMaster, pprcClubs) is public in Firebase. read_public('pprcMaster/players/p_uday_p') returns the node in
 -- exactly the shape Firebase's REST interface does, so the screens read it unchanged. Only those two roots can be asked for.
 create or replace function read_public(p_path text) returns jsonb
@@ -187,7 +202,7 @@ end $$;
 -- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
 revoke all on function get_state(text), put_state(text, bigint, jsonb) from public;
 do $$ begin
-  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text) to service_role; end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup() to service_role; end if;
   if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; end if;
 end $$;
 
