@@ -69,3 +69,11 @@ Candidates, found by reading the code. Each gets a check before removal (grep fo
 - Is KOC data allowed to be exported by you from the live project, or should the move wait for a copy?
 - Do organisers per module need separate rights from day one, or is admin enough at first?
 - Should visitors see ratings and rankings, or only signed-in players?
+
+
+## 9. Status (end of the overnight run)
+
+- Step 1 and step 2 are done and tested (369 unit tests, 83 browser tests). A ladder organiser (`organiser:ladder`) may now run the ladder; an administrator may everywhere.
+- Steps 3, 4 and 5 (club shell, TRIACE tidy, players and ladder screens) are NOT done: they are screen redesigns that need your eyes, so they were left for a session where you can review each one.
+- Step 6 (KOC move) needs your KOC data export; step 7 (go-live) needs your Supabase project. Neither was started.
+- Not yet built: a screen to give people roles (the `setRoles` call exists on the server only).

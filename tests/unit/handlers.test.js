@@ -224,3 +224,11 @@ test('an administrator sets roles; admin rights follow the same removal rules; n
   assert.equal(await code(runCallable('setRoles', { uid: 'uuid-9', roles: [] }, { uid: 'uuid-9', admin: true }, store, { env })), 'failed-precondition');
   assert.equal(await code(runCallable('setRoles', { uid: 'uuid-9', roles: [] }, { uid: 'someone' }, store, { env })), 'permission-denied');
 });
+
+test('a ladder organiser may run the ladder but is not an administrator elsewhere', async () => {
+  const { store } = await fresh(), env = { authAdmin: memoryAuth(), readPublic: async () => null };
+  const organiser = { uid: 'org1', admin: false, roles: ['organiser:ladder'] }, triaceOrganiser = { uid: 'org2', admin: false, roles: ['organiser:triace'] };
+  assert.equal(await code(runCallable('ladderAction', { action: 'enroll', playerId: 'p1' }, organiser, store, { env })), 'failed-precondition');   // allowed in; this player does not exist
+  assert.equal(await code(runCallable('ladderAction', { action: 'enroll', playerId: 'p1' }, triaceOrganiser, store, { env })), 'permission-denied');
+  assert.equal(await code(runCallable('listAdmins', {}, organiser, store, { env })), 'permission-denied');
+});

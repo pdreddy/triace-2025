@@ -5,7 +5,7 @@
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
-import { validRoles, rolesOf } from '@pprc/core/roles.js';
+import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { applyRegistration, bootstrapState } from '@traice/core/tournament.js';
 import { applyWithdrawTeam, applySetCaptainLogin } from '@traice/core/league.js';
@@ -150,7 +150,7 @@ export const HANDLERS = {
   // ---- singles ladder ----
   ladderAction: { auth: 'user', run: async ({ data, caller, store, env, now, id }) => {
     if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in with your player account.');
-    const admin = caller.admin === true, payload = data && typeof data === 'object' && !Array.isArray(data) ? { ...data } : {};
+    const admin = canOrganise(caller.roles ?? (caller.admin ? ['admin'] : []), 'ladder'), payload = data && typeof data === 'object' && !Array.isArray(data) ? { ...data } : {};
     if (['enroll', 'syncPlayers', 'link'].includes(payload.action)) {                // facts the server looks up itself, for organizers only
       if (!admin) throw new CallableError('permission-denied', 'Organizer access is required.');
       if (payload.action === 'enroll') {
