@@ -23,6 +23,14 @@ if [ -z "$EXPORT" ]; then
 fi
 [ -n "$EXPORT" ] && [ -f "$EXPORT" ] || fail "Could not find the KOC export. Run: bash refresh-pprc.sh /full/path/to/the-export.json"
 
+# KOC 3 is live in the po-bid export; the koc2 export can hold far fewer matches. Build from the fuller one so the refresh never drops KOC matches.
+POBID="$(dirname "$EXPORT")/po-bid-default-rtdb-export.json"
+if [ -f "$POBID" ]; then
+  mkdir -p .local-migration
+  node scripts/postgres/build-input.mjs "$EXPORT" "$POBID" .local-migration/pprc-build-input.json || fail "Could not combine the exports."
+  EXPORT=.local-migration/pprc-build-input.json
+fi
+
 echo "Key file:    $KEY"
 echo "KOC export:  $EXPORT"
 echo "Database:    $DB (pprcMaster only)"
