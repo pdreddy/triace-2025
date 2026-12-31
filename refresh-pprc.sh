@@ -11,7 +11,7 @@ DRY=0; EXPORT=""
 for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; *) EXPORT="$a" ;; esac; done
 fail() { printf '\033[31m%s\033[0m\n' "$1"; exit 1; }
 
-node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a===24&&b>=12?0:1)' || fail "Needs Node 24.12+ (below 25). You have $(node --version). Switch first: export PATH=\"/opt/homebrew/opt/node@24/bin:\$PATH\""
+. scripts/ensure-node.sh || exit 1   # fixes Node by itself (nvm or Homebrew) when it is too old
 
 KEY=$(ls -t "$HOME"/Desktop/multiclub-890ea-firebase-adminsdk-*.json "$HOME"/Downloads/multiclub-890ea-firebase-adminsdk-*.json 2>/dev/null | head -1)
 [ -n "$KEY" ] || fail "Could not find multiclub-890ea-firebase-adminsdk-*.json in Desktop or Downloads."

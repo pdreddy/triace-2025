@@ -16,7 +16,7 @@ for a in "$@"; do case "$a" in
 step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 fail() { printf '\033[31m%s\033[0m\n' "$1"; exit 1; }
 
-node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a===24&&b>=12?0:1)' || fail "Needs Node 24.12+ (below 25); you have $(node --version). Try: export PATH=\"/opt/homebrew/opt/node@24/bin:\$PATH\""
+. scripts/ensure-node.sh || exit 1   # fixes Node by itself (nvm or Homebrew) when it is too old
 
 if [ "$INSTALL" = 1 ]; then step "1. Install dependencies"; npm ci && npm --prefix functions ci || fail "Install failed."; fi
 
