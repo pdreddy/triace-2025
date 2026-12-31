@@ -28,7 +28,7 @@ fi
 
 if [ "$REFRESH" = 1 ]; then
   echo "== Refresh the PPRC data in Firebase first (rebuilds pprcMaster and pprcClubs; refresh-pprc.sh saves a backup)"
-  bash refresh-pprc.sh --dry-run >/dev/null || fail "The refresh would fail (run: bash refresh-pprc.sh --dry-run)."
+  CHECK=$(bash refresh-pprc.sh --dry-run 2>&1) || { echo "$CHECK" | tail -15; fail "The refresh would fail (see above). Nothing was changed."; }
   [ "$DRY" = 1 ] && echo "Dry run: skipping the live Firebase write." || { bash refresh-pprc.sh || fail "The refresh failed."; }
   echo
 fi

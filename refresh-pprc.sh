@@ -13,11 +13,11 @@ fail() { printf '\033[31m%s\033[0m\n' "$1"; exit 1; }
 
 . scripts/ensure-node.sh || exit 1   # fixes Node by itself (nvm or Homebrew) when it is too old
 
-KEY=$(ls -t "$HOME"/Desktop/multiclub-890ea-firebase-adminsdk-*.json "$HOME"/Downloads/multiclub-890ea-firebase-adminsdk-*.json 2>/dev/null | head -1)
-[ -n "$KEY" ] || fail "Could not find multiclub-890ea-firebase-adminsdk-*.json in Desktop or Downloads."
+KEY=$(ls -t "$HOME"/Desktop/multiclub-890ea-firebase-adminsdk-*.json "$HOME"/Desktop/*/multiclub-890ea-firebase-adminsdk-*.json "$HOME"/Downloads/multiclub-890ea-firebase-adminsdk-*.json "$HOME"/Downloads/*/multiclub-890ea-firebase-adminsdk-*.json 2>/dev/null | head -1)
+[ -n "$KEY" ] || fail "Could not find multiclub-890ea-firebase-adminsdk-*.json in Desktop or Downloads (or a folder inside them)."
 
 if [ -z "$EXPORT" ]; then
-  EXPORT=$(ls -t "$HOME"/Downloads/*rtdb*export*.json "$HOME"/Desktop/*rtdb*export*.json "$HOME"/Downloads/*rtdb*.json "$HOME"/Desktop/*rtdb*.json 2>/dev/null | grep -v adminsdk | head -1)
+  EXPORT=$(ls -t "$HOME"/Downloads/*rtdb*export*.json "$HOME"/Desktop/*rtdb*export*.json "$HOME"/Downloads/*rtdb*.json "$HOME"/Desktop/*rtdb*.json "$HOME"/Desktop/*/*rtdb*.json "$HOME"/Downloads/*/*rtdb*.json 2>/dev/null | grep -v adminsdk | head -1)
 fi
 [ -n "$EXPORT" ] && [ -f "$EXPORT" ] || fail "Could not find the KOC export. Run: bash refresh-pprc.sh /full/path/to/the-export.json"
 
