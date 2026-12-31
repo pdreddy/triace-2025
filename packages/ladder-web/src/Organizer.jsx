@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, Message } from '@traice/ui';
-import PprcLookup from '../../components/PprcLookup';
+import { useLadderHost } from './host.jsx';
 import { useLadder, useLadderAdmin, useAction } from './LadderContext';
 import { standings, entries, isActive, exportCsv, STATUS_LABELS, verifiedLabel } from './selectors';
 import { REQUEST_CATEGORIES } from '@ladder/core/config.js';
@@ -85,7 +85,7 @@ function PlayerRow({ player, uid }) {
   );
 }
 function PlayersTab() {
-  const { season, act, meta } = useLadder(), { accounts } = useLadderAdmin(), { busy, error, run } = useAction();
+  const { PprcLookup } = useLadderHost(), { season, act, meta } = useLadder(), { accounts } = useLadderAdmin(), { busy, error, run } = useAction();
   const [query, setQuery] = useState(''), [picked, setPicked] = useState(null), [manual, setManual] = useState(''), [reason, setReason] = useState(''), [why, setWhy] = useState(''), [note, setNote] = useState('');
   const uidOf = Object.fromEntries(Object.entries(accounts).map(([uid, playerId]) => [playerId, uid])), rows = standings(season), playerId = picked?.id || manual.trim();
   const canSeed = meta.status === 'draft' || !Object.keys(season.challenges || {}).length;

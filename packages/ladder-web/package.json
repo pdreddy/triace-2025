@@ -1,0 +1,20 @@
+{
+  "name": "@ladder/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Singles Ladder screens (standings, matches, activity, rules, organizer, Ladder 2026) and their data hooks. Everything it needs from the app (data service, signed-in user, the PPRC lookup, the 2026 results) arrives through the host contract in host.jsx, so any app can mount it.",
+  "exports": {
+    "./*.jsx": "./src/*.jsx",
+    "./*.js": "./src/*.js"
+  },
+  "dependencies": {
+    "@ladder/core": "*",
+    "@pprc/core": "*",
+    "@traice/ui": "*"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-router-dom": ">=7"
+  }
+}

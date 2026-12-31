@@ -5,8 +5,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ladderSeason } from '@ladder/core/results.js';
 import { playerIdFor } from '@pprc/core/pprc.js';
-import results from '../../../scripts/migration/ladder-2026.psv?raw';
-import decisions from '../../../scripts/migration/name-decisions.json';
+import { useLadderHost } from './host.jsx';
 import { EmptyState, Icon } from '@traice/ui';
 import { Chip } from './ui';
 
@@ -22,7 +21,8 @@ function Match({ match: m }) {
   );
 }
 export default function Ladder2026() {
-  const season = useMemo(() => ladderSeason(results, decisions), []), [tab, setTab] = useState('champions');
+  const { ladder2026: { results, decisions } } = useLadderHost();
+  const season = useMemo(() => ladderSeason(results, decisions), [results, decisions]), [tab, setTab] = useState('champions');
   const group = season.groups.find(g => g.name === tab);
   return (
     <section className="page ladder-screen">

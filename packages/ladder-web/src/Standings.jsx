@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { EmptyState, Icon, Message } from '@traice/ui';
-import { useTournament } from '../../hooks/useTournament';
+import { useLadderHost } from './host.jsx';
 import { useLadder, useAction } from './LadderContext';
 import { standings, challengeOption, challengesOf, isActive, verifiedLabel, entries, resultHighlights } from './selectors';
 import { ChallengeCard, Chip } from './ui';
@@ -11,7 +11,7 @@ import TableResult, { RankTrail, ResultTag } from './TableResult';
 
 const utr = value => (Number.isFinite(value) ? value.toFixed(2) : '—');
 function MyCard() {
-  const { me, season, playerId, signedIn, identityLoading, meta } = useLadder(), { user } = useTournament();
+  const { me, season, playerId, signedIn, identityLoading, meta } = useLadder(), { user } = useLadderHost();
   if (!signedIn) return <div className="lcard me"><h2>Play the ladder</h2><p>Sign in to challenge players and report scores.</p><Link className="button small" to="/player-login">Sign in</Link></div>;
   if (identityLoading) return null;
   if (!me) return (

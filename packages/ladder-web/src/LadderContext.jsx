@@ -2,7 +2,7 @@
 // act(). Reads come from service.subscribeLadder (Firebase, or the local demo server); every change is one
 // service.ladderAction call that the backend validates and applies atomically.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { useTournament } from '../../hooks/useTournament';
+import { useLadderHost } from './host.jsx';
 import { completeRules } from '@ladder/core/config.js';
 
 const Context = createContext(null);
@@ -20,7 +20,7 @@ function useNode(service, path, enabled = true) {
 }
 
 export function LadderProvider({ children }) {
-  const { service, user } = useTournament();
+  const { service, user } = useLadderHost();
   const signedIn = !!user?.uid && !user.anonymous;
   const index = useNode(service, 'index');
   const [chosen, setChosen] = useState(null);
@@ -46,7 +46,7 @@ export const useLadder = () => useContext(Context);
 
 // Organizer-only data (audit log, every request, linked accounts). The database rules refuse these reads to anyone else.
 export function useLadderAdmin() {
-  const { service } = useTournament(), { seasonId, admin } = useLadder();
+  const { service } = useLadderHost(), { seasonId, admin } = useLadder();
   const audit = useNode(service, 'audit', admin), hidden = useNode(service, `private/${seasonId}`, admin && !!seasonId), accounts = useNode(service, 'accounts', admin);
   return { audit: audit.value || {}, requests: hidden.value?.requests || {}, accounts: accounts.value || {}, error: audit.error || hidden.error || accounts.error };
 }

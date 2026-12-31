@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useTournament } from '../../hooks/useTournament';
+import { useLadderHost } from './host.jsx';
 import { useLadder } from './LadderContext';
 import { Chip } from './ui';
 
 export default function PracticeGuide({ onReplay }) {
-  const { data } = useTournament(), { seasonId, playerId, signedIn, season } = useLadder();
-  const practice = data?.ladderPractice;
+  const { practice } = useLadderHost(), { seasonId, playerId, signedIn, season } = useLadder();
   if (!practice || practice.seasonId !== seasonId) return null;
   const matches = practice.matches.filter(m => !playerId || m.homeId === playerId || m.awayId === playerId);
   const rounds = practice.rounds || [], completed = rounds.flatMap(r => r.matches).map(m => ({ ...m, challenge: season?.challenges?.[m.challengeId] })).filter(m => m.challenge?.status === 'completed');

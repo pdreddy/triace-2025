@@ -49,7 +49,7 @@ that has a legal challenge available. This does not change the season’s rules 
 src/features/modules.js            the list of formats (add a format: one entry + its routes)
 src/features/home/                 Player Home, Coming Soon
 src/features/triace/summary.js     what the Home card shows about a captain's team (TRIACE pages stay in src/pages)
-src/features/ladder/               LadderContext (data access), selectors (pure), pages, organizer, rules settings
+packages/ladder-web/src/           LadderContext (data access), selectors (pure), pages, organizer, rules settings (host contract in host.jsx)
 src/services/firebase.js|demo.js   subscribeLadder(path) and ladderAction(payload): the only two ladder calls
 packages/ladder/src/
   config.js                        every business rule: type, limits, INITIAL default, help text, validation, Rules-page text

@@ -6,8 +6,8 @@ import { Icon } from '@traice/ui';
 import { formatInZone } from '@ladder/core/time.js';
 import { MODULES } from '../modules';
 import { triaceSummary } from '../triace/summary';
-import { useLadder } from '../ladder/LadderContext';
-import { ladderSummary } from '../ladder/selectors';
+import { useLadder } from '@ladder/web/LadderContext.jsx';
+import { ladderSummary } from '@ladder/web/selectors.js';
 
 const Fact = ({ label, children }) => <div><dt>{label}</dt><dd>{children}</dd></div>;
 function TriaceFacts() {

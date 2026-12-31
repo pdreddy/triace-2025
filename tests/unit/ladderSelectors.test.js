@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { standings, challengeOption, ladderSummary, nextStep, pointsBreakdown, exportCsv, toCsv, playerStatus, resultHighlights } from '../../src/features/ladder/selectors.js';
+import { standings, challengeOption, ladderSummary, nextStep, pointsBreakdown, exportCsv, toCsv, playerStatus, resultHighlights } from '@ladder/web/selectors.js';
 import { seedDemoLadder, DEMO_ROSTER } from '../../scripts/ladder-dev-fixtures.mjs';
 import { T0, HOUR, DAY, admin, act, season, lastChallenge, ladder, play } from './ladderHarness.js';
 

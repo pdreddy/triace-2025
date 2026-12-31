@@ -8,17 +8,18 @@ import { Icon } from './components/Icons';
 import { EarlyBirdBar } from './components/EarlyBird';
 import { diagnose } from './services/diagnose.js';
 import { MODULES, moduleForPath } from './features/modules.js';
-import { LadderProvider } from './features/ladder/LadderContext';
+import { LadderProvider } from '@ladder/web/LadderContext.jsx';
+import AppLadderHost from './features/AppLadderHost';
 
 const PlayerHome = lazy(() => import('./features/home/PlayerHome'));
 const ComingSoon = lazy(() => import('./features/home/PlayerHome').then(m => ({ default: m.ComingSoon })));
-const LadderLayout = lazy(() => import('./features/ladder/LadderLayout'));
-const LadderStandings = lazy(() => import('./features/ladder/Standings'));
-const LadderMatches = lazy(() => import('./features/ladder/Matches'));
-const LadderActivity = lazy(() => import('./features/ladder/Activity'));
-const LadderRules = lazy(() => import('./features/ladder/RulesPage'));
-const LadderOrganizer = lazy(() => import('./features/ladder/Organizer'));
-const Ladder2026 = lazy(() => import('./features/ladder/Ladder2026'));
+const LadderLayout = lazy(() => import('@ladder/web/LadderLayout.jsx'));
+const LadderStandings = lazy(() => import('@ladder/web/Standings.jsx'));
+const LadderMatches = lazy(() => import('@ladder/web/Matches.jsx'));
+const LadderActivity = lazy(() => import('@ladder/web/Activity.jsx'));
+const LadderRules = lazy(() => import('@ladder/web/RulesPage.jsx'));
+const LadderOrganizer = lazy(() => import('@ladder/web/Organizer.jsx'));
+const Ladder2026 = lazy(() => import('@ladder/web/Ladder2026.jsx'));
 const Rules = lazy(() => import('./pages/Rules'));
 const Register = lazy(() => import('./pages/Register'));
 const Tiers = lazy(() => import('./pages/Tiers'));
@@ -129,7 +130,7 @@ function Layout() {
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace />} />
             {/* Player Home and the Ladder share the ladder's data provider; TRIACE pages never load ladder data. */}
-            <Route element={<LadderProvider><Outlet /></LadderProvider>}>
+            <Route element={<AppLadderHost><LadderProvider><Outlet /></LadderProvider></AppLadderHost>}>
               <Route path="/home" element={<PlayerHome />} />
               <Route path="/ladder" element={<LadderLayout />}>
                 <Route index element={<LadderStandings />} />
@@ -140,7 +141,7 @@ function Layout() {
                 <Route path="organizer" element={<Navigate to="/ladder/admin" replace />} />
               </Route>
             </Route>
-            <Route path="/ladder/2026" element={<Ladder2026 />} />
+            <Route path="/ladder/2026" element={<AppLadderHost><Ladder2026 /></AppLadderHost>} />
             {MODULES.filter(m => m.status === 'soon').map(m => <Route key={m.id} path={m.path} element={<ComingSoon name={m.name} />} />)}
             <Route path="/triace" element={<Rules />} />
             <Route path="/register" element={accepted ? <Register /> : <Navigate to="/triace" replace />} />
