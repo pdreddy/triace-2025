@@ -232,3 +232,13 @@ test('a ladder organiser may run the ladder but is not an administrator elsewher
   assert.equal(await code(runCallable('ladderAction', { action: 'enroll', playerId: 'p1' }, triaceOrganiser, store, { env })), 'permission-denied');
   assert.equal(await code(runCallable('listAdmins', {}, organiser, store, { env })), 'permission-denied');
 });
+
+test('the roles screen lists enabled accounts with roles and nothing secret', async () => {
+  const { store } = await fresh(), authAdmin = memoryAuth(), env = { authAdmin };
+  authAdmin.users.push({ id: 'u1', email: 'boss@traice.local', password: 'SECRET', app_metadata: { admin: true, legacy_uid: 'fbBoss' } }, { id: 'u2', email: 'maya@player.traice.local', app_metadata: {} },
+    { id: 'u3', email: 'gone@captain.traice.local', app_metadata: {}, banned_until: '2999-01-01T00:00:00Z' });
+  const { accounts } = await runCallable('listAccounts', {}, { uid: 'fbBoss', admin: true }, store, { env });
+  assert.deepEqual(accounts.map(a => [a.username, a.roles, a.you]), [['boss', ['admin'], true], ['maya', ['player'], false]]);
+  assert.ok(!JSON.stringify(accounts).includes('SECRET'));
+  assert.equal(await code(runCallable('listAccounts', {}, { uid: 'x' }, store, { env })), 'permission-denied');
+});

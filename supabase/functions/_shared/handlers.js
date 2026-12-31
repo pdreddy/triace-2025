@@ -130,6 +130,11 @@ export const HANDLERS = {
     return { uid };
   } },
 
+  // Every enabled account with its roles, for the roles screen. Never includes anything secret.
+  listAccounts: { auth: 'admin', run: async ({ caller, env }) => ({ accounts: (await need(env, 'authAdmin').list()).filter(user => !user.banned_until && user.email)
+    .map(user => ({ uid: uidOf(user), email: user.email, username: user.email.split('@')[0], roles: rolesOf(user), you: uidOf(user) === caller.uid }))
+    .sort((a, b) => a.username.localeCompare(b.username)) }) },
+
   // Roles of any account (admin only). Taking admin away follows the same rules as removeAdmin: never from yourself, never from the last one.
   setRoles: { auth: 'admin', run: async ({ data, caller, env }) => {
     const authAdmin = need(env, 'authAdmin'), uid = chosenAdmin(data), roles = refuse(() => validRoles(data?.roles)), user = await authAdmin.findByUid(uid);

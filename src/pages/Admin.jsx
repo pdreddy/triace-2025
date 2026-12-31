@@ -12,6 +12,7 @@ import DataPanel from '../components/DataPanel';
 import EarlyBirdAdmin from '../components/EarlyBirdAdmin';
 import AdminCalendar from '../components/AdminCalendar';
 import AdminUsers from '../components/AdminUsers';
+import RolesAdmin from '../components/RolesAdmin';
 import LoginCard from '../components/LoginCard';
 import { registrationsText } from '@traice/core/backupText.js';
 import { DEFAULT_SETTINGS, DEFAULT_TIERS, orderedTiers, parseUtr, validateSettings, validateTierConfig, registrationsCsv } from '@traice/core/tournament.js';
@@ -324,6 +325,7 @@ export default function Admin() {
           <AdminPprc teams={teams} busy={busy || !connected} onLink={linkPprc} onSync={syncUtr} publicByDefault={data?.settings?.aceNameMaskingEnabled === false} />
           <SectionTitle id="admins" num="07">Administrators</SectionTitle>
           <AdminUsers service={service} disabled={busy || !connected || !data?.settings} />
+          {service.listAccounts && <RolesAdmin service={service} disabled={busy || !connected || !data?.settings} />}
         </div>
       </div>
       <div className="pane pane-settings"><DataPanel service={service} data={data} /></div>

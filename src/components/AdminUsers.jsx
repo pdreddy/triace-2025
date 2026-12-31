@@ -27,7 +27,7 @@ export default function AdminUsers({ service, disabled }) {
   return (
     <section className="card admins-admin pane pane-admins" aria-labelledby="admins-title">
       <h3 id="admins-title">Administrators</h3>
-      <p className="small">Everyone here can change settings, dates, results and logins. Share the sign-in name and password privately; they sign in at <b>/admin/login</b>.</p>
+      <p className="small">Everyone here can change settings, dates, results and logins. Share the sign-in name and password privately; they sign in at <b>/login</b>.</p>
       <Message error>{error}</Message>
       <Message>{message}</Message>
       {issued && <div className="issued-login" aria-live="polite"><div className="credential-card" role="group" aria-label={`Login for ${issued.username}`}><p className="eyebrow">Admin login</p><dl><div><dt>Username</dt><dd><output className="mono" aria-label="Admin username">{issued.username}</output></dd></div><div><dt>Password</dt><dd><output className="mono password" aria-label="Admin password">{issued.password}</output></dd></div></dl></div><p className="small">Shown only once. Send it now.</p><button type="button" className="secondary small" onClick={() => setIssued(null)}>Done</button></div>}

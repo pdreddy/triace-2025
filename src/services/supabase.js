@@ -115,6 +115,8 @@ export function createSupabaseService({ url = env.VITE_SUPABASE_URL, anonKey = e
     autoSchedule: payload => save('autoSchedule', payload),
     addBufferWeeks: payload => save('addBufferWeeks', payload),
     listAdmins: () => call('listAdmins'),
+    listAccounts: () => call('listAccounts'),
+    setRoles: payload => call('setRoles', payload),
     createAdmin: payload => call('createAdmin', payload),
     resetAdminPassword: payload => call('resetAdminPassword', payload),
     removeAdmin: payload => call('removeAdmin', payload),
