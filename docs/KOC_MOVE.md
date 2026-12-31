@@ -1,0 +1,26 @@
+# Moving KOC onto Supabase
+
+Status: **designed, not started.** The move needs a copy of the KOC data that only you can make, and the KOC screens (about 20,000 lines under `koc/`) read Firebase directly, so nothing can be ported or tested without it. Rule for all of it: the live `clubs/koc` data is never read, written or exposed by this repo; work only from the export you make.
+
+## What KOC stores today (from `koc/src/firebasePaths.jsx` and `koc/database.rules.json`)
+
+- **Season `koc_s3`:** teams, matches, playerRatings, admin, adminUsers, schedule, settings, standings, pprcRatings, playerHistory, teamHistory, playerMatchups, teamMatchups, playerEligibility, cachedSummaries, auditLogs, lineupSubmissions, lineupSubmissionMeta, revealedLineups, lineupUnlocks, lineupDeletes.
+- **Older seasons:** `KOC2DB`, `KOC2DBPONEW`.
+- **Accounts and wallet, outside any season:** masterPprcUsers (coins, xp, badges, email), players, playerClaims, claimedRosters, accountIndex/email, playerSearchIndex, walletTransactions, predictions.
+
+## Plan (each step ends with tests green)
+
+1. **You export** the data to a file on your own computer (below). Do not paste it into chat.
+2. **Raw copy:** an import script writes each top-level path as one JSON document in `app_state` (key `koc/<path>`), the same way TRIACE and the ladder are stored. Nothing is reshaped, so the numbers can be compared one for one (as `compare-reads.mjs` does for the earlier move).
+3. **Accounts:** KOC users become normal accounts with roles (`captain`, `organiser:koc`) through `scripts/postgres/accounts.mjs`; wallet and XP stay with the person.
+4. **Screens:** replace `koc/src/firebase.jsx` with a small data layer over the Edge Function, then mount KOC pages inside the club shell. Only after that does Firebase leave the repo (`koc/legacy`, `koc/functions`, the root `firebase` dependency).
+5. **Typed tables** only where a query needs them (standings, matches), later.
+
+## The export (you run this, on your computer)
+
+Firebase console, Realtime Database, the `multiclub-890ea` project: open the data tab, pick **only the KOC branch you want copied**, and use *Export JSON* from its menu. Save it as `koc-export.json` outside the repository. Then tell me it exists and its size; I will write the import against its shape without ever seeing the live database.
+
+## Open questions
+
+- Are the old seasons (`KOC2DB`, `KOC2DBPONEW`) needed, or only `koc_s3`?
+- Do predictions and the wallet (coins, XP) carry over?
