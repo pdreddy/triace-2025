@@ -2065,3 +2065,7 @@ a.format-card:hover, a.format-card:focus-visible { transform: translateY(-3px); 
   .tabs { gap: 2px; }
   .topbar-actions { gap: 5px; }
 }
+
+/* Group pages: the PPRC badge sits right after each player's name */
+.group-player-names .pprc-badge, .group-player-names .pprc-link { margin-left: 6px; }
+.group-captain-name { display: inline; }

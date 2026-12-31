@@ -1,12 +1,15 @@
 import { groupIds, groupRoster, leagueGroups } from '../../functions/lib/leagueGroups.js';
 import { groupTeamCode } from './leagueTeams';
+import { PprcBadge } from './UI';
 
+// The captain and both aces, each with their PPRC rating: the verified seal with singles and doubles once they have more than 5 rated courts, otherwise NR.
 export function GroupPlayerNames({ team, captain = <strong>{team.name}</strong>, stacked = false }) {
+  const aces = [['ace1', team.ace1Name], ['ace2', team.ace2Name]].filter(([, name]) => name);
   return (
     <span className={stacked ? 'group-player-names stacked' : 'group-player-names'}>
-      {captain}
-      {[team.ace1Name, team.ace2Name].filter(Boolean).map((name, index) => (
-        <span className="group-ace-name" key={index}>{name}</span>
+      <span className="group-captain-name">{captain}<PprcBadge info={team.pprc?.captain} /></span>
+      {aces.map(([role, name]) => (
+        <span className="group-ace-name" key={role}>{name}<PprcBadge info={team.pprc?.[role]} /></span>
       ))}
     </span>
   );
