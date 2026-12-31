@@ -7,6 +7,8 @@ import { Icon } from '../components/Icons';
 import { FixtureCard, teamIndex, teamName } from '../components/League';
 import { orderedTiers } from '@traice/core/tournament.js';
 import { standings } from '@traice/core/league.js';
+import { groupTeamIndex } from '@traice/core/leagueGroups.js';
+import { groupTeamCode } from '../components/leagueTeams';
 
 const KEY = 'triace-my-team';
 const saved = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
@@ -28,7 +30,7 @@ function MyTeam({ data, teams, competitions }) {
           <label htmlFor="myTeam">{id ? 'Change team' : 'Your team'}</label>
           <select id="myTeam" value={id} onChange={e => choose(e.target.value)}>
             <option value="">Choose team</option>
-            {[...teams.values()].map(t => <option key={t.teamId} value={t.teamId}>{teamName(t)}</option>)}
+            {[...teams.values()].filter(t => competitions.some(([, list]) => list.some(f => f.home === t.teamId || f.away === t.teamId))).map(t => <option key={t.teamId} value={t.teamId}>{t.groupSlot ? `${groupTeamCode(t)} ${teamName(t)}` : teamName(t)}</option>)}
           </select>
         </div>
       </header>
@@ -54,7 +56,7 @@ export default function TriaceHome() {
   const teams = new Set(Object.values(data?.tiers || {}).flatMap(tier => Object.keys(tier.teams || {}))).size;
   const fixtures = Object.values(data?.fixtures || {}).flatMap(tier => Object.values(tier || {})).filter(f => f && f.home);
   const played = fixtures.filter(f => f.status === 'final').length;
-  const teamMap = teamIndex(data);
+  const teamMap = new Map([...teamIndex(data), ...groupTeamIndex(data)]);
   const competitions = Object.entries(data?.fixtures || {}).map(([id, list]) => [id, leagueFixtures(list)]).filter(([, list]) => list.length);
   // The round being played in each competition: the first one that still has an open match.
   const current = competitions.map(([id, list]) => {
@@ -67,8 +69,10 @@ export default function TriaceHome() {
   const open = data?.settings?.registrationEnabled !== false;
   const moment = !data ? 'Loading the season…' : fixtures.length ? `${played} of ${fixtures.length} league matches played` : open ? 'Registration is open' : 'Registration is closed';
   const tools = [
-    ['/register', 'register', 'Register a team', open ? 'Three players, one team. Read the rules first.' : 'Registration is closed.', !accepted && open ? '/rules' : '/register'],
-    ['/league', 'calendar', 'League', 'Fixtures, scores and standings', '/league'],
+    ['/register', 'register', 'Register a team', open ? 'Three players, one team. Read the rules first.' : 'Registration is closed.', !accepted && open ? '/rules/register' : '/register'],
+    ['/schedule', 'calendar', 'Schedule', 'Every match by round, with deadlines', '/schedule'],
+    ['/scoring', 'register', 'Enter score', 'Captains and the admin', '/scoring'],
+    ['/league', 'trophy', 'League', 'Standings and results', '/league'],
     ['/tiers', 'trophy', 'Tier list', `${teams} team${teams === 1 ? '' : 's'} in ${tiers.length || 'the'} tier${tiers.length === 1 ? '' : 's'}`, '/tiers'],
     ['/players', 'users', 'Players', 'Every player and their ratings', '/players'],
     ['/partners', 'partner', 'Find a partner', 'Players and teams looking for each other', '/partners'],
@@ -85,8 +89,9 @@ export default function TriaceHome() {
           <h1>TriAce Tennis</h1>
           <p>{moment}</p>
           <div className="actions">
-            <Link className="button ball" to={tools[0][5]}>{open ? 'Register a team' : 'See the tier list'}</Link>
-            <Link className="button line" to="/league">League</Link>
+            {fixtures.length
+              ? <><Link className="button ball" to="/scoring">Enter score</Link><Link className="button line" to="/schedule">Schedule</Link></>
+              : <><Link className="button ball" to={tools[0][5]}>{open ? 'Register a team' : 'See the tier list'}</Link><Link className="button line" to="/league">League</Link></>}
           </div>
         </div>
       </section>

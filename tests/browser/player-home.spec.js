@@ -23,7 +23,7 @@ test('direct URLs work on refresh; PO is reserved', async ({ page }) => {
     await page.reload();
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
   }
-  await page.goto('/rules');
+  await page.goto('/rules/register');
   await expect(page.getByText('Official tournament rules').first()).toBeVisible();
 });
 test('existing TRIACE pages still open from their own navigation', async ({ page }) => {

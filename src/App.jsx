@@ -22,6 +22,9 @@ const LadderRules = lazy(() => import('@ladder/web/RulesPage.jsx'));
 const LadderOrganizer = lazy(() => import('@ladder/web/Organizer.jsx'));
 const Ladder2026 = lazy(() => import('@ladder/web/Ladder2026.jsx'));
 const Rules = lazy(() => import('./pages/Rules'));
+const RulesSeason = lazy(() => import('./pages/RulesSeason'));
+const Schedule = lazy(() => import('./pages/Schedule'));
+const Scoring = lazy(() => import('./pages/Scoring'));
 const TriaceHome = lazy(() => import('./pages/TriaceHome'));
 const Register = lazy(() => import('./pages/Register'));
 const Tiers = lazy(() => import('./pages/Tiers'));
@@ -41,7 +44,7 @@ const Rankings = lazy(() => import('./pages/Rankings'));
 const PprcPlayer = lazy(() => import('./pages/Pprc').then(m => ({ default: m.PprcPlayer })));
 
 const FRIENDLY_ERROR = 'We can’t reach the tournament right now. Please check your connection and try again shortly.';
-const SCREENS = { '/home': 'home', '/triace': 'triace-home', '/rules': 'rules', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
+const SCREENS = { '/home': 'home', '/triace': 'triace-home', '/rules': 'rules', '/rules/register': 'rules', '/schedule': 'schedule', '/scoring': 'scoring', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
 
 function StatusPill({ mode, connected, online }) {
   const state = !online ? 'offline' : connected ? 'live' : 'connecting';
@@ -89,6 +92,8 @@ function Layout() {
               ? <NavLink to="/register"><Icon name="register" /><span>Register</span></NavLink>
               : <span className="nav-locked" aria-disabled="true" title="Read and agree to all rules first"><Icon name="lock" /><span>Register</span></span>}
             <NavLink to="/tiers"><Icon name="trophy" /><span>Tier list</span></NavLink>
+            <NavLink to="/schedule"><Icon name="calendar" /><span>Schedule</span></NavLink>
+            <NavLink to="/scoring"><Icon name="register" /><span>Enter score</span></NavLink>
             <NavLink to="/league" className={({ isActive }) => isActive || path.startsWith('/history') ? 'active' : undefined}><Icon name="calendar" /><span>League</span></NavLink>
             <NavLink to="/players"><Icon name="users" /><span>Players</span></NavLink>
             <NavLink to="/partners" aria-label="Find a partner"><Icon name="partner" /><span className="tab-long">Find a partner</span><span className="tab-short">Partner</span></NavLink>
@@ -148,8 +153,11 @@ function Layout() {
             <Route path="/ladder/2026" element={<AppLadderHost><Ladder2026 /></AppLadderHost>} />
             {MODULES.filter(m => m.status === 'soon').map(m => <Route key={m.id} path={m.path} element={<ComingSoon name={m.name} />} />)}
             <Route path="/triace" element={<TriaceHome />} />
-            <Route path="/rules" element={<Rules />} />
-            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/rules" replace />} />
+            <Route path="/rules" element={<RulesSeason />} />
+            <Route path="/rules/register" element={<Rules />} />
+            <Route path="/schedule" element={<Schedule />} />
+            <Route path="/scoring" element={<Scoring />} />
+            <Route path="/register" element={accepted ? <Register /> : <Navigate to="/rules/register" replace />} />
             <Route path="/tiers" element={<Tiers />} />
             <Route path="/league" element={<League />} />
             <Route path="/team/:teamId" element={<Team />} />
