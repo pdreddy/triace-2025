@@ -42,7 +42,7 @@ export default function Status() {
       <div className="success-actions">
         <button type="button" className="button" disabled={running} onClick={run}>Run again</button>
         <button type="button" className="secondary" disabled={!items.length} onClick={copy}>{copied ? 'Copied' : 'Copy report'}</button>
-        <Link className="secondary" to={user?.admin ? '/admin' : '/admin/login'}>{user?.admin ? 'Open Admin' : 'Admin sign in'}</Link>
+        <Link className="secondary" to={user?.admin ? '/admin' : '/login'}>{user?.admin ? 'Open Admin' : 'Admin sign in'}</Link>
       </div>
     </section>
   );

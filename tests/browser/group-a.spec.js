@@ -3,10 +3,10 @@ import { groupAPractice, GROUP_A_PASSWORD, GROUP_A_SEASON } from '../../scripts/
 test.use({ practiceProfile: 'group-a' });
 const profile = groupAPractice();
 async function login(page, username) {
-  await page.goto('/player-login');
-  await page.getByLabel('Username', { exact: true }).fill(username);
+  await page.goto('/login');
+  await page.getByLabel('Username or email').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(GROUP_A_PASSWORD);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: /^Sign in/ }).click();
   await expect(page).toHaveURL(/\/home$/);
   await page.goto('/ladder');
 }

@@ -49,7 +49,7 @@ test('values returned are the owner’s own record, and inherited or hostile key
 
 test('the caller comes from app_metadata only; user_metadata, which people can edit, is ignored', () => {
   const user = { id: 'uuid-1', email: 'a@captain.traice.local', is_anonymous: false, app_metadata: { legacy_uid: 'cap_t1' }, user_metadata: { admin: true, legacy_uid: 'cap_victim' } };
-  assert.deepEqual(callerFromUser(user), { uid: 'cap_t1', admin: false, anonymous: false, email: 'a@captain.traice.local' });
+  assert.deepEqual(callerFromUser(user), { uid: 'cap_t1', admin: false, roles: ['captain'], anonymous: false, email: 'a@captain.traice.local' });
   assert.equal(callerFromUser({ id: 'uuid-2', app_metadata: { admin: true } }).admin, true);
   assert.equal(callerFromUser({ id: 'uuid-2', app_metadata: { admin: 'true' } }).admin, false);       // only the real boolean
   assert.equal(callerFromUser({ id: 'uuid-3', app_metadata: {} }).uid, 'uuid-3');                      // a new account with no old identity
@@ -57,14 +57,14 @@ test('the caller comes from app_metadata only; user_metadata, which people can e
   const now = Date.parse('2026-06-01');
   assert.equal(callerFromUser({ id: 'x', app_metadata: { admin: true }, banned_until: '2026-07-01T00:00:00Z' }, now).uid, null);   // banned: nobody
   assert.equal(callerFromUser({ id: 'x', banned_until: '2026-01-01T00:00:00Z' }, now).uid, 'x');                                      // ban over
-  assert.deepEqual(callerFromUser(null), { uid: null, admin: false });
+  assert.deepEqual(callerFromUser(null), { uid: null, admin: false, roles: [] });
 });
 
 test('the authenticator asks Supabase Auth on every request, treats a bad token as signed out, and fails loudly when Supabase is down', async () => {
   const calls = [], reply = (status, body) => async (url, init) => { calls.push({ url, init }); return { status, ok: status < 300, json: async () => body }; };
   const request = authorization => new Request('https://x/fn', { headers: authorization ? { authorization } : {} });
   const make = fetchImpl => supabaseAuthenticator({ url: 'https://abc.supabase.co/', anonKey: 'anon', fetchImpl });
-  assert.deepEqual(await make(reply(200, { id: 'u', app_metadata: { admin: true } }))(request('Bearer tok')), { uid: 'u', admin: true, anonymous: false, email: null });
+  assert.deepEqual(await make(reply(200, { id: 'u', app_metadata: { admin: true } }))(request('Bearer tok')), { uid: 'u', admin: true, roles: ['admin'], anonymous: false, email: null });
   assert.equal(calls[0].url, 'https://abc.supabase.co/auth/v1/user'); assert.equal(calls[0].init.headers.Authorization, 'Bearer tok'); assert.equal(calls[0].init.headers.apikey, 'anon');
   assert.equal((await make(reply(401, {}))(request('Bearer expired'))).uid, null);
   assert.equal((await make(reply(403, {}))(request('Bearer anon-key'))).uid, null);

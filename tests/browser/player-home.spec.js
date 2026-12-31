@@ -36,7 +36,7 @@ test('existing TRIACE pages still open from their own navigation', async ({ page
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
   }
   await page.goto('/captain');
-  await expect(page.getByRole('form', { name: 'Captain sign in' })).toBeVisible();
+  await expect(page.getByRole('form', { name: 'Sign in' })).toBeVisible();
 });
 test('admin login opens Player Home with organizer navigation', async ({ page }) => {
   await page.goto('/admin/login');

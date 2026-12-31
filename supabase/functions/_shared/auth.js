@@ -1,16 +1,18 @@
 // Phase D of docs/SUPABASE_APP.md: who is calling. The caller is read from Supabase Auth on every request (GET /auth/v1/user), not from the token's
 // own claims, so removing an administrator or banning an account takes effect at once.
 // Only app_metadata is trusted: it can be written by the service role alone. user_metadata can be edited by the person themselves and is ignored.
-//   app_metadata.admin      true for an administrator
+//   app_metadata.roles      the person's roles (packages/pprc/src/roles.js); app_metadata.admin = true still means an administrator
 //   app_metadata.legacy_uid the uid an account had before it was moved to Supabase (cap_<teamId> for a captain), so ownership recorded in the tournament state still matches
-const NOBODY = { uid: null, admin: false };
+import { rolesOf } from '@pprc/core/roles.js';
+const NOBODY = { uid: null, admin: false, roles: [] };
 
 export function callerFromUser(user, now = Date.now()) {
   if (!user || typeof user.id !== 'string' || !user.id) return NOBODY;
   if (user.banned_until && Date.parse(user.banned_until) > now) return NOBODY;
   const meta = user.app_metadata ?? {};
   const uid = typeof meta.legacy_uid === 'string' && meta.legacy_uid ? meta.legacy_uid : user.id;
-  return { uid, admin: meta.admin === true, anonymous: user.is_anonymous === true, email: user.email || null };
+  const roles = rolesOf(user);
+  return { uid, admin: roles.includes('admin'), roles, anonymous: user.is_anonymous === true, email: user.email || null };
 }
 
 export const supabaseAuthenticator = ({ url, anonKey, fetchImpl = (...args) => fetch(...args) }) => async request => {

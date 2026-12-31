@@ -224,7 +224,7 @@ export function GroupTournament({ view, group, onGroupChange }) {
       )}
       {view === 'score' && (
         <>
-          {!admin && !user?.captain && <p className="small"><Link to="/captain">Captain sign in</Link> to submit a score for your team.</p>}
+          {!admin && !user?.captain && <p className="small"><Link to="/login">Captain sign in</Link> to submit a score for your team.</p>}
           {user?.captain && !mySlots.size && <p className="small">Ask the admin to link your registration to your group team.</p>}
           {awaitingReview.length > 0 && <section className="round">
             <h3 className="round-title">Awaiting approval · {awaitingReview.length}</h3>

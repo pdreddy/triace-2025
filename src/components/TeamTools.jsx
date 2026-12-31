@@ -64,7 +64,7 @@ export function CaptainSignIn() {
   return (
     <aside className="card claim">
       <p><strong>Captain of this team?</strong> Sign in with your team login to edit the team or submit scores.</p>
-      <Link className="button small" to="/captain">Captain sign in <Icon name="arrow" size={16} /></Link>
+      <Link className="button small" to="/login">Captain sign in <Icon name="arrow" size={16} /></Link>
       <p className="small">Lost your login? Ask the tournament admin to reset it.</p>
     </aside>
   );

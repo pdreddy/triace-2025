@@ -25,6 +25,8 @@ export function supabaseAuthAdmin({ url, serviceKey, fetchImpl = (...args) => fe
     async findByUid(uid) { return (await api.list()).find(user => uidOf(user) === uid) ?? null; },
     async setPassword(id, password) { await must(await call(`/users/${id}`, { method: 'PUT', body: { password } }), 'Changing the password'); },
     async setAdmin(id, admin) { await must(await call(`/users/${id}`, { method: 'PUT', body: { app_metadata: { admin } } }), 'Changing the admin right'); },
+    // Roles live in app_metadata.roles; the older admin flag is kept in step so nothing that still reads it breaks.
+    async setRoles(id, roles) { await must(await call(`/users/${id}`, { method: 'PUT', body: { app_metadata: { roles, admin: roles.includes('admin') } } }), 'Changing the roles'); },
     async remove(id) { const response = await call(`/users/${id}`, { method: 'DELETE' }); if (!response.ok && response.status !== 404) throw new AccountError('failed', `Removing the account failed (${response.status})`); },
     // Ends the person's other sessions. Best effort: the live admin check in auth.js already makes admin changes immediate, and a password change
     // is what locks the old password out. NOT YET CONFIRMED against a real project (docs/SUPABASE_APP.md, "to verify on staging").

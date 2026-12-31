@@ -53,7 +53,7 @@ export default function Admin() {
   }, [data, dirty, draft.expectedRevision]);
 
   if (!user) return <Message>Checking administrator access…</Message>;
-  if (!user.admin) return <Navigate to="/admin/login" replace />;
+  if (!user.admin) return <Navigate to="/login" replace />;
 
   function editSettings(key, value) { setDraft(old => ({ ...old, settings: { ...old.settings, [key]: value } })); setDirty(true); }
   function editTier(id, key, value) { setDraft(old => ({ ...old, tierConfig: { ...old.tierConfig, [id]: { ...old.tierConfig[id], [key]: value } } })); setDirty(true); }

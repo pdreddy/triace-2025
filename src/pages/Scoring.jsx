@@ -24,7 +24,7 @@ export default function Scoring() {
       </header>
       {!ready && <div className="skeleton-list" aria-busy="true"><div className="skeleton-card" /></div>}
       {ready && !signedIn && (
-        <div className="card"><p>Sign in with your team login to enter a score.</p><Link className="button" to="/captain">Captain sign in</Link></div>
+        <div className="card"><p>Sign in with your team login to enter a score.</p><Link className="button" to="/login">Captain sign in</Link></div>
       )}
       {ready && signedIn && (
         <>

@@ -5,6 +5,7 @@
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
+import { validRoles, rolesOf } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { applyRegistration, bootstrapState } from '@traice/core/tournament.js';
 import { applyWithdrawTeam, applySetCaptainLogin } from '@traice/core/league.js';
@@ -127,6 +128,15 @@ export const HANDLERS = {
     const target = admins.find(a => a.uid === uid);
     await authAdmin.setAdmin(target.id, false); await authAdmin.endSessions(target.id);   // auth.js reads the right live, so this is immediate
     return { uid };
+  } },
+
+  // Roles of any account (admin only). Taking admin away follows the same rules as removeAdmin: never from yourself, never from the last one.
+  setRoles: { auth: 'admin', run: async ({ data, caller, env }) => {
+    const authAdmin = need(env, 'authAdmin'), uid = chosenAdmin(data), roles = refuse(() => validRoles(data?.roles)), user = await authAdmin.findByUid(uid);
+    if (!user) throw new CallableError('not-found', 'No account has that id.');
+    if (rolesOf(user).includes('admin') && !roles.includes('admin')) { const admins = await adminList(authAdmin); refuse(() => checkRemoval(admins, uid, caller.uid)); }
+    await authAdmin.setRoles(user.id, roles);
+    return { uid, roles };
   } },
 
   // The reads that are not public (privateReads.js): a person's own registration, teams, partner contact details and ladder account.

@@ -20,6 +20,7 @@ function memoryAuth(users = []) {
     async findByUid(uid) { return structuredClone(api.users.find(u => uidOf(u) === uid) ?? null); },
     async setPassword(id, password) { api.users.find(u => u.id === id).password = password; },
     async setAdmin(id, admin) { api.users.find(u => u.id === id).app_metadata.admin = admin; },
+    async setRoles(id, roles) { Object.assign(api.users.find(u => u.id === id).app_metadata, { roles, admin: roles.includes('admin') }); },
     async remove(id) { api.users = api.users.filter(u => u.id !== id); },
     async endSessions(id) { api.users.find(u => u.id === id).sessions = 0; } };
   return api;
@@ -205,4 +206,21 @@ test('syncPprcUtr updates a UTR, adds a new full-name player, re-rates, and refu
   assert.equal(await code(call({ updates: [] })), 'invalid-argument');
   assert.equal(await code(call({ updates: [{ id: 'p_nobody_here', name: 'X', singles: 6 }] })), 'failed-precondition');
   assert.equal(await code(call({ updates: [{ id: 'p_asha_rao', name: 'Asha Rao', singles: 6 }] }, { uid: 'u', admin: false })), 'permission-denied');
+});
+
+test('an administrator sets roles; admin rights follow the same removal rules; nobody else may', async () => {
+  const { store } = await fresh(); const authAdmin = memoryAuth(), env = { authAdmin };
+  authAdmin.users.push({ id: 'uuid-0', email: 'boss@traice.local', app_metadata: { admin: true, legacy_uid: 'fbBoss' }, created_at: '2025-01-01T00:00:00Z' },
+    { id: 'uuid-9', email: 'maya@player.traice.local', app_metadata: {}, created_at: '2025-01-01T00:00:00Z' });
+  const boss = { uid: 'fbBoss', admin: true };
+  assert.deepEqual(await runCallable('setRoles', { uid: 'uuid-9', roles: ['organiser:ladder', 'player', 'player'] }, boss, store, { env }), { uid: 'uuid-9', roles: ['organiser:ladder', 'player'] });
+  assert.deepEqual(authAdmin.users[1].app_metadata, { roles: ['organiser:ladder', 'player'], admin: false });
+  assert.equal(await code(runCallable('setRoles', { uid: 'uuid-9', roles: ['superuser'] }, boss, store, { env })), 'failed-precondition');
+  assert.equal(await code(runCallable('setRoles', { uid: 'nobody', roles: [] }, boss, store, { env })), 'not-found');
+  assert.equal(await code(runCallable('setRoles', { roles: [] }, boss, store, { env })), 'invalid-argument');
+  assert.equal(await code(runCallable('setRoles', { uid: 'fbBoss', roles: ['player'] }, boss, store, { env })), 'failed-precondition');   // not from yourself
+  await runCallable('setRoles', { uid: 'uuid-9', roles: ['admin'] }, boss, store, { env });
+  assert.equal(authAdmin.users[1].app_metadata.admin, true);
+  assert.equal(await code(runCallable('setRoles', { uid: 'uuid-9', roles: [] }, { uid: 'uuid-9', admin: true }, store, { env })), 'failed-precondition');
+  assert.equal(await code(runCallable('setRoles', { uid: 'uuid-9', roles: [] }, { uid: 'someone' }, store, { env })), 'permission-denied');
 });

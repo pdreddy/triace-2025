@@ -19,7 +19,7 @@ One installable app for Prosper Premier Racquet Club. A person signs in once and
 
 ## 3. One login, roles (decided: one account per person)
 
-One Supabase Auth account per person (email or username, one password). Roles live in one table, `club_roles(user_id, role, scope)`, read live on every request, so removing a role takes effect at once.
+One Supabase Auth account per person (email or username, one password). Roles live in the account's `app_metadata.roles` (written by the server only, read live from Supabase Auth on every request, so removing a role takes effect at once). This replaces the `club_roles` table first proposed: no extra table or query is needed. Roles are written `player`, `captain`, `admin` or `organiser:<module>`; older accounts keep working (admin flag, captain and player sign-in addresses).
 
 | Role | Can do |
 |---|---|
@@ -57,7 +57,7 @@ Candidates, found by reading the code. Each gets a check before removal (grep fo
 ## 7. Steps (each ends with tests, build and a screenshot check)
 
 1. **Clean up (done):** removed the two historical review docs, the unused Python `reference/ladder` stub and the duplicate `run-all.sh` launcher (the three commands left are `run-local.sh`, `check-local.sh`, `ship.sh`). Items 1, 2, 5 and 7 of section 6 wait for their own steps; the merged and abandoned `codex/*` and `claude/*` branches need your say-so before they are deleted on GitHub.
-2. **Roles and one login:** `club_roles` table, `/login`, role checks in the Edge Function, move accounts. No visible change to modules yet.
+2. **Roles and one login (done):** `@pprc/core/roles.js`, roles on the caller, admin-only `setRoles`, one `/login` page (`signInAny` tries admin, captain and player accounts in turn); `/captain`, `/player-login` and `/admin/login` redirect to it.
 3. **Club shell:** top bar with module switcher, per-module tabs, Player Home as the club home, one admin console.
 4. **TRIACE tidy:** one front door for each task across both formats; registration, schedule, enter score and rules in one flow.
 5. **Players and ladder:** same shell and roles; player profile page owns both ratings and ladder standing.

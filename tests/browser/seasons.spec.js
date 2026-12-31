@@ -126,7 +126,7 @@ test('early bird: shown on every page, editable by the admin without a rebuild',
   await adminLogin(page);
   await savePlan(page, { opens: localDay(-1), ends: localDay(3), fee: 25 });          // open now: 4 days left
   const visitor = await (await browser.newContext()).newPage();
-  for (const route of ['/triace', '/tiers', '/league', '/champions', '/history', '/captain']) {
+  for (const route of ['/triace', '/tiers', '/league', '/champions', '/history']) {
     await visitor.goto(route);
     const bar = visitor.locator('.early-bar');
     await expect(bar, `${route} shows the early-bird bar`).toBeVisible();

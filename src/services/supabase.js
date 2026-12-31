@@ -140,7 +140,7 @@ export function createSupabaseService({ url = env.VITE_SUPABASE_URL, anonKey = e
       await step('backend', 'Backend health endpoint', async () => { const result = await call('healthCheck'); if (result?.ok !== true || result?.service !== 'traice') throw new Error('The backend returned an invalid health response.'); return { status: 'ok', detail: 'backend answers; this does not verify every deployed function' }; });
       await step('account', 'This browser’s account', async () => {
         const user = (await auth.getUser()).data?.user;
-        if (!user || user.is_anonymous) return { status: 'ok', detail: 'not signed in as admin (sign in at /admin/login)' };
+        if (!user || user.is_anonymous) return { status: 'ok', detail: 'not signed in as admin (sign in at /login)' };
         return user.app_metadata?.admin === true ? { status: 'ok', detail: `${user.email} is an administrator` } : { status: 'warn', detail: `${user.email} is signed in but has no admin role` };
       });
     }

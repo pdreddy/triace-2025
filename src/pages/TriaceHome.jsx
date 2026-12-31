@@ -79,7 +79,7 @@ export default function TriaceHome() {
     ['/rankings', 'ladder', 'Rankings', 'PPRC ratings across the club', '/rankings'],
     ['/champions', 'trophy', 'Champions', 'Past seasons and winners', '/champions'],
     ['/rules', 'rules', 'Rules', 'Format, tiers, scoring and playoffs', '/rules'],
-    ['/captain', 'user', 'Captain sign in', 'Enter scores and manage your team', '/captain']
+    ['/login', 'user', 'Sign in', 'Players, captains and admins', '/login']
   ];
   return (
     <div className="triace-home">

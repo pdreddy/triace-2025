@@ -28,7 +28,7 @@ const Scoring = lazy(() => import('./pages/Scoring'));
 const TriaceHome = lazy(() => import('./pages/TriaceHome'));
 const Register = lazy(() => import('./pages/Register'));
 const Tiers = lazy(() => import('./pages/Tiers'));
-const Login = lazy(() => import('./pages/Login'));
+const SignIn = lazy(() => import('./pages/SignIn'));
 const Admin = lazy(() => import('./pages/Admin'));
 const League = lazy(() => import('./pages/League'));
 const Team = lazy(() => import('./pages/Team'));
@@ -36,7 +36,6 @@ const Players = lazy(() => import('./pages/Players'));
 const Player = lazy(() => import('./pages/Player'));
 const History = lazy(() => import('./pages/History'));
 const Champions = lazy(() => import('./pages/Champions'));
-const CaptainLogin = lazy(() => import('./pages/CaptainLogin'));
 const Partners = lazy(() => import('./pages/Partners'));
 const Status = lazy(() => import('./pages/Status'));
 const Pprc = lazy(() => import('./pages/Pprc'));
@@ -44,7 +43,7 @@ const Rankings = lazy(() => import('./pages/Rankings'));
 const PprcPlayer = lazy(() => import('./pages/Pprc').then(m => ({ default: m.PprcPlayer })));
 
 const FRIENDLY_ERROR = 'We can’t reach the tournament right now. Please check your connection and try again shortly.';
-const SCREENS = { '/home': 'home', '/triace': 'triace-home', '/rules': 'season-rules', '/rules/register': 'rules', '/schedule': 'schedule', '/scoring': 'scoring', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/admin/login': 'login', '/captain': 'login', '/player-login': 'login', '/admin': 'admin' };
+const SCREENS = { '/home': 'home', '/triace': 'triace-home', '/rules': 'season-rules', '/rules/register': 'rules', '/schedule': 'schedule', '/scoring': 'scoring', '/': 'home', '/register': 'register', '/tiers': 'tiers', '/league': 'league', '/players': 'players', '/champions': 'champions', '/partners': 'partners', '/login': 'login',   '/admin': 'admin' };
 
 function StatusPill({ mode, connected, online }) {
   const state = !online ? 'offline' : connected ? 'live' : 'connecting';
@@ -99,7 +98,7 @@ function Layout() {
             <NavLink to="/partners" aria-label="Find a partner"><Icon name="partner" /><span className="tab-long">Find a partner</span><span className="tab-short">Partner</span></NavLink>
             <NavLink to="/rankings"><Icon name="ladder" /><span>Rankings</span></NavLink>
             <NavLink to="/champions"><Icon name="trophy" /><span>Champions</span></NavLink>
-            <NavLink className="admin-tab" to={user?.admin ? '/admin' : '/admin/login'}><Icon name="shield" /><span>Admin</span></NavLink>
+            <NavLink className="admin-tab" to={user?.admin ? '/admin' : '/login'}><Icon name="shield" /><span>Admin</span></NavLink>
           </nav>}
           {module === 'ladder' && <nav aria-label="Ladder navigation" className="tabs">
             <NavLink to="/ladder" end><Icon name="ladder" /><span>Ladder</span></NavLink>
@@ -112,9 +111,9 @@ function Layout() {
           <div className="topbar-actions">
             <StatusPill mode={service.mode} connected={connected} online={online} />
             <ThemeToggle />
-            {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/admin/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
+            {triace && <NavLink className="chip-button admin-chip" to={user?.admin ? '/admin' : '/login'} aria-label="Admin"><Icon name="shield" size={16} /></NavLink>}
             {user?.player && <NavLink className="chip-button" to="/ladder/matches" aria-label="My ladder"><Icon name="user" size={16} /><span>My ladder</span></NavLink>}
-            {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={triace ? '/captain' : '/player-login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}
+            {!user?.player && !user?.admin && (triace || !user?.captain) && <NavLink className="chip-button" to={'/login'} aria-label={triace ? (user?.captain ? 'My team' : 'Captain sign in') : 'Sign in'}><Icon name="user" size={16} /><span>{triace ? (user?.captain ? 'My team' : 'Captain') : 'Sign in'}</span></NavLink>}
             {canInstall && <button type="button" className="chip-button" aria-label="Install app" onClick={install}><Icon name="download" size={16} /><span>Install app</span></button>}
             {(user?.admin || user?.captain || user?.player) && <button type="button" className="chip-button" aria-label="Sign out" disabled={loggingOut} onClick={logout}><Icon name="logout" size={16} /><span>{loggingOut ? 'Signing out…' : 'Sign out'}</span></button>}
           </div>
@@ -165,15 +164,16 @@ function Layout() {
             <Route path="/player/:teamId/:role" element={<Player />} />
             <Route path="/partners" element={<Partners />} />
             <Route path="/status" element={<Status />} />
-            <Route path="/captain" element={<CaptainLogin />} />
-            <Route path="/player-login" element={<CaptainLogin playerMode />} />
+            <Route path="/login" element={<SignIn />} />
+            <Route path="/captain" element={<Navigate to="/login" replace />} />
+            <Route path="/player-login" element={<Navigate to="/login" replace />} />
             <Route path="/champions" element={<Champions />} />
             <Route path="/rankings" element={<Rankings />} />
             <Route path="/pprc" element={<Pprc />} />
             <Route path="/pprc/:playerId" element={<PprcPlayer />} />
             <Route path="/history" element={<History />} />
             <Route path="/history/:seasonId" element={<History />} />
-            <Route path="/admin/login" element={<Login />} />
+            <Route path="/admin/login" element={<Navigate to="/login" replace />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
