@@ -18,3 +18,14 @@ test('the logo works offline: the service worker caches it up front', () => {
   const sw = read('public/sw.js');
   assert.match(sw, /'\/pprc-mark\.webp'/); assert.match(sw, /'\/pprc-logo\.webp'/);
 });
+
+test('the browser tab and the installed app use the PPRC icons, with a separate maskable artwork', () => {
+  assert.match(read('index.html'), /<link rel="icon" type="image\/png" href="\/icon-192\.png">/);
+  assert.match(read('index.html'), /<link rel="apple-touch-icon" href="\/icon-192\.png">/);
+  const icons = JSON.parse(read('public/manifest.webmanifest')).icons;
+  for (const [purpose, sizes, file] of [['any', '192x192', 'icon-192.png'], ['any', '512x512', 'icon-512.png'], ['maskable', '192x192', 'icon-maskable-192.png'], ['maskable', '512x512', 'icon-maskable-512.png']]) {
+    assert.ok(icons.some(i => i.purpose === purpose && i.sizes === sizes && i.src === `/${file}`), `${purpose} ${sizes}`);
+    assert.ok(exists(`public/${file}`), file);
+  }
+  assert.notDeepEqual(fs.readFileSync(new URL('public/icon-512.png', root)), fs.readFileSync(new URL('public/icon-maskable-512.png', root)), 'the maskable icon is its own artwork');
+});
