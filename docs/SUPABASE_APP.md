@@ -35,3 +35,13 @@ It cannot reach supabase.co. Everything is tested on real Postgres in memory (PG
 - **SQL:** `public_state(key)` (tournament and ladder documents, allowlist) and `read_public(path)` (PPRC nodes in Firebase's exact shape; only `pprcMaster` and `pprcClubs`).
 - **App:** `src/services/supabaseReads.js`. With `VITE_DATA_SOURCE=supabase` (plus `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) the player data and the tournament and ladder reads come from Supabase, polled every 15 seconds. Sign-in and every write stay on Firebase, so the app then shows the last migration, not live edits. **For comparing the two sources only; do not run a tournament on it.**
 - **Check:** `node scripts/postgres/compare-reads.mjs --supabase-url https://<ref>.supabase.co --anon-key <anon key>` compares Firebase and Supabase for the player list, a sample of profiles, club meta and every public tournament node. Differences are expected only where Firebase changed since the last migration or fixes are not yet refreshed in Firebase.
+
+## Phase C, part 1: the 22 "one operation" callables (built, in `supabase/functions/_shared/`)
+`callables.js` is a table: for each callable, who may call it (`user` or `admin`), which operation from `@traice/core` it applies and which arguments it takes. `runCallable` checks the caller, runs the operation through `mutateState` (with the same roster-name sync `mutate` does) and maps failures to the same codes the Firebase functions throw. `http.js` wraps it in the `{result}` / `{error}` envelope. **`tests/unit/callables.test.js` reads `functions/index.js` and fails if any of the 22 differs in caller rule, operation or argument order.**
+
+Done: saveConfiguration, recalculateTiers, generateFixtures, submitResult, reviewResult, generatePlayoffs, createPartnerPost, expressInterest, closePartnerPost, markPartnerPicked, reopenPartnerPost, saveEarlyBird, saveCalendar, autoSchedule, addBufferWeeks, saveLeagueRules, manageSeason, setSchedule, moveFixture, issueChallenge, updateTeam, linkPprc.
+
+Not yet (each has more than one step, or touches accounts or other data): healthCheck, bootstrapTournament, importSeason1, registerTeam, groupRosterDrafts, syncPprcUtr, withdrawTeam, resetCaptainLogin, the four admin-account functions, both backups, ladderAction, ladderSweep.
+
+Known difference: Firebase hands an empty tree to an operation as `null`, this hands `{}`. This is not yet tested for each operation: the tests start from a set-up tournament. Before cutover, run every callable against an empty document on both backends.
+Nothing here deploys anything: sign-in (phase D) supplies `authenticate`, and the Edge Function entry file is written then.
