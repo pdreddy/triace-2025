@@ -6,7 +6,7 @@ import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
 import { checkKocOps, checkKocRead, checkOwnership } from './kocAccess.js';
-import { applyPlaceBet, applySettle, lineupPlan, emptyEconomy } from '@pprc/core/kocEconomy.js';
+import { applyPlaceBet, applySettle, lineupPlan, emptyEconomy, applyIncreaseBet, applyChangePick, applyDaily, applyRedeem } from '@pprc/core/kocEconomy.js';
 import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { applyRegistration, bootstrapState } from '@traice/core/tournament.js';
@@ -43,6 +43,13 @@ const adminList = async authAdmin => (await authAdmin.list()).filter(user => use
   .map(user => ({ id: user.id, uid: uidOf(user), email: user.email || '', username: adminUsername(user.email), createdAt: Date.parse(user.created_at) || null, lastSignIn: Date.parse(user.last_sign_in_at) || null }))
   .sort((a, b) => a.username.localeCompare(b.username));
 const chosenAdmin = (data) => { const uid = data?.uid; if (typeof uid !== 'string' || !uid || uid.length > 128) throw new CallableError('invalid-argument', 'Choose an admin.'); return uid; };
+
+// A wallet action by the signed-in person on their own wallet: the pure function runs in one transaction, its refusals become the screens' error codes.
+const wallet = apply => async ({ data, caller, store, now }) => {
+  if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in first.');
+  const op = (state, ctx) => { try { return apply(state, { ...(data && typeof data === 'object' ? data : {}), uid: caller.uid }, ctx.now); } catch (error) { throw error?.code ? new CallableError(error.code, error.message) : error; } };
+  return mutate(store, KOC_ECONOMY_KEY, op, { now });
+};
 
 // What KOC's Cloud Functions did when data changed: a result settles the bets on it, a lineup change is checked and may reveal both lineups.
 async function kocTriggers(ops, { env, store, now }) {
@@ -166,11 +173,18 @@ export const HANDLERS = {
   } },
 
   // Reads of KOC accounts and players (the season data is read straight from the database; these are checked per person).
-  kocRead: { auth: 'user', run: async ({ data, caller, env }) => {
+  kocRead: { auth: 'user', run: async ({ data, caller, env, store }) => {
     let path;
     try { path = checkKocRead(data?.path, { uid: caller.uid, roles: caller.roles ?? [], anonymous: caller.anonymous }); }
     catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
-    return { value: await need(env, /^(koc_s3|KOC2DB|KOC2DBPONEW)(\/|$)/.test(path) ? 'readKoc' : 'readKocPrivate')(path) };
+    const season = /^(koc_s3|KOC2DB|KOC2DBPONEW)(\/|$)/.test(path), value = await need(env, season ? 'readKoc' : 'readKocPrivate')(path);
+    const parts = path.split('/');
+    if (parts[0] === 'masterPprcUsers' && parts[1]) {   // coins, XP, level, badges and the daily bonus live in the wallet, not in the account record
+      const mine = ((await read(store, KOC_ECONOMY_KEY)).users ?? {})[parts[1]] ?? {}, own = { coins: mine.coins ?? 0, xp: mine.xp ?? 0, level: mine.level ?? 1, ...(mine.lastBonusAt ? { lastBonusAt: mine.lastBonusAt } : {}), ...(mine.badges ? { badges: mine.badges } : {}) };
+      if (parts.length === 2) return { value: value === null && !Object.keys(mine).length ? null : { ...(value ?? {}), ...own } };
+      if (parts.length === 3 && parts[2] in own) return { value: own[parts[2]] };
+    }
+    return { value };
   } },
 
   // Coins: place a bet (server-authoritative, as the Cloud Function was) and read your own wallet. Needs a real account, not a visitor.
@@ -184,8 +198,14 @@ export const HANDLERS = {
   } },
   kocWallet: { auth: 'user', run: async ({ caller, store }) => {
     const economy = { ...emptyEconomy(), ...await read(store, KOC_ECONOMY_KEY) };
-    return { user: economy.users[caller.uid] ?? { coins: 0, xp: 0, level: 1 }, transactions: economy.transactions[caller.uid] ?? [], predictions: economy.predictions[caller.uid] ?? {} };
+    return { user: economy.users[caller.uid] ?? { coins: 0, xp: 0, level: 1 }, transactions: economy.transactions[caller.uid] ?? [], predictions: economy.predictions[caller.uid] ?? {}, redemptions: economy.redemptions?.[caller.uid] ?? {} };
   } },
+  // Everyone's bets, for the public betting dashboard and leaderboard (Firebase let any signed-in visitor read them).
+  kocAllPredictions: { auth: 'user', run: async ({ store }) => ({ predictions: (await read(store, KOC_ECONOMY_KEY)).predictions ?? {} }) },
+  kocIncreaseBet: { auth: 'user', run: wallet(applyIncreaseBet) },
+  kocChangePick: { auth: 'user', run: wallet(applyChangePick) },
+  kocDailyBonus: { auth: 'user', run: wallet(applyDaily) },
+  kocRedeem: { auth: 'user', run: wallet(applyRedeem) },
 
   // Every enabled account with its roles, for the roles screen. Never includes anything secret.
   listAccounts: { auth: 'admin', run: async ({ caller, env }) => ({ accounts: (await need(env, 'authAdmin').list()).filter(user => !user.banned_until && user.email)

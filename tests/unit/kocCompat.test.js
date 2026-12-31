@@ -31,3 +31,9 @@ test('vite aliases the same five modules, and only when VITE_KOC_BACKEND=supabas
   for (const [module, file] of Object.entries(FILES)) assert.ok(config.includes(`['${module}', '${file}']`), module);
   assert.match(config, /VITE_KOC_BACKEND === 'supabase'/);
 });
+
+test('the wallet stand-in exports everything the three KOC services export', () => {
+  const exported = file => new Set([...fs.readFileSync(file, 'utf8').matchAll(/export (?:async )?(?:const|function) (\w+)/g)].map(m => m[1]).concat([...fs.readFileSync(file, 'utf8').matchAll(/export \{([^}]*)\}/g)].flatMap(m => m[1].split(',').map(n => n.trim().split(/\s+as\s+/).pop()))));
+  const have = exported('koc/src/supabaseCompat/wallet.js');
+  for (const service of ['EconomyService', 'PredictionService', 'RewardsService']) for (const name of exported(`koc/src/services/${service}.jsx`)) assert.ok(have.has(name), `${service}.${name} is missing from supabaseCompat/wallet.js`);
+});

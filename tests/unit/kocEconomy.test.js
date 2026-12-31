@@ -85,3 +85,39 @@ test('the import turns KOC wallets and predictions into the economy document', a
   assert.deepEqual(doc.state.transactions.u1.map(t => t.at), [1, 2]); assert.ok(!('ts' in doc.state.transactions.u1[0])); assert.deepEqual(doc.state.predictions.u1.p1, { id: 'p1', status: 'open' });
   assert.ok(!JSON.stringify(doc).includes('a@b.c'), 'no e-mail addresses in the wallet document');
 });
+
+test('raising a stake, switching the pick, the daily bonus and rewards are priced and checked on the server', async () => {
+  const { applyIncreaseBet, applyChangePick, applyDaily, applyRedeem, REWARDS } = await import('@pprc/core/kocEconomy.js');
+  const early = Date.UTC(2029, 0, 1), { state: s1 } = bet(fund(200));
+  const id = Object.keys(s1.predictions.u1)[0], err = fn => { try { fn(); return 'ok'; } catch (e) { return e.code; } };
+  const raised = applyIncreaseBet(s1, { uid: 'u1', predictionId: id, add: 30 }, early); assert.equal(raised.result.stake, 80); assert.equal(raised.state.users.u1.coins, 150 - 30);
+  assert.equal(raised.state.predictions.u1[id].payout, 160);
+  assert.equal(err(() => applyIncreaseBet(s1, { uid: 'u1', predictionId: id, add: 9999 }, early)), 'failed-precondition');
+  assert.equal(err(() => applyIncreaseBet(s1, { uid: 'u1', predictionId: id, add: 5 }, Date.UTC(2031, 0, 1))), 'failed-precondition', 'locked once started');
+  assert.equal(err(() => applyIncreaseBet(s1, { uid: 'u2', predictionId: id, add: 5 }, early)), 'not-found', 'only your own bet');
+  assert.equal(applyChangePick(s1, { uid: 'u1', predictionId: id, pickTeamId: 'b' }, early).result.pickName, 'Bees');
+  assert.equal(err(() => applyChangePick(s1, { uid: 'u1', predictionId: id, pickTeamId: 'z' }, early)), 'invalid-argument');
+  const day = applyDaily(fund(0), { uid: 'u1' }, 1_000_000); assert.deepEqual([day.result.claimed, day.state.users.u1.coins, day.state.users.u1.xp], [true, 50, 10]);
+  assert.equal(applyDaily(day.state, { uid: 'u1' }, 1_000_000 + 3_600_000).result.claimed, false); assert.equal(applyDaily(day.state, { uid: 'u1' }, 1_000_000 + 86_400_000).result.claimed, true);
+  const xp = applyRedeem(fund(1000), { uid: 'u1', rewardId: 'xp-boost' }, 5); assert.equal(xp.state.users.u1.coins, 900, 'level 2 pays 100'); assert.equal(xp.state.users.u1.xp, 150);
+  assert.equal(applyRedeem(fund(1000), { uid: 'u1', rewardId: 'badge-supporter' }, 5).state.users.u1.badges.supporter.label, 'Supporter Badge');
+  assert.equal(applyRedeem(fund(1000), { uid: 'u1', rewardId: 'mystery-box' }, 5, () => 100).result.payout, 150);
+  assert.equal(err(() => applyRedeem(fund(1000), { uid: 'u1', rewardId: '__proto__' }, 5)), 'invalid-argument');
+  assert.equal(err(() => applyRedeem(fund(10), { uid: 'u1', rewardId: 'xp-boost' }, 5)), 'failed-precondition');
+  assert.ok(Object.values(REWARDS).every(r => r.cost > 0));
+});
+
+test('the wallet calls: the overlay on the account record, everyone’s bets, and visitors refused', async () => {
+  const db = new PGlite(); await db.exec(fs.readFileSync(new URL('../../db/postgres/schema.sql', import.meta.url), 'utf8')); const store = pgStore(db);
+  await db.query("insert into raw.firebase_nodes (source, path, value) values ('po-bid', '/masterPprcUsers/u1', $1::jsonb)", [JSON.stringify({ uid: 'u1', email: 'a@x.com', role: 'user', coins: 99999 })]);
+  await store.put('koc/economy', 0, fund(300));
+  const env = { readKocPrivate: async p => (await db.query('select read_koc_private($1) v', [p])).rows[0].v }, user = { uid: 'u1', roles: [] }, now = () => 1_000_000;
+  assert.deepEqual((await runCallable('kocDailyBonus', {}, user, store, { env, now })), { claimed: true, coins: 50, xp: 10 });
+  const rec = (await runCallable('kocRead', { path: 'masterPprcUsers/u1' }, user, store, { env })).value;
+  assert.deepEqual([rec.coins, rec.xp, rec.role, rec.email, rec.lastBonusAt], [350, 10, 'user', 'a@x.com', 1_000_000], 'the stale coins in the account record never show');
+  assert.equal((await runCallable('kocRead', { path: 'masterPprcUsers/u1/coins' }, user, store, { env })).value, 350);
+  assert.deepEqual(Object.keys((await runCallable('kocAllPredictions', {}, { uid: 'v', anonymous: true }, store, { env })).predictions), []);
+  assert.equal(await code(runCallable('kocRedeem', { rewardId: 'xp-boost' }, { uid: 'v', anonymous: true }, store, { env, now })), 'permission-denied');
+  assert.equal((await runCallable('kocRedeem', { rewardId: 'xp-boost' }, user, store, { env, now })).xp, 150);
+  assert.equal(Object.keys((await runCallable('kocWallet', {}, user, store, { env })).redemptions).length, 1);
+});

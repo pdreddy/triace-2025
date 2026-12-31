@@ -138,3 +138,48 @@ export function lineupPlan({ scheduleId, teamId, after, read, now, id = () => Ma
   ops.push(audit('Lineups Revealed', { revealId, revealedAt: now }));
   return ops;
 }
+
+/* ── more wallet actions (were client-side in koc/src/services) ──────────── */
+const fresh = current => { const s = structuredClone(current ?? emptyEconomy()); s.users ||= {}; s.transactions ||= {}; s.predictions ||= {}; s.redemptions ||= {}; return s; };
+const account = (state, uid, now) => (state.users[uid] ||= { coins: 0, xp: 0, level: 1, updatedAt: now });
+const spend = (state, uid, amount, reason, now, extra) => {
+  const user = account(state, uid, now); if ((Number(user.coins) || 0) < amount) fail('failed-precondition', 'Not enough coins.');
+  user.coins -= amount; credit(state, uid, 'debit', amount, reason, now, extra);
+};
+const lockedFor = (prediction, now) => { const start = parseFixtureStart(prediction.fixtureDate, prediction.fixtureTime); return !!start && now >= start; };
+const openBet = (state, uid, id, now) => {
+  const p = state.predictions[uid]?.[id]; if (!p) fail('not-found', 'Bet not found.');
+  if (p.status !== 'open') fail('failed-precondition', 'This bet is already settled.');
+  if (lockedFor(p, now)) fail('failed-precondition', 'The match has started — bets are locked.'); return p;
+};
+
+export function applyIncreaseBet(current, { uid, predictionId, add }, now) {
+  const state = fresh(current), amt = Math.round(Number(add) || 0); if (amt <= 0) fail('invalid-argument', 'Enter coins to add.');
+  const p = openBet(state, uid, predictionId, now); spend(state, uid, amt, 'Increase bet stake', now, { predictionId });
+  p.stake = (Number(p.stake) || 0) + amt; p.payout = p.stake * 2; p.updatedAt = now; return { state, result: { stake: p.stake } };
+}
+export function applyChangePick(current, { uid, predictionId, pickTeamId }, now) {
+  const state = fresh(current), p = openBet(state, uid, predictionId, now);
+  if (pickTeamId !== p.t1Id && pickTeamId !== p.t2Id) fail('invalid-argument', 'Pick one of the two teams.');
+  p.pickTeamId = pickTeamId; p.pickName = pickTeamId === p.t1Id ? p.t1Name : p.t2Name; p.updatedAt = now; return { state, result: { pickName: p.pickName } };
+}
+const DAY_MS = 86_400_000;
+export function applyDaily(current, { uid }, now) {
+  const state = fresh(current), user = account(state, uid, now);
+  if (user.lastBonusAt && now - user.lastBonusAt < DAY_MS) return { state, result: { claimed: false } };
+  user.lastBonusAt = now; creditCoins(state, uid, 50, 'Daily check-in', now, { kind: 'daily' }); creditXp(state, uid, 10, 'Daily check-in', now);
+  return { state, result: { claimed: true, coins: 50, xp: 10 } };
+}
+
+// The prices live here, on the server: a screen cannot change what a reward costs.
+export const REWARDS = { 'xp-boost': { name: 'XP Boost', cost: 200, kind: 'xp', xp: 150 }, 'profile-frame-gold': { name: 'Gold Profile Frame', cost: 500, kind: 'cosmetic' },
+  'name-highlight': { name: 'Name Highlight', cost: 400, kind: 'cosmetic' }, 'badge-supporter': { name: 'Supporter Badge', cost: 300, kind: 'badge', badgeId: 'supporter' }, 'mystery-box': { name: 'Mystery Box', cost: 250, kind: 'mystery' } };
+export function applyRedeem(current, { uid, rewardId }, now, roll = () => Math.floor(Math.random() * 251)) {
+  const state = fresh(current), reward = Object.hasOwn(REWARDS, rewardId) ? REWARDS[rewardId] : null; if (!reward) fail('invalid-argument', 'Unknown reward.');
+  spend(state, uid, reward.cost, `Redeemed: ${reward.name}`, now, { rewardId }); const outcome = { effect: reward.kind };
+  if (reward.kind === 'xp') { creditXp(state, uid, reward.xp, `Reward: ${reward.name}`, now); outcome.xp = reward.xp; }
+  else if (reward.kind === 'badge') { (account(state, uid, now).badges ||= {})[reward.badgeId] = { label: reward.name, at: now }; outcome.badge = reward.badgeId; }
+  else if (reward.kind === 'mystery') { const payout = 50 + roll(); creditCoins(state, uid, payout, 'Mystery box payout', now, { rewardId }); outcome.payout = payout; }
+  ((state.redemptions[uid] ||= {})[`${now.toString(36)}${Object.keys(state.redemptions[uid] || {}).length}`]) = { rewardId, name: reward.name, cost: reward.cost, outcome, at: now };
+  return { state, result: outcome };
+}
