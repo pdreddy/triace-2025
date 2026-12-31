@@ -1,0 +1,133 @@
+{
+  "rules": {
+    "koc_s3": {
+      ".read": false,
+      ".write": false,
+
+      "teams": { ".read": "auth != null", ".write": "auth != null" },
+      "matches": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".indexOn": ["ts", "week", "t1Id", "t2Id"]
+      },
+      "playerRatings": { ".read": "auth != null", ".write": "auth != null" },
+      "admin": { ".read": "auth != null", ".write": "auth != null" },
+      "adminUsers": { ".read": "auth != null", ".write": "auth != null" },
+      "schedule": { ".read": "auth != null", ".write": "auth != null" },
+      "settings": { ".read": "auth != null", ".write": "auth != null" },
+      "standings": { ".read": "auth != null", ".write": "auth != null" },
+      "pprcRatings": { ".read": "auth != null", ".write": "auth != null" },
+      "playerHistory": { ".read": "auth != null", ".write": "auth != null" },
+      "teamHistory": { ".read": "auth != null", ".write": "auth != null" },
+      "playerMatchups": { ".read": "auth != null", ".write": "auth != null" },
+      "teamMatchups": { ".read": "auth != null", ".write": "auth != null" },
+      "playerEligibility": { ".read": "auth != null", ".write": "auth != null" },
+      "cachedSummaries": { ".read": "auth != null", ".write": "auth != null" },
+      "auditLogs": { ".read": "auth != null", ".write": "auth != null", ".indexOn": ["timestamp"] },
+      "lineupSubmissionMeta": {
+        ".read": "auth != null",
+        "$scheduleId": {
+          "$teamId": {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          }
+        }
+      },
+      "lineupSubmissions": {
+        "$scheduleId": {
+          ".read": "auth != null",
+          "$teamId": {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          }
+        }
+      },
+      "revealedLineups": {
+        ".read": "auth != null",
+        "$revealId": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
+      },
+      "lineupUnlocks": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      "lineupDeletes": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "KOC2DB": { ".read": "auth != null", ".write": false },
+    "KOC2DBPONEW": { ".read": "auth != null", ".write": false },
+
+    "masterPprcUsers": {
+      ".indexOn": ["phone", "email", "playerId"],
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13')",
+        ".write": "auth != null && (auth.uid === $uid || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13')",
+        ".validate": "newData.hasChildren(['uid', 'email'])",
+        "role": { ".validate": "!data.exists() || newData.val() === data.val() || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13'" },
+        "captainTeamId": { ".write": "auth != null" },
+        "captainTeamName": { ".write": "auth != null" },
+        "captainTeamAbbr": { ".write": "auth != null" },
+        "updatedAt": { ".write": "auth != null" }
+      }
+    },
+    "players": {
+      ".read": "auth != null",
+      ".indexOn": ["ownerUid", "normalizedName", "city"],
+      "$playerId": {
+        ".write": "auth != null && (!data.exists() || data.child('ownerUid').val() === auth.uid || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13')",
+        "rating": { ".validate": "!data.exists() || newData.val() === data.val() || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13'" },
+        "coins": { ".validate": "!data.exists() || newData.val() === data.val() || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13'" }
+      }
+    },
+    "playerSearchIndex": { ".read": "auth != null", ".write": "auth != null", "$token": { ".indexOn": ["playerId"] } },
+    "ratingsMaster": { ".read": "auth != null", ".write": "auth != null" },
+    "playerAliases": { ".read": "auth != null", ".write": "auth != null" },
+    "playerClaims": { ".read": "auth != null", ".write": "auth != null" },
+    "claimedRosters": {
+      ".read": "auth != null",
+      "$name": { ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'admin' || root.child('masterPprcUsers').child(auth.uid).child('role').val() === 'super_admin' || auth.uid === 'ISaKtgefkbhpkMlkNtt06FjiNV13')" }
+    },
+    "claimRequests": { ".read": "auth != null", ".write": "auth != null", ".indexOn": ["uid", "playerId", "status"] },
+    "playerAdmin": { ".read": "auth != null", ".write": "auth != null" },
+    "accountIndex": { ".read": "auth != null", ".write": "auth != null" },
+    "walletTransactions": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" }
+    },
+    "rewardRedemptions": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" }
+    },
+    "predictions": {
+      ".read": "auth != null",
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "notifications": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "friends": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "friendRequests": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "messages": {
+      "$threadId": { ".read": "auth != null", ".write": "auth != null", ".indexOn": ["at"] }
+    },
+    "messageThreads": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "tournaments": { ".read": "auth != null", ".write": "auth != null" },
+    "fantasyTeams": {
+      ".read": "auth != null",
+      "$uid": { ".write": "auth != null && auth.uid === $uid" }
+    },
+    "sponsors": { ".read": "auth != null", ".write": "auth != null" },
+    "teamInvitations": {
+      "$uid": { ".read": "auth != null", ".write": "auth != null" }
+    },
+    "teamMemberships": { ".read": "auth != null", ".write": "auth != null" }
+  }
+}

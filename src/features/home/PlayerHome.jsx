@@ -28,6 +28,9 @@ function LadderFacts() {
 }
 const FACTS = { triace: TriaceFacts, ladder: LadderFacts };
 
+// External formats are separate pages with their own shell, so a plain link reloads into them; the rest stay inside this app.
+const Card = ({ external, to, ...rest }) => external ? <a href={to} {...rest} /> : <Link to={to} {...rest} />;
+
 export default function PlayerHome() {
   const { user } = useTournament(), signedIn = user && !user.anonymous;
   return (
@@ -43,13 +46,13 @@ export default function PlayerHome() {
         {MODULES.map(m => {
           const Facts = FACTS[m.id];
           return m.status === 'active' ? (
-            <Link className={`format-card ${m.id}`} key={m.id} to={m.path} aria-label={`Active ${m.name}`}>
+            <Card className={`format-card ${m.id}`} key={m.id} to={m.path} external={m.external} aria-label={`Active ${m.name}`}>
               <small className="format-state">Active</small>
               <h2>{m.name}</h2>
               <p>{m.tagline}</p>
               {Facts && <Facts />}
               <span className="format-open">Open {m.name} <Icon name="arrow" size={16} /></span>
-            </Link>
+            </Card>
           ) : (
             <article className="format-card soon" key={m.id} aria-disabled="true">
               <small className="format-state">Coming Soon</small>

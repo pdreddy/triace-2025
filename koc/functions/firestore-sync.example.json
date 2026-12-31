@@ -1,0 +1,11 @@
+{
+  "source": {
+    "projectId": "koc3-f4203",
+    "databaseUrl": "https://koc3-f4203-default-rtdb.firebaseio.com",
+    "deployProject": "koc3-f4203"
+  },
+  "destination": {
+    "projectId": "po-bid",
+    "databaseUrl": "https://po-bid-default-rtdb.firebaseio.com"
+  }
+}

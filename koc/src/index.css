@@ -1,0 +1,26 @@
+/* =========================================================
+   KOC3 × PPRC — Tennis Club App
+   Classic Wimbledon-inspired theme
+   Palette: Cream · Deep Navy · Warm Gold · Subtle Purple
+
+   Entry point. Tailwind directives + Google Fonts only.
+   Actual styles are loaded from ./styles/ via index.js:
+
+     01-base                  variables · reset · typography · scroll
+     02-core                  shell · header · cards · buttons · inputs
+                              bottom-nav · teams · tables · score-entry
+                              tags · match-hist · tabs · fab · login card
+                              player rows · lineup · dashboard · whatsapp
+                              rules · score modal · more · loader · @media
+     03-rescue                extended custom-class rescue block
+     04-auth                  signup + auth-* + lx-* input styles
+     05-schedule-standings    2026-01 redesign: compact standings tables
+                              + full schedule match card treatment
+     06-rankings              2026-01 redesign: performer cards, PTRX
+                              index hero, leader spotlight, top-4 lists
+   ========================================================= */
+
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap');

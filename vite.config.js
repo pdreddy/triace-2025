@@ -21,8 +21,9 @@ const pwaPrecache = () => {
     }
   };
 };
+const kocPage = { name: 'koc-page', configureServer(server) { server.middlewares.use((req, _res, next) => { if (/^\/koc\/(?!src\/|@|node_modules\/)[^.?]*(\?.*)?$/.test(req.url || '')) req.url = '/koc/index.html'; next(); }); } };
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
   const privateFiles = { name: 'traice-private-files', configureServer(server) { server.middlewares.use((req, res, next) => { let pathname; try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { res.statusCode = 400; res.end('Invalid URL'); return; } if (/(^|\/)(?:\.env(?:[./]|$)|\.local-demo(?:\/|$))/.test(pathname)) { res.statusCode = 403; res.end('Private local files are not served.'); return; } next(); }); } };
-  return { plugins: [privateFiles, react(), pwaPrecache(), ...(mode === 'demo' ? [demoPlugin(env)] : [])], server: { host: '127.0.0.1', port: 3000, strictPort: true, cors: false, fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local-demo/**', '**/state.json', '**/state.json.tmp', path.resolve(env.TRAICE_DEMO_DATA_DIR || '.local-demo') + '/**'] } }, preview: { host: '127.0.0.1', port: 3000 }, build: { sourcemap: false } };
+  return { plugins: [privateFiles, kocPage, react(), pwaPrecache(), ...(mode === 'demo' ? [demoPlugin(env)] : [])], server: { host: '127.0.0.1', port: 3000, strictPort: true, cors: false, fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local-demo/**', '**/state.json', '**/state.json.tmp', path.resolve(env.TRAICE_DEMO_DATA_DIR || '.local-demo') + '/**'] } }, preview: { host: '127.0.0.1', port: 3000 }, build: { sourcemap: false, rollupOptions: { input: { main: path.resolve('index.html'), koc: path.resolve('koc/index.html') } } } };
 });

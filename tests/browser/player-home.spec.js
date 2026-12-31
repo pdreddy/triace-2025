@@ -3,8 +3,8 @@ test('Player Home lists the formats; TRIACE and Ladder open with All Formats alw
   await page.goto('/');
   await expect(page).toHaveURL(/\/home$/);
   await expect(page.getByRole('heading', { name: 'Player Home' })).toBeVisible();
-  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(2);
-  await expect(page.getByRole('link', { name: /PO|KOC/ })).toHaveCount(0);            // the Coming Soon cards are not links
+  await expect(page.getByText('Coming Soon', { exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /^Active KOC/ })).toHaveAttribute('href', '/koc/');   // KOC is its own page; the Coming Soon card (PO) is not a link
   await page.getByRole('link', { name: /Active TRIACE 2.0/ }).click();
   await expect(page).toHaveURL(/\/triace$/);
   await expect(page.getByRole('link', { name: 'Traice 2.0 home' })).toBeVisible();    // TRIACE keeps its own brand
@@ -16,8 +16,8 @@ test('Player Home lists the formats; TRIACE and Ladder open with All Formats alw
   await expect(page.getByRole('navigation', { name: 'Ladder navigation' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'All Formats', exact: true })).toBeVisible();
 });
-test('direct URLs work on refresh; PO and KOC are reserved', async ({ page }) => {
-  for (const [path, heading] of [['/home', 'Player Home'], ['/ladder', 'Singles Ladder'], ['/ladder/rules', 'Singles Ladder'], ['/po', /PO is coming soon/], ['/koc', /KOC is coming soon/]]) {
+test('direct URLs work on refresh; PO is reserved', async ({ page }) => {
+  for (const [path, heading] of [['/home', 'Player Home'], ['/ladder', 'Singles Ladder'], ['/ladder/rules', 'Singles Ladder'], ['/po', /PO is coming soon/]]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
     await page.reload();

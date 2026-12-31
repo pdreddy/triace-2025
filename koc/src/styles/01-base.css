@@ -1,0 +1,180 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bottom-nav-clearance: calc(64px + env(safe-area-inset-bottom));
+  --keyboard-inset: 0px;
+  /* ── Classic tennis club palette ── */
+  /* Fixed brand/decorative colors never change with the selected court theme. */
+  --brand-navy:    #0e2444;
+  --brand-navy-2:  #1a3a6c;
+  --brand-cream:   #f5f1e6;
+  --on-brand:      var(--brand-cream);
+  --navy:          #0e2444;  /* deep navy — headers, ink */
+  --navy-2:        #1a3a6c;  /* mid navy */
+  --navy-soft:     #edf1f7;  /* navy tint (surfaces) */
+
+  --gold:          #b8935a;  /* warm classic gold */
+  --gold-deep:     #8f6f3e;
+  --gold-soft:     #f0e6d2;
+
+  --plum:          #4a2456;  /* Wimbledon-style purple accent */
+
+  --cream:         #f5f1e6;  /* Wimbledon cream */
+  --cream-2:       #eee9d9;
+  --paper:         #ffffff;
+  --ink:           #1a1e2a;
+  --navy-ink:      var(--navy);
+  --ink-2:         #3b4258;
+  --muted:         #6a7286;
+  --muted-2:       #98a0b3;
+
+  --line:          #e2d9c5;  /* warm cream divider */
+  --line-2:        #d2c7ad;
+
+  --danger:        #b23a48;
+  --success:       #4e7c58;
+  --warn:          #b88530;
+
+  --grass:         #4f7a4b;  /* subtle grass green accent */
+
+  --shadow-sm:  0 1px 2px rgba(14,36,68,.05), 0 2px 6px rgba(14,36,68,.04);
+  --shadow-md:  0 4px 14px rgba(14,36,68,.08), 0 2px 6px rgba(14,36,68,.04);
+  --shadow-lg:  0 16px 34px rgba(14,36,68,.14), 0 4px 10px rgba(14,36,68,.05);
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* Legacy aliases so unchanged components still resolve */
+  --bg1: var(--navy-2);
+  --bg2: var(--navy);
+  --bg3: var(--gold);
+  --primary-blue: var(--navy-2);
+  --primary-blue-dark: var(--navy);
+  --text-dark: var(--ink);
+  --border-light: var(--line);
+  --light-blue-bg: var(--navy-soft);
+  --white: #ffffff;
+  --accent: var(--gold);
+  --ipl-navy: var(--navy);
+  --ipl-navy-2: var(--navy-2);
+  --ipl-blue: var(--navy-2);
+  --ipl-purple: var(--plum);
+  --ipl-sky: var(--gold);
+  --ipl-orange: var(--gold);
+  --ipl-green: var(--grass);
+  --ipl-red: var(--danger);
+  --ipl-ink: var(--ink);
+  --ipl-ink-strong: var(--ink);
+  --ipl-body: var(--ink-2);
+  --ipl-muted: var(--muted);
+  --ipl-card: var(--paper);
+  --ipl-soft: var(--cream);
+  --ipl-line: var(--line);
+  --ipl-shadow: var(--shadow-md);
+  --ipl-gold: var(--gold);
+  --ipl-royal: var(--navy);
+  --ipl-magenta: var(--plum);
+  --ink2: var(--ink-2);
+  --muted2: var(--muted-2);
+  --card: var(--paper);
+  --page-bg: var(--cream);
+  --ring: var(--line);
+  --border: var(--line);
+  --gold-dark: var(--gold-deep);
+  --navy-mid: var(--navy-2);
+  --navy-card: var(--navy);
+  --shadow-card: var(--shadow-sm);
+  --shadow-lift: var(--shadow-md);
+  --shadow-soft: var(--shadow-md);
+  --shadow-hover: var(--shadow-lg);
+  --glow-blue: 0 0 0 3px rgba(26,58,108,.15);
+  --glow-gold: 0 0 0 3px rgba(184,147,90,.25);
+  --surface: var(--paper);
+  --surface-2: var(--cream);
+}
+
+/* Night Court changes semantic surfaces and text, while the fixed brand
+   colors above keep navy headers, gold controls, logos, and login artwork
+   consistent and legible. */
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --gold:          #d3a95f;
+  --gold-deep:     #e2bd79;
+  --cream:         #0a111d;
+  --cream-2:       #101a2a;
+  --paper:         #151f2f;
+  --ink:           #f4f1e8;
+  --ink-2:         #d4dbea;
+  --navy-ink:      #dce8fa;
+  --muted:         #aab6c9;
+  --muted-2:       #7f8ca2;
+  --navy-soft:     #1c2b41;
+  --gold-soft:     #352d21;
+  --line:          #2b3a4f;
+  --line-2:        #40516a;
+  --success:       #82bd8e;
+  --danger:        #ef7b87;
+  --warn:          #e1b45e;
+  --shadow-sm:     0 1px 2px rgba(0,0,0,.28), 0 3px 8px rgba(0,0,0,.16);
+  --shadow-md:     0 5px 16px rgba(0,0,0,.34), 0 2px 7px rgba(0,0,0,.22);
+  --shadow-lg:     0 18px 38px rgba(0,0,0,.44), 0 5px 12px rgba(0,0,0,.28);
+}
+
+/* Gold controls deliberately retain dark brand ink in both themes. */
+:root[data-theme='night'] :is(
+  .btn.primary, .btn.tennis, .btn.neon, .header-nav-btn.home,
+  .top-nav a.active, .user-pill, .cap-toggle-btn.active,
+  .app-header .brand span.logo, .app-header .header-logo-badge,
+  .auth-claim-toggle.on .auth-claim-check, .tm-player-avatar.captain,
+  .lineup-status.your-turn, .tm-group-badge, .tm-cap-tag,
+  .dashboard-collapsible-badge, .profile-home-verified,
+  .ob-claim-cap, .play-level-badge, .play-reward-icon, .rl-title-stat,
+  .schedule-v2-link-btn.accent
+) { color: var(--brand-navy); }
+
+/* ============= Scroll: MUST WORK ON EVERY PAGE ============= */
+html, body, #root {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html { background: var(--cream); }
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior-y: auto;
+  touch-action: pan-y;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+}
+
+::selection { background: var(--gold-soft); color: var(--ink); }
+
+h1, h2, h3, h4 {
+  font-family: 'Cormorant Garamond', 'DM Sans', Georgia, serif;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+input, button, textarea, select {
+  font-family: inherit;
+  font-size: 1rem;
+  max-width: 100%;
+}
+button { cursor: pointer; touch-action: manipulation; background: transparent; border: none; color: inherit; }
+a { color: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
