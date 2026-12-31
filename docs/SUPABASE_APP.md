@@ -1,0 +1,32 @@
+# Moving the app to Supabase (branch `codex/supabase-app`)
+
+Decisions: backend logic runs as **Supabase Edge Functions**; people sign in with **Supabase Auth using their current usernames**; Firebase stays the source of truth until the cutover phase, so every phase can be undone.
+
+## Design in one paragraph
+Every Cloud Function writes through one helper, `mutate(operation, path)`: read a tree, apply a pure operation from `@traice/core` or `@ladder/core`, commit in one transaction. In Postgres that tree is one JSON document (`app_state`: `traice2_0` and `traice2_0/ladder`), and `@pprc/state`'s `mutateState` does the same read, apply, compare-and-swap, retry. The rules packages are not rewritten; the Edge Functions are thin wrappers (check who is calling, call `mutateState`, return the result). History stays in the typed tables from `docs/POSTGRES.md`. Visitors read documents through `public_state(key)`, an allowlist copied from `database.rules.json`.
+
+## Phases
+| # | Phase | Check before the next |
+| --- | --- | --- |
+| A | **Foundation (this branch, done):** `app_state`, `get_state`, `put_state`, `public_state`, `@pprc/state`, migration of the live tree (never overwrites live documents unless `--replace-state`) | 8 tests on real Postgres: races retry, failures write nothing, private nodes never read |
+| B | **Read path:** a Supabase data service for the app's reads (public state, rankings, season history) behind a flag, side by side with Firebase | same numbers on both sources for every screen |
+| C | **Edge Functions, group by group** (below), each tested against a copy of the state before it is switched on | every function: same input, same new state as the Cloud Function |
+| D | **Sign-in:** Supabase Auth for captains, players, organizers; one-time move of existing accounts; admin rights in a table | each role signs in and sees only its own data (RLS tests) |
+| E | **Live updates and the data layer:** `src/services` on Supabase with Realtime, flag per screen group | a full tournament round on a staging project |
+| F | **Cutover:** Firebase read-only, then retired | rollback = flip the flag (Firebase was not written to in B to E) |
+
+## The 38 Cloud Functions, in Edge Function groups (phase C)
+| Group | Functions | Notes |
+| --- | --- | --- |
+| Setup | healthCheck, bootstrapTournament, importSeason1, saveConfiguration, manageSeason | one-off or admin |
+| Registration and teams | registerTeam, updateTeam, withdrawTeam, resetCaptainLogin, linkPprc | owner checks move to RLS and the function |
+| League | recalculateTiers, groupRosterDrafts, generateFixtures, generatePlayoffs, setSchedule, moveFixture, autoSchedule, addBufferWeeks, saveCalendar, saveEarlyBird, saveLeagueRules | admin only |
+| Results | submitResult, reviewResult, issueChallenge | captains and admin |
+| Partner board | createPartnerPost, expressInterest, closePartnerPost, markPartnerPicked, reopenPartnerPost | owner checks |
+| Ladder | ladderAction, ladderSweep (scheduled) | its own document; reads PPRC ratings from the typed tables |
+| Admin accounts | listAdmins, createAdmin, resetAdminPassword, removeAdmin | moves with phase D |
+| PPRC data | syncPprcUtr | re-rates from the typed tables, writes ratings |
+| Backups | scheduledBackup, backupNow | Postgres backups plus a JSON dump of `app_state` |
+
+## Not testable from the development sandbox
+It cannot reach supabase.co. Everything is tested on real Postgres in memory (PGlite); the Edge Function wrappers, Supabase Auth and Realtime need a run against a Supabase project of yours (a staging project is recommended before production).

@@ -123,6 +123,56 @@ from rating_changes
 where season_id is not null and court_type is not null
 order by player_id, season_id, court_type, played_on desc, entry_key desc;
 
+-- Live app state: each tree the Cloud Functions mutate in one transaction is one JSON document ('traice2_0' and 'traice2_0/ladder').
+-- get_state / put_state are the only way in (service role: the Edge Functions); put_state is a compare-and-swap on `revision`.
+create table if not exists app_state (
+  key        text primary key,
+  state      jsonb  not null default '{}',
+  revision   bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create or replace function get_state(p_key text) returns table (state jsonb, revision bigint)
+language sql stable security definer set search_path = public as $$ select a.state, a.revision from app_state a where a.key = p_key $$;
+
+-- Returns the new revision, or null when the document is no longer at p_expected (somebody else saved first). Revision 0 means "does not exist yet".
+create or replace function put_state(p_key text, p_expected bigint, p_state jsonb) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare r bigint;
+begin
+  if p_expected = 0 then
+    insert into app_state(key, state, revision) values (p_key, p_state, 1) on conflict (key) do nothing returning revision into r;
+  else
+    update app_state set state = p_state, revision = revision + 1, updated_at = now() where key = p_key and revision = p_expected returning revision into r;
+  end if;
+  return r;
+end $$;
+
+-- What a visitor may read without signing in: an allowlist taken from database.rules.json, so a node added later stays private until listed here.
+create table if not exists state_public_fields (key text not null, field text not null, primary key (key, field));
+insert into state_public_fields (key, field)
+select k, f from (values
+  ('traice2_0', 'settings'), ('traice2_0', 'tierConfig'), ('traice2_0', 'configRevision'), ('traice2_0', 'tiers'), ('traice2_0', 'fixtures'),
+  ('traice2_0', 'leagueRules'), ('traice2_0', 'season'), ('traice2_0', 'seasons'), ('traice2_0', 'schedules'), ('traice2_0', 'earlyBird'),
+  ('traice2_0', 'calendar'), ('traice2_0', 'partnerPosts'), ('traice2_0', 'season1'),
+  ('traice2_0/ladder', 'index'), ('traice2_0/ladder', 'public')
+) as v(k, f) on conflict do nothing;
+
+create or replace function public_state(p_key text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(e.key, e.value) filter (where f.field is not null), '{}'::jsonb)
+  from app_state a cross join lateral jsonb_each(a.state) e
+  left join state_public_fields f on f.key = a.key and f.field = e.key
+  where a.key = p_key
+$$;
+
+-- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
+revoke all on function get_state(text), put_state(text, bigint, jsonb) from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text) to service_role; end if;
+  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text) to anon, authenticated; end if;
+end $$;
+
 -- Supabase serves the public schema through a REST API that anyone with the (public) anon key can call. Row-level security with no
 -- policies means the API sees nothing; this migration, and any server-side code using the database password, are not affected.
 do $$ declare t record; begin

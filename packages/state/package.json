@@ -1,0 +1,11 @@
+{
+  "name": "@pprc/state",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs a pure state operation (state in, new state out) against one JSON document in Postgres, with optimistic locking and retry: the Postgres equivalent of a Realtime Database transaction. No framework and no Supabase client, so Edge Functions, scripts and tests share it.",
+  "exports": {
+    "./*.js": "./src/*.js"
+  },
+  "engines": { "node": ">=22" }
+}
