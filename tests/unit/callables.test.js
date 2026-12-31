@@ -8,27 +8,12 @@ import { pgStore } from '@pprc/state/mutate.js';
 import { initialState, applyEarlyBird } from '@traice/core/tournament.js';
 import { applyCreatePost } from '@traice/core/partners.js';
 
-const source = fs.readFileSync(new URL('../../functions/index.js', import.meta.url), 'utf8');
-
-// What functions/index.js does for each callable, read from the file itself: [auth, operation name, arguments after `state`].
-const ARG = { 'request.data': 'data', 'request.auth.uid': 'uid', admin: 'admin', now: 'now', id: 'id' };
-function firebaseCallables() {
-  const found = {};
-  for (const m of source.matchAll(/export const (\w+) = onCall\(options, async request => \{ (await requireAdmin\(request\)|requireAuth\(request\)); (?:const id = newId\(\); |const admin = await currentAdmin\(request\); )*return mutate\((?:state => |\(state, \{ now \}\) => )(apply\w+)\(state(?:, ([^)]*))?\)\); \}\);/g))
-    found[m[1]] = { auth: m[2].startsWith('await') ? 'admin' : 'user', apply: m[3], args: m[4] ? m[4].split(', ').map(a => ARG[a] ?? `?${a}`) : [] };
-  return found;
-}
-
-test('every simple mutate-style Cloud Function is in the Edge table, with the same caller rule, operation and arguments', () => {
-  const firebase = firebaseCallables();
-  assert.ok(Object.keys(firebase).length >= 22, `expected 22 or more one-line callables, found ${Object.keys(firebase)}`);
-  for (const [name, f] of Object.entries(firebase)) {
-    const e = CALLABLES[name];
-    if (name === 'registerTeam') continue;
-    assert.ok(e, `${name} is missing from the Edge table`);
-    assert.deepEqual([e.auth, e.apply.name, e.args], [f.auth, f.apply, f.args], name);
-  }
-  for (const name of Object.keys(CALLABLES)) assert.ok(firebase[name], `${name} is in the Edge table but not a simple callable in functions/index.js`);
+// (A parity test used to compare this table with the Firebase functions/index.js line by line. Firebase is gone; that file is in git history
+// and the behaviour is pinned by the tests below.)
+test('the table lists the 22 one-operation callables, each with a caller rule, an operation and arguments', () => {
+  assert.equal(Object.keys(CALLABLES).length, 22);
+  for (const [name, e] of Object.entries(CALLABLES)) assert.ok(['user', 'admin'].includes(e.auth) && typeof e.apply === 'function' && Array.isArray(e.args), name);
+  assert.equal(Object.values(CALLABLES).filter(e => e.auth === 'admin').length, 13);   // the other 9 are open to any signed-in person
 });
 
 const fresh = async () => { const db = new PGlite(), store = pgStore(db); await db.exec(fs.readFileSync(new URL('../../db/postgres/schema.sql', import.meta.url), 'utf8')); return { db, store }; };

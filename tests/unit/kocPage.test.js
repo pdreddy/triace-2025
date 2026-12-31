@@ -19,10 +19,8 @@ test('KOC runs under /koc: router base, own service worker scope, own manifest a
   assert.equal(manifest.start_url, '/koc/'); assert.equal(manifest.scope, '/koc/');
   assert.doesNotMatch(read('koc/index.html'), /(?:href|src)="\/(?:icon|logo|apple|manifest)/, 'no root-level asset links');
 });
-test('KOC database rules and functions are kept in koc/ and are not part of this repo\'s deploy', () => {
+test('KOC keeps its own database rules and functions in koc/ (it stays on Firebase)', () => {
   assert.ok(exists('koc/database.rules.json') && exists('koc/functions/index.js'));
-  const fb = read('firebase.json');
-  assert.doesNotMatch(fb, /koc\//);
 });
 test('Player Home opens KOC with a plain link, not the in-app router', () => {
   assert.match(read('src/features/modules.js'), /id: 'koc', name: 'KOC', path: '\/koc\/', status: 'active', external: true/);

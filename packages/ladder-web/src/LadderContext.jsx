@@ -1,5 +1,5 @@
 // The Singles Ladder's data access for the UI. Components never read database paths: they call useLadder() and
-// act(). Reads come from service.subscribeLadder (Firebase, or the local demo server); every change is one
+// act(). Reads come from service.subscribeLadder (Supabase, or the local demo server); every change is one
 // service.ladderAction call that the backend validates and applies atomically.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useLadderHost } from './host.jsx';

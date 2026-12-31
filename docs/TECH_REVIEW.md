@@ -1,3 +1,5 @@
+> **Historical review.** It describes the previous backend, which has been replaced by Supabase (see docs/SUPABASE_APP.md). Kept only as a record of what was found and fixed then.
+
 # Technical review
 
 Scope: Firebase callable authorization and transactions, registration/account lifecycle, database path/rule generation, public/private projections, React subscriptions and admin forms, PWA caching, tests, toolchain pins, and deployment scripts. Changes continue on `codex/tier-card-performance` alongside the earlier performance fixes.

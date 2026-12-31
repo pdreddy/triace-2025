@@ -1,5 +1,5 @@
 // The HTTP face of the callables: POST <anything>/<function name> with {"data": ...} -> {"result": ...} or {"error": {"status", "message"}}
-// (the same envelope Firebase callables use). Who the caller is comes from `authenticate(request)`, supplied by the Edge Function entry:
+// (the envelope the app's service expects). Who the caller is comes from `authenticate(request)`, supplied by the Edge Function entry:
 // phase D of docs/SUPABASE_APP.md replaces it with Supabase Auth; until then nothing deploys this.
 import { CallableError, runCallable } from './dispatch.js';
 

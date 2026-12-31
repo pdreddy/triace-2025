@@ -89,7 +89,7 @@ test('migrate-postgres.sh keeps the connection string private and offers the who
   assert.match(sh, /read -rs DATABASE_URL/);                     // hidden input
   assert.match(sh, /umask 077; printf '%s' "\$DATABASE_URL" > "\$URL_FILE"/);   // owner-only file
   assert.match(sh, /URL_FILE="\$HOME\/\.pprc-database-url"/);    // outside the repo
-  assert.match(sh, /--refresh\) REFRESH=1/);
+  assert.doesNotMatch(sh, /refresh-pprc|REFRESH/);              // the live Firebase write is gone
 });
 
 test('extraRoots keeps raw roots, replaces the PPRC trees and drops clubs/koc entirely', async () => {
@@ -124,7 +124,7 @@ test('builderInput takes KOC 3 from po-bid when it has more matches, and leaves 
   assert.equal(builderInput(koc2, null), koc2);
 });
 
-test('build-input (used by refresh-pprc.sh) keeps the fuller KOC 3, so a refresh can never drop live KOC matches', async () => {
+test('build-input keeps the fuller KOC 3, so a refresh can never drop live KOC matches', async () => {
   const { execFileSync } = await import('node:child_process'), fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-build-')), repo = new URL('../../', import.meta.url).pathname, out = path.join(dir, 'in.json');
   fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify({ KOC2DB: { x: 1 }, koc_s3: { matches: { m1: {} } } }));
@@ -133,5 +133,4 @@ test('build-input (used by refresh-pprc.sh) keeps the fuller KOC 3, so a refresh
   assert.match(said, /koc2-20fb8 has 1, po-bid has 3; using 3/);
   const input = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.deepEqual(Object.keys(input.koc_s3.matches), ['m1', 'm2', 'm3']); assert.deepEqual(input.KOC2DB, { x: 1 });
-  assert.match(fs.readFileSync(new URL('../../refresh-pprc.sh', import.meta.url), 'utf8'), /build-input\.mjs "\$EXPORT" "\$POBID"/);
 });

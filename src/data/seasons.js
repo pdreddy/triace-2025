@@ -1,14 +1,14 @@
 // Season 1 ran before this app. Its matches come from the Realtime Database export
 // (scripts/convert-season1.mjs → season1.json); its published table, squads, Super Six and
 // winners live in season1-table.json, which is edited by hand. Both ship with the app as a
-// snapshot. When the same data exists in Firebase (at the configured Season 1 path, see
-// Admin → Firebase) the live copy is used instead, so Season 1 and Season 2 share one database.
+// snapshot. When the same data exists in the database (the season1 document, see
+// Admin → Data) the live copy is used instead, so Season 1 and Season 2 share one database.
 import export1 from './season1.json' with { type: 'json' };
 import published1 from './season1-table.json' with { type: 'json' };
 import { orderedTiers } from '@traice/core/tournament.js';
 import { standings } from '@traice/core/league.js';
 
-// The raw legacy season: what is imported into Firebase and what hydrate() turns into a season.
+// The raw legacy season: what is imported into the database and what hydrate() turns into a season.
 export const bundledSeason1 = () => ({ ...structuredClone(export1), published: structuredClone(published1) });
 
 const hydrated = new WeakMap();
@@ -52,7 +52,7 @@ export function hydrateLegacy(raw) {
 }
 
 const bundled = bundledSeason1();
-export const season1Source = data => (data?.legacySeasons?.s1 ? 'firebase' : 'bundled');
+export const season1Source = data => (data?.legacySeasons?.s1 ? 'database' : 'bundled');
 export const seasonsOf = data => ({ s1: hydrateLegacy(data?.legacySeasons?.s1 || bundled), ...(data?.seasons || {}) });
 export const seasonList = data => Object.values(seasonsOf(data)).sort((a, b) => b.archivedAt - a.archivedAt);
 export const seasonTeams = season => new Map(Object.values(season.tiers || {}).flatMap(t => Object.values(t.teams || {})).map(t => [t.teamId, t]));

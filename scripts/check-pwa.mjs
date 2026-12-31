@@ -46,11 +46,6 @@ const toml = existsSync('netlify.toml') ? readFileSync('netlify.toml', 'utf8') :
 check('Netlify serves every route from index.html (deep links to /champions, /history/s1 …)', /from = "\/\*"\s+to = "\/index\.html"\s+status = 200/.test(toml));
 check('Netlify never long-caches sw.js or the manifest', /for = "\/sw\.js"[\s\S]*?no-cache/.test(toml) && /for = "\/manifest\.webmanifest"[\s\S]*?no-cache/.test(toml));
 check('Netlify caches hashed /assets/* as immutable', /for = "\/assets\/\*"[\s\S]*?immutable/.test(toml));
-const fb = existsSync('firebase.json') ? JSON.parse(readFileSync('firebase.json', 'utf8')).hosting : {};
-const rule = source => (fb.headers || []).find(h => h.source === source);
-check('Firebase Hosting rewrites every route to index.html', (fb.rewrites || []).some(r => r.source === '**' && r.destination === '/index.html'));
-check('Firebase Hosting never long-caches sw.js or the manifest', /no-cache/.test(JSON.stringify(rule('/sw.js'))) && /no-cache/.test(JSON.stringify(rule('/manifest.webmanifest'))));
-check('Firebase Hosting caches hashed /assets/** as immutable', /immutable/.test(JSON.stringify(rule('/assets/**'))));
 
 console.log(failed ? `\n${failed} PWA check(s) failed.` : '\nAll PWA checks passed.');
 process.exit(failed ? 1 : 0);

@@ -1,4 +1,4 @@
-// Reads from Supabase in exactly the shapes the old Firebase service returned, so no screen changed: public tournament and ladder state, and the PPRC player data.
+// Reads from Supabase in the shapes the screens expect: public tournament and ladder state, and the PPRC player data.
 // A save refreshes every active read at once (refreshAll); otherwise they refresh every 15 s and when the tab comes back.
 import { rulesOf, DEFAULT_SEASON_NAME } from '@traice/core/tournament.js';
 
@@ -7,7 +7,7 @@ const ROOT = 'traice2_0', LEAGUE_KEYS = ['fixtures', 'leagueRules', 'season', 's
 
 // PostgREST's rpc interface: POST /rest/v1/rpc/<function> with the function's arguments as JSON.
 export function createRpc({ url = env.VITE_SUPABASE_URL, key = env.VITE_SUPABASE_ANON_KEY, fetchImpl = (...args) => fetch(...args) } = {}) {
-  if (!url || !key) throw new Error('Supabase setup is missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, or set VITE_DATA_SOURCE=firebase.');
+  if (!url || !key) throw new Error('Supabase setup is missing. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
   const base = url.replace(/\/$/, '');
   return async (fn, args = {}) => {
     const response = await fetchImpl(`${base}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
@@ -16,10 +16,10 @@ export function createRpc({ url = env.VITE_SUPABASE_URL, key = env.VITE_SUPABASE
   };
 }
 
-// One PPRC node, as Firebase's REST read gives it (null when absent).
+// One PPRC node (null when absent).
 export const readPublic = (rpc, path) => rpc('read_public', { p_path: path });
 
-// The document public_state returns -> what Firebase's subscribePublic hands the app.
+// The document public_state returns -> what the app's public subscription hands the screens.
 export function publicStateToApp(doc = {}) {
   const state = { settings: doc.settings ?? null, tierConfig: doc.tierConfig ?? {}, configRevision: doc.configRevision ?? 0, tiers: doc.tiers ?? {} };
   for (const key of LEAGUE_KEYS) state[key] = doc[key] || undefined;

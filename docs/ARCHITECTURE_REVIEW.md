@@ -1,3 +1,5 @@
+> **Historical review.** It describes the previous backend, which has been replaced by Supabase (see docs/SUPABASE_APP.md). Kept only as a record of what was found and fixed then.
+
 # Architecture review
 
 ## Changed in this branch

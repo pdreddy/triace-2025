@@ -5,7 +5,7 @@ import path from 'node:path';
 import { applyUtrUpdates, validateUtrUpdates } from '@pprc/core/pprcSync.js';
 import { initialState, publicState, applyRegistration, applyConfiguration, applyEarlyBird, applyRecalculation, applyLeagueRules, applyCalendar, guard, isOwner, ValidationError } from '@traice/core/tournament.js';
 import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, applyManageSeason, applySetSchedule, applyMoveFixture, applyIssueChallenge, applyUpdateTeam, applyLinkPprc, applyWithdrawTeam, applySetCaptainLogin, applyAutoSchedule, applyAddBuffer } from '@traice/core/league.js';
-import { adminEmail, validateAdminUsername, newAdminPassword, checkRemoval } from '../functions/lib/admins.js';
+import { adminEmail, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { newPassword, usernameAttempt, loginNames, captainUid, loginEmail, normalizePassword } from '@traice/core/captainLogin.js';
 import { validateLegacySeason } from '@traice/core/legacy.js';
 import { applyLadder } from '@ladder/core/engine.js';

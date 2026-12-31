@@ -1,6 +1,6 @@
-// The Postgres counterpart of Firebase's transaction(): read the document with its revision, apply a pure operation, write it back only if
-// nobody else changed it meanwhile, and start again if somebody did. The operation is the same (state, ctx) => ({ state, result }) the Cloud
-// Functions use today, so the business rules in @traice/core and @ladder/core are reused as they are.
+// A database transaction on one JSON document, with optimistic locking: read the document with its revision, apply a pure operation, write it back
+// only if nobody else changed it meanwhile, and start again if somebody did. The operation is (state, ctx) => ({ state, result }), so the business
+// rules in @traice/core and @ladder/core run as they are.
 
 export class StateConflict extends Error { constructor(key, attempts) { super(`The data changed ${attempts} times while saving "${key}". Try again.`); this.name = 'StateConflict'; this.key = key; } }
 

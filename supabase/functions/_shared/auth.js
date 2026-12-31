@@ -1,8 +1,8 @@
 // Phase D of docs/SUPABASE_APP.md: who is calling. The caller is read from Supabase Auth on every request (GET /auth/v1/user), not from the token's
-// own claims, so removing an administrator or banning an account takes effect at once, as in Firebase (functions/lib/adminAccess.js).
+// own claims, so removing an administrator or banning an account takes effect at once.
 // Only app_metadata is trusted: it can be written by the service role alone. user_metadata can be edited by the person themselves and is ignored.
 //   app_metadata.admin      true for an administrator
-//   app_metadata.legacy_uid the Firebase uid of an account moved over (cap_<teamId> for a captain), so ownership recorded in the tournament state still matches
+//   app_metadata.legacy_uid the uid an account had before it was moved to Supabase (cap_<teamId> for a captain), so ownership recorded in the tournament state still matches
 const NOBODY = { uid: null, admin: false };
 
 export function callerFromUser(user, now = Date.now()) {

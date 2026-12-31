@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# One command to copy the Firebase data into Postgres (Supabase, Neon, or any Postgres), season by season.
+# One command to load the data into Supabase Postgres, season by season, and to install the database functions the app needs.
+# The data comes from a one-time export of the old Firebase databases (Firebase is only read, never changed); the schema and functions
+# are installed or updated every run, and live app documents already in the database are kept (see docs/SUPABASE_APP.md).
 #   bash migrate-postgres.sh --dry-run     export, load into a throw-away in-memory Postgres, show the counts. Writes nothing.
 #   bash migrate-postgres.sh               replace the tables in your database (asks for the connection string once, then remembers it)
-#   bash migrate-postgres.sh --refresh     first rebuild the PPRC data in Firebase (refresh-pprc.sh), then migrate: the whole thing in one go
 # Read-only on Firebase. The shared project's PPRC data (pprcMaster, pprcClubs) needs no key. KOC's own database (po-bid) is
 # added when a po-bid-firebase-adminsdk-*.json key is in Desktop or Downloads; without it, that part is skipped.
 set -uo pipefail
 cd "$(dirname "$0")"
 OUT=.local-migration
 fail() { printf '\033[31m%s\033[0m\n' "$1"; exit 1; }
-DRY=0; REFRESH=0
-for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; --refresh) REFRESH=1 ;; *) fail "Unknown option $a. Use --dry-run and/or --refresh." ;; esac; done
+DRY=0
+for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; *) fail "Unknown option $a. Use --dry-run." ;; esac; done
 . scripts/ensure-node.sh || exit 1
 
 # The connection string is a secret: it is asked for once, hidden, and kept in ~/.pprc-database-url (owner-only, outside the repo).
@@ -41,13 +42,7 @@ EXPORTS=$(dirname "$(ls -t "$HOME"/Desktop/koc2-20fb8-default-rtdb-export.json "
 
 if [ -n "$EXPORTS" ]; then
   echo "== Using the Firebase exports in $EXPORTS (no key files; Firebase is not changed)"
-  [ "$REFRESH" = 1 ] && echo "(--refresh is not needed here: the PPRC data is rebuilt from the export every run.)"
   node scripts/postgres/from-exports.mjs "$EXPORTS" "$OUT" || fail "Could not prepare the data from the exports."
-elif [ "$REFRESH" = 1 ]; then
-  echo "== Refresh the PPRC data in Firebase first (rebuilds pprcMaster and pprcClubs; refresh-pprc.sh saves a backup)"
-  CHECK=$(bash refresh-pprc.sh --dry-run 2>&1) || { echo "$CHECK" | tail -15; fail "The refresh would fail (see above). Nothing was changed."; }
-  [ "$DRY" = 1 ] && echo "Dry run: skipping the live Firebase write." || { bash refresh-pprc.sh || fail "The refresh failed."; }
-  echo
 fi
 
 if [ -z "$EXPORTS" ]; then

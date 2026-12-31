@@ -9,7 +9,7 @@ import { DEFAULT_RULES } from '@ladder/core/config.js';
 import { matchRoster } from './ladder-setup.mjs';
 
 export const GROUP_A_SEASON = 'group-a-practice';
-export const GROUP_A_PASSWORD = 'groupa2026'; // Public, loopback-only test password. Never provisioned in Firebase.
+export const GROUP_A_PASSWORD = 'groupa2026'; // Public, loopback-only test password. Never provisioned in a real database.
 const PAIRS = [
   ['Usman Jehangiri', 'Vinod Marakoosham', 'groupa.usman', 'groupa.vinod'],
   ['Mahidhar Penigi', 'Nagarjuna Saladi', 'groupa.mahidhar', 'groupa.nagarjuna'],

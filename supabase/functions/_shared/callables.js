@@ -1,4 +1,4 @@
-// Phase C of docs/SUPABASE_APP.md: the Cloud Functions that are "check who is calling, apply one pure operation to the tournament state".
+// Phase C of docs/SUPABASE_APP.md: the callables that are "check who is calling, apply one pure operation to the tournament state".
 // Each entry says who may call it, which operation it applies and which arguments the operation takes, exactly as functions/index.js does
 // (tests/unit/callables.test.js reads that file and fails if the two disagree). The operations are the ones in @traice/core, unchanged.
 import { syncGroupRosterNames } from '@traice/core/leagueGroups.js';
@@ -8,7 +8,7 @@ import * as league from '@traice/core/league.js';
 import { mutateState } from '@pprc/state/mutate.js';
 
 export const ROOT_KEY = 'traice2_0';
-// auth: 'user' = any signed-in person (as in Firebase, a visitor's anonymous sign-in counts), 'admin' = administrators only.
+// auth: 'user' = any signed-in person (a visitor's anonymous sign-in counts), 'admin' = administrators only.
 // args: what follows `state` in the operation's call. data = the request body, uid = the caller, admin = is the caller an administrator, now = the request time, id = a fresh id.
 const op = (auth, apply, args = ['data']) => ({ auth, apply, args });
 export const CALLABLES = {
@@ -36,12 +36,12 @@ export const CALLABLES = {
   linkPprc: op('user', league.applyLinkPprc, ['data', 'admin'])
 };
 
-// The same codes the Firebase callables throw, so the app's error handling does not change.
+// The error codes the app's screens already handle.
 export class CallableError extends Error { constructor(code, message) { super(message); this.name = 'CallableError'; this.code = code; } }
 export const newId = () => crypto.randomUUID().replaceAll('-', '').slice(0, 20);
 
 // The Edge counterpart of functions/index.js mutate(): one operation on one document, retried on a competing save, errors in the callable codes.
-// `operation(state, { now })` returns { state, result }. The tournament document also gets the roster-name sync on every save, as in Firebase.
+// `operation(state, { now })` returns { state, result }. The tournament document also gets the roster-name sync on every save.
 export async function mutate(store, key, operation, { now = Date.now } = {}) {
   try {
     const out = await mutateState(store, key, (state, ctx) => { const result = operation(state, ctx); if (key === ROOT_KEY) syncGroupRosterNames(result.state); return result; }, { now });

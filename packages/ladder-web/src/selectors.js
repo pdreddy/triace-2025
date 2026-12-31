@@ -1,4 +1,4 @@
-// Pure read helpers for the Singles Ladder screens. No React and no Firebase here: components get their numbers from
+// Pure read helpers for the Singles Ladder screens. No React and no database here: components get their numbers from
 // these functions, and every business value comes from the season's own rules (packages/ladder/src/config.js).
 import { inChallengeRange } from '@ladder/core/config.js';
 

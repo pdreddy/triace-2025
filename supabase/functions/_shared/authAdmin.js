@@ -1,6 +1,6 @@
 // Account management through Supabase Auth's admin API (service-role key; server only). The handlers talk to this small interface, not to HTTP,
 // so tests use an in-memory version of it. An account's "uid" in this app is app_metadata.legacy_uid when it has one (cap_<teamId> for captains,
-// the old Firebase uid for moved accounts), otherwise the Supabase user id: the same rule auth.js uses for the caller.
+// the uid an account had before it was moved to Supabase), otherwise the Supabase user id: the same rule auth.js uses for the caller.
 export class AccountError extends Error { constructor(code, message) { super(message); this.name = 'AccountError'; this.code = code; } }
 export const uidOf = user => (typeof user?.app_metadata?.legacy_uid === 'string' && user.app_metadata.legacy_uid ? user.app_metadata.legacy_uid : user?.id);
 

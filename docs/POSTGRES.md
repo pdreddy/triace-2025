@@ -1,6 +1,6 @@
-# Postgres migration (branch `codex/postgres`)
+# Postgres database and the one-time import
 
-The app still runs on Firebase. This branch adds a season-wise Postgres copy of the data and the tools to fill it. Nothing here changes the running app.
+The app runs on this database (Supabase Postgres). This page covers the season-wise tables and the tools that fill them once from the old Firebase exports; the live app side is in SUPABASE_APP.md.
 
 ## Run it
 ```bash

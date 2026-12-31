@@ -1,5 +1,5 @@
 // The one Supabase Edge Function ("api"): every callable of the app at POST /functions/v1/api/<name>. Built into supabase/functions/api/index.js
-// by scripts/build-edge.mjs (the workspace packages are bundled in, as scripts/build-functions.mjs does for Firebase); not run in the sandbox.
+// by scripts/build-edge.mjs (the workspace packages are bundled in, as the build script does); not run in the sandbox.
 // Settings come from the Edge Function's environment: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_DB_URL are provided
 // by Supabase; CRON_SECRET (16+ characters) you set with `supabase secrets set`.
 import pg from 'npm:pg@8';

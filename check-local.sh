@@ -7,7 +7,7 @@
 #   bash check-local.sh --registrations teams.csv  (with --demo) show YOUR real teams: the live admin's CSV export
 #   bash check-local.sh --export export.json ...and a PPRC migration dry run on your database export (sends nothing)
 #   With --demo the app starts with sample registered teams and, if you gave --export, your real PPRC players and
-#   match history (served locally, nothing is read from or written to Firebase). --reset-demo starts the sample data again.
+#   match history (served locally, nothing is read from or written to a real database). --reset-demo starts the sample data again.
 # Options combine, e.g. bash check-local.sh --browser --demo
 # Settings (environment): BRANCH (default codex/all-tournaments), DIR (default: this folder if it is a Triace checkout, otherwise ./triace-2025),
 #   REPO (default the GitHub repo), TRAICE_ADMIN_PASSWORD (demo admin password, default local-demo-password).
@@ -69,9 +69,9 @@ echo "At $(git log --oneline -1)"
 
 # Install only when the lock files changed since the last install (it is the slowest part of a repeat run).
 install() {
-  local sum; sum=$(cat package-lock.json functions/package-lock.json | { shasum 2>/dev/null || sha1sum; } | cut -d' ' -f1)
-  if [ -d node_modules ] && [ -d functions/node_modules ] && [ "$(cat node_modules/.install-hash 2>/dev/null)" = "$sum" ]; then echo "Packages are up to date, skipping the install."; return 0; fi
-  npm ci --no-audit --no-fund && npm --prefix functions ci --no-audit --no-fund && echo "$sum" > node_modules/.install-hash
+  local sum; sum=$(cat package-lock.json | { shasum 2>/dev/null || sha1sum; } | cut -d' ' -f1)
+  if [ -d node_modules ] && [ "$(cat node_modules/.install-hash 2>/dev/null)" = "$sum" ]; then echo "Packages are up to date, skipping the install."; return 0; fi
+  npm ci --no-audit --no-fund && echo "$sum" > node_modules/.install-hash
 }
 step "Install" install || summary
 step "Unit tests (rules, scoring, PPRC, registration)" npm test
@@ -86,7 +86,6 @@ if [ -n "$EXPORT" ]; then
   [ -f "$EXPORT" ] || EXPORT="../$EXPORT"   # a relative path is relative to where you started
   if [ -f "$EXPORT" ]; then
     step "PPRC migration dry run" node scripts/migrate-pprc.mjs "$EXPORT" .local-migration scripts/migration/name-decisions.json
-    step "PPRC import plan (nothing is sent)" node scripts/import-pprc.mjs .local-migration/multiclub.json --database-url https://multiclub-890ea-default-rtdb.firebaseio.com
     echo "Results are in $(pwd)/.local-migration (report.md lists anything still needing a decision)."
   else
     RESULTS+=("FAIL  PPRC migration dry run: export file not found"); 
@@ -95,7 +94,7 @@ fi
 
 if [ "$DEMO" = 1 ]; then
   if [ ! -f .local-migration/multiclub.json ]; then echo "Note: no PPRC data yet, so /pprc and the PPRC panel stay empty. Add --export <your-export.json> to load it."; fi
-  # Port 3000 must be free: a leftover server there (often a non-demo `npm run dev`) shows Firebase errors.
+  # Port 3000 must be free: a leftover server there (often a non-demo `npm run dev`) shows connection errors.
   if command -v lsof >/dev/null && PIDS=$(lsof -ti tcp:3000 -sTCP:LISTEN 2>/dev/null) && [ -n "$PIDS" ]; then
     echo "Port 3000 is already in use by:"; lsof -i tcp:3000 -sTCP:LISTEN | sed 's/^/  /'
     read -r -p "Stop it and continue? [y/N] " ANSWER

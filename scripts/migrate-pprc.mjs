@@ -1,5 +1,5 @@
 // Dry run: reads a Realtime Database export and writes the multi-club tree and a report to a local folder.
-// It never talks to Firebase.
+// It never talks to a database.
 //   node scripts/migrate-pprc.mjs <export.json> <out-dir> [decisions.csv | overrides.json]
 //
 // Names it cannot settle are written to name-decisions.csv (raw name, team, how often, candidates, decision).

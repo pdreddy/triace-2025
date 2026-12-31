@@ -7,7 +7,7 @@ async function adminLogin(page) {
   await page.getByRole('button', { name: /sign in|log in/i }).click();
   await expect(page).toHaveURL(/\/home$/);   // sign-in lands on Player Home
   await page.goto('/admin');
-  await expect(page.locator('#admin-firebase')).toBeVisible();
+  await expect(page.locator('#admin-data')).toBeVisible();
 }
 // Earlier tests in the shared demo may leave registration closed; make sure it is open.
 async function openRegistration(page) {
@@ -47,12 +47,12 @@ test('Season 1 opens on Super Six, with the group stage table, members and form'
   await expect(page.getByText('Grand final')).toHaveCount(0);
 });
 
-test('admin sees the Firebase section and can copy Season 1 into the database', async ({ page }) => {
+test('admin sees the Data section and can copy Season 1 into the database', async ({ page }) => {
   await adminLogin(page);
-  const panel = page.locator('#admin-firebase');
+  const panel = page.locator('#admin-data');
   await expect(panel).toContainText('Bundled snapshot');
-  await panel.getByRole('button', { name: 'Copy Season 1 into Firebase' }).click();
-  await expect(panel).toContainText('Firebase · 73 matches');
+  await panel.getByRole('button', { name: 'Copy Season 1 into the database' }).click();
+  await expect(panel).toContainText('Database · 73 matches');
   await page.goto('/champions');
   await expect(page.locator('.winner-card', { hasText: 'GOAT tier' }).getByRole('heading', { name: 'Team A1' })).toBeVisible();
 });
@@ -173,11 +173,11 @@ test('early bird: the admin cannot save an impossible plan', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Save early-bird settings' })).toBeDisabled();
 });
 
-test('setup check page: in the demo it says there is no Firebase to check, and offers the report', async ({ page }) => {
+test('setup check page: in the demo it says there is no Supabase to check, and offers the report', async ({ page }) => {
   await page.goto('/status');
   await expect(page.getByRole('heading', { name: /Setup\s+check/i })).toBeVisible();
   await expect(page.getByText('Everything checked is working')).toBeVisible();
-  await expect(page.getByText('there is no Firebase to check')).toBeVisible();
+  await expect(page.getByText('there is no Supabase to check')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copy report' })).toBeEnabled();
   await showEverything(page);await page.goto('/admin/login');
   await expect(page.getByRole('link', { name: 'Setup check' })).toBeVisible();

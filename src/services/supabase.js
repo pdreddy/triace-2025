@@ -1,4 +1,4 @@
-// The app's data service on Supabase: the same methods the screens already use (what firebase.js offered), so no screen changes.
+// The app's data service on Supabase: the same methods the screens already use, so no screen changes.
 //   reads        PostgREST functions public_state / read_public (supabaseReads.js), refreshed every 15 s and right after the person's own saves
 //   private data the readPrivate callable (owner-scoped, supabase/functions/_shared/privateReads.js)
 //   saves        POST <project>/functions/v1/api/<name> (the Edge Function), with the signed-in person's token

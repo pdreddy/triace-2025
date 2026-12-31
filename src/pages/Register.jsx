@@ -104,7 +104,7 @@ export default function Register() {
     data && !settings && (loadError ? `Registration setup is unavailable: ${loadError}` : 'Opening tournament registration…'),
     settings && !window0.open && window0.reason,
     data && settings && !active.length && 'No tier is open for registration. An admin must activate a tier.',
-    !user?.uid && 'Signing you in… (anonymous sign-in must be enabled in Firebase Authentication)'
+    !user?.uid && 'Signing you in… (anonymous sign-in must be enabled in Supabase Authentication)'
   ].filter(Boolean);
   // Suggestions from the shared PPRC list. The captain's name field holds only a first name, so the captain is looked up by first and last name together.
   const lookup = key => (

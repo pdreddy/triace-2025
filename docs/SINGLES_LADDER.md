@@ -1,7 +1,7 @@
 # PPRC Player Home and Singles Ladder
 
 One app, several formats. `/home` is Player Home; TRIACE 2.0 and the Singles Ladder are active; PO and KOC are reserved
-(`/po`, `/koc` show Coming Soon). The Ladder runs on the existing React + Firebase architecture: the reference under
+(`/po`, `/koc` show Coming Soon). The Ladder runs on the existing React + Supabase architecture: the reference under
 `reference/ladder/` (a FastAPI stub) was used for behaviour only and is not installed or run.
 
 ## Routes
@@ -18,8 +18,8 @@ One app, several formats. `/home` is Player Home; TRIACE 2.0 and the Singles Lad
 | `/ladder/2026` | Ladder 2026 as played: champions and playoffs, the four groups with records and results by week. Read-only, built from `scripts/migration/ladder-2026.psv` with names settled by `name-decisions.json`; add new result rows to that file and the page (and the next PPRC refresh) picks them up |
 | `/po`, `/koc` | Reserved, Coming Soon |
 
-"All Formats" is in the header of every TRIACE and Ladder page. Netlify (`netlify.toml`) and Firebase Hosting
-(`firebase.json`) already rewrite every path to `index.html`, so direct URLs and refreshes work.
+"All Formats" is in the header of every TRIACE and Ladder page. Netlify (`netlify.toml`)
+already rewrites every path to `index.html`, so direct URLs and refreshes work.
 
 ## Challenges and result animations
 
@@ -50,12 +50,12 @@ src/features/modules.js            the list of formats (add a format: one entry 
 src/features/home/                 Player Home, Coming Soon
 src/features/triace/summary.js     what the Home card shows about a captain's team (TRIACE pages stay in src/pages)
 packages/ladder-web/src/           LadderContext (data access), selectors (pure), pages, organizer, rules settings (host contract in host.jsx)
-src/services/firebase.js|demo.js   subscribeLadder(path) and ladderAction(payload): the only two ladder calls
+src/services/supabase.js|demo.js   subscribeLadder(path) and ladderAction(payload): the only two ladder calls
 packages/ladder/src/
   config.js                        every business rule: type, limits, INITIAL default, help text, validation, Rules-page text
   time.js                          deadlines in the season timezone (DST-safe); storage is UTC
   engine.js                        applyLadder(state, payload, actor, ctx): all policy, pure, transaction-safe
-functions/index.js                 ladderAction (callable) and ladderSweep (hourly)
+supabase/functions/_shared/handlers.js   ladderAction (callable) and ladderSweep (hourly)
 scripts/ladder-setup.mjs           create a draft season from the real Ladder 2026 roster (dry run by default)
 scripts/ladder-dev-fixtures.mjs    DEVELOPMENT ONLY roster for the local demo, emulators and tests
 ```
@@ -64,7 +64,7 @@ Components call `useLadder()`/`act()`; they never touch database paths. The UI a
 `config.js`, so a rule value exists in exactly one place. TRIACE pages were not moved: relocating them would have
 changed dozens of files for no behaviour change.
 
-## Firebase schema (new, additive)
+## Data schema (the document `traice2_0/ladder`)
 
 Everything is under `<root>/ladder` (`<root>` is `VITE_DB_ROOT` / `TRAICE_DB_ROOT`, default `traice2_0`).
 
@@ -83,7 +83,7 @@ ladder/
   private/<seasonId>/
     requests/<playerId>/<id>        exemption / extension requests with the player's reason    that player + admins
     notifications/<playerId>/<id>                                                               that player + admins
-  accounts/<firebaseUid> = pprcPlayerId     identity links                                      that account + admins
+  accounts/<accountUid> = pprcPlayerId     identity links                                      that account + admins
   audit/<id>  { at (UTC ms), seasonId, action, actor { role, uid, playerId }, reason, target, before, after, rankChanges }   admins only
   ops/<opId>  request ids already applied (pruned after 7 days)                                 nobody
 ```
@@ -93,10 +93,10 @@ in TRIACE, the PPRC ratings and the Ladder. Nothing existing is renamed, moved o
 
 ### Migration plan (non-disruptive)
 
-1. Deploy the Cloud Functions (`ladderAction`, `ladderSweep`) and the merged database rules. No existing node changes;
+1. Deploy the Edge Function (`bash ship.sh`) and schedule the sweep (docs/SUPABASE_APP.md). Nothing existing changes;
    `ladder` simply does not exist until an organizer creates a season, and the UI says "No ladder season yet".
 2. Create the season: either in `/ladder/admin`, or from the real roster:
-   `node scripts/ladder-setup.mjs --database-url <url>` (read-only plan), then add `--write`. It matches the 62 players
+   `node scripts/ladder-setup.mjs --supabase-url <url> --anon-key <key>` (a read-only plan; it creates nothing). It matches the 62 players
    of `scripts/migration/ladder-2026.psv` through `pprcMaster/nameIndex`, seeds by PPRC singles UTR, lists anyone it
    could not match, writes only under `<root>/ladder`, and leaves the season a draft.
 3. Review Rules settings, link each player's sign-in, then Open season.
@@ -110,13 +110,13 @@ it, and the generated rules no longer make it readable; tell me and I will add a
 
 ## Identity
 
-Sign-in uses Firebase Email/Password accounts: captains at `/captain`, ladder players at `/player-login`, and admins
+Sign-in uses Supabase email-and-password accounts: captains at `/captain`, ladder players at `/player-login`, and admins
 at `/admin/login`. Player usernames map to `@player.traice.local`; captain usernames remain separate. The live Ladder does not provision accounts. An organizer links one sign-in to one PPRC player (`ladder/accounts/<uid>`), after confirming with the person;
 the player reads their account ID on `/ladder` to pass on. A matching name never grants anything, and a captain's
 ability to edit a TRIACE team does not make them that team's players on the Ladder. Every player action is checked
 against this link inside the transaction.
 
-**Live provisioning:** the player sign-in route supports existing Firebase accounts, but creating live player accounts and linking them remains an organizer task. The six accounts below are created only in the local practice profile; they are not live Firebase accounts.
+**Live provisioning:** the player sign-in route supports existing Supabase accounts, but creating live player accounts and linking them remains an organizer task. The six accounts below are created only in the local practice profile; they are not live accounts.
 
 ## Rules configuration and versioning
 
@@ -163,11 +163,11 @@ and are only used when a season is created; an existing season's rules are never
 Two parts of the specification were implemented differently on purpose. Both are decisions you can reverse; say so and
 I will restructure.
 
-**Data paths.** The specification lists `players/{uid}` and `ladder/seasons/{seasonId}/...` keyed by Firebase uid.
+**Data paths.** The specification lists `players/{uid}` and `ladder/seasons/{seasonId}/...` keyed by account uid.
 This implementation keys players by their existing PPRC player id and keeps the sign-in link separately, because (a)
 only TRIACE captains have sign-ins today, so the 62 real ladder players could not be enrolled under a uid, (b) the
 existing player profiles are `pprcMaster/players`, and a new root `players` node in the shared project would duplicate
-them, and (c) Realtime Database rules cannot hide a private child under a public parent, so public and private data
+them, and (c) a public read cannot hide a private child under a public parent, so public and private data
 live in separate branches.
 
 | Specified path | Where it is |
@@ -218,15 +218,14 @@ are checked against it (a full third set is refused unless Rules settings allow 
 hourly sweep has none. Extension and exemption requests carry one of: injury, travel, weather, court closure, scheduling.
 
 **Sample season.** `scripts/ladder-dev-fixtures.mjs` builds 16 players and an active season through the real engine,
-for the local demo and the emulators only.
+for the local demo only.
 
 ## Security and authorization
 
-- **Database rules** (`database.rules.template.json` → `npm run rules:generate`): `ladder/index` and `ladder/public`
+- **Read rules** (`public_state` and `privateReads.js` in `supabase/functions/_shared`): `ladder/index` and `ladder/public`
   are world-readable; `accounts/<uid>` only by that account; `private/<season>/requests|notifications/<playerId>` only
   by the account linked to that player; `audit`, all `private` and `accounts` by admins. There is no `.write` rule
-  anywhere: no client, admin included, can write ladder data. Merge these into the shared project's rules as
-  described in the README; never add a rule for `clubs/koc`.
+  anywhere: no client, admin included, can write ladder data directly; every change goes through `ladderAction`.
 - **`ladderAction` callable**: requires a non-anonymous sign-in; resolves the admin role from the live account record
   (the existing `currentAdmin`); looks up names and UTRs itself in `pprcMaster` (the request cannot supply them);
   verifies a linked account exists and is enabled; then runs `applyLadder` in one transaction on `<root>/ladder`.
@@ -250,12 +249,12 @@ void. Requests: approve/deny exemptions and extensions, apply/waive penalties. R
 ## Local development
 
 ```sh
-npm run demo            # no Firebase. Sign in at /admin/login, open /ladder/admin, "Create demo season",
+npm run demo            # no database. Sign in at /admin/login, open /ladder/admin, "Create demo season",
                         # then "Sign in as Demo Player N" to act as a player.
 ```
 
 The demo server (`scripts/demo-plugin.mjs`) runs the same engine and applies the same read rules. Its players come
-from `scripts/ladder-dev-fixtures.mjs`, which nothing in `src/` or `functions/` imports: the live site has no demo
+from `scripts/ladder-dev-fixtures.mjs`, which nothing in `src/` or `supabase/` imports: the live site has no demo
 roster and no fallback data. With no season, or when the database cannot be read, the UI says so.
 
 ### Actual Group A data with six local player logins
@@ -299,28 +298,23 @@ This profile persists only under `.local-demo/group-a-v2/`, separately from the 
 locally. Stop the server and run `npm run demo:group-a -- --reset` to restart these practice matches. The reset refuses
 a data folder that is not marked as Group A practice. The previous `.local-demo/group-a/` folder is preserved; the new default folder provides the completed rounds without deleting older tests. No live Firebase accounts or results are changed.
 
-Emulators: `npm run emulators`, `npm run seed:emulators`, `node scripts/seed-ladder-emulators.mjs`, `npm run dev:emulators`.
 
 ## Tests
 
 ```sh
 npm test                                  # unit: tests/unit/ladder{Config,Engine,Selectors}.test.js and the rest
 npx playwright test tests/browser/ladder.spec.js tests/browser/player-home.spec.js
-npm run test:rules                        # emulators: callable authorization, concurrency, database rules
-npm run build && npm run rules:check
+npm run build
 ```
 
 ## What could not be verified from the development sandbox
 
-- **Live database**: the sandbox's network policy blocks `multiclub-890ea-default-rtdb.firebaseio.com`, so no live
-  path was read (and none written). Whether `pprcMaster/nameIndex` resolves all 62 Ladder 2026 names, and which of
-  them have a singles UTR on file, is shown by the read-only run of `scripts/ladder-setup.mjs`.
+- **Live database**: the development sandbox cannot reach Supabase, so nothing here ran against a real project; everything is tested on in-memory Postgres.
 - **Existing live ladder state**: the Ladder 2026 results in the repo are a group round-robin with playoffs, stored as
   history under `pprcClubs/ladder`. There is no existing challenge-ladder season, ranking, points table or rules node
   to connect to; the new season starts at 0 points, seeded by UTR.
 - **Player sign-ins** for non-captains (see Identity).
-- **Emulator suite** (`npm run test:rules`) could not run in the sandbox; run it locally or in CI before deploying.
-- **Deployment**: functions and rules are not deployed. Until they are, `/ladder` on the live site shows the
+- **Deployment**: the Edge Function is not deployed. Until they are, `/ladder` on the live site shows the
   unavailable state.
 
 ### Manual rules coverage in Group A practice

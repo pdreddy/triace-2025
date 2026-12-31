@@ -8,7 +8,7 @@ import AdminTeams from '../components/AdminTeams';
 import { FixtureCard, teamIndex } from '../components/League';
 import { LeagueRulesCard, PlayoffPlanner, ScheduleForm, SeasonCard } from '../components/AdminLeague';
 import { TeamEditForm } from '../components/TeamTools';
-import FirebasePanel from '../components/FirebasePanel';
+import DataPanel from '../components/DataPanel';
 import EarlyBirdAdmin from '../components/EarlyBirdAdmin';
 import AdminCalendar from '../components/AdminCalendar';
 import AdminUsers from '../components/AdminUsers';
@@ -326,7 +326,7 @@ export default function Admin() {
           <AdminUsers service={service} disabled={busy || !connected || !data?.settings} />
         </div>
       </div>
-      <div className="pane pane-settings"><FirebasePanel service={service} data={data} /></div>
+      <div className="pane pane-settings"><DataPanel service={service} data={data} /></div>
     </section>
   );
 }

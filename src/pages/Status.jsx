@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';
 import { STATUS_ICON } from '../services/diagnose.js';
 
-// One-click check of the live setup: Firebase project, database rules, sign-in methods and deployed functions.
+// One-click check of the live setup: Supabase project, database, the Edge Function and this browser’s account.
 export default function Status() {
   const { service, user } = useTournament();
   const [items, setItems] = useState([]), [running, setRunning] = useState(false), [copied, setCopied] = useState(false), runId = useRef(0);

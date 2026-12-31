@@ -1,6 +1,6 @@
 # Run Traice in IntelliJ IDEA
 
-1. Install Node.js **24 LTS** (24.12 or newer) and restart IntelliJ if necessary. Firebase Functions targets Node 22.
+1. Install Node.js **24 LTS** (24.12 or newer) and restart IntelliJ if necessary.
 2. Extract this project and choose **File → Open** in IntelliJ. Select the folder containing `package.json`. Open the Terminal tab in that folder.
 3. Verify `node --version` and `npm --version`. In Settings → Languages & Frameworks → Node.js (or JavaScript Runtime), select your Node interpreter if your IntelliJ edition provides JavaScript support. The Terminal method also works without IDE JavaScript support. This is an npm app, not a Java/Maven project.
 4. Run:
@@ -18,7 +18,7 @@
 
 7. Open the address printed in the Terminal (port 3000). Register a three-player team, check the public Tier list, then choose Admin and sign in using `reddi2026` and the local password you set.
 
-The demo persists test data in `.local-demo/state.json`. It never connects to live Firebase. Stop with Ctrl+C. The login and database files are intentionally excluded from the downloadable archive; you create your own local credentials. Do not delete the `functions/` folder: it contains validation code shared by the app and server.
+The demo persists test data in `.local-demo/state.json`. It never connects to a real database. Stop with Ctrl+C. The login and database files are intentionally excluded from the downloadable archive; you create your own local credentials. Do not delete the `functions/` folder: it contains validation code shared by the app and server.
 
 ## Optional IntelliJ Run configuration
 
@@ -33,8 +33,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The browser tests start a separate isolated demo on port 3100. Keep that port free. They supply their own test-only admin password; they do not read your registrations or connect to Firebase.
+The browser tests start a separate isolated demo on port 3100. Keep that port free. They supply their own test-only admin password; they do not read your registrations or connect to a real database.
 
-## Firebase testing
+## Supabase
 
-See README.md for the full Firebase Emulator setup, initial Firebase admin creation, custom claims, environment variables, deployment, and credential changes. Local demo tests are verified. Real Firebase emulator integration could not be executed in the cloud because its emulator download was blocked by network policy; it is provided for running on your machine. Java 21+ is needed only for that emulator workflow, not the local demo.
+See README.md ("Running on Supabase") and docs/SUPABASE_APP.md for the project setup, the first administrator, environment variables and deployment. Nothing in the local demo or the browser tests needs a Supabase account.

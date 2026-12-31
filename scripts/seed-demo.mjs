@@ -2,7 +2,7 @@
 //   node scripts/seed-demo.mjs [--tree .local-migration/multiclub.json] [--dir .local-demo] [--teams 8] [--reset]
 //   node scripts/seed-demo.mjs --csv registrations.csv     your real teams, from the live admin's CSV export (replaces what the demo has)
 // Fills an empty demo (or, with --reset, replaces what is there). With a PPRC tree the sample players are real PPRC players (with their ratings); without one they are made up.
-// Real registrations live in the live Firebase project; export them from the live admin (Private registrations) if you
+// Real registrations live in the live project; export them from the live admin (Private registrations) if you
 // want those, they cannot be read from here.
 import fs from 'node:fs';
 import path from 'node:path';

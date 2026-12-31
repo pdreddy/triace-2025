@@ -3,25 +3,21 @@
 Run the automated part first, then work through the accounts-only steps.
 
 ```bash
+npm test
 npm run build
 npm run check:pwa     # installable + works offline
 npm run test:pwa      # real browser: installs, then every page opens offline
-npm run preflight     # config, rules, secrets, paths
 npm run check         # everything: unit, build, PWA, browser tests
 ```
-
-`npm run preflight` fails on anything that would break production and warns on anything to double-check.
 
 ## 0. Deploy in one command
 
 ```bash
-./deploy.sh --dry-run     # runs every check and the build, deploys nothing
-./deploy.sh               # checks, build, then deploys Cloud Functions and Firebase Hosting after you type the project id
-./deploy.sh --no-hosting  # functions only, when Netlify builds the site from git
-npm run rules:deploy -- --project <project> --rules <reviewed-merged.json> --confirm-merged
+bash ship.sh --dry-run    # tests, build and the Edge Function build; deploys nothing
+bash ship.sh              # the same, then deploys the Edge Function "api" to your Supabase project
 ```
 
-It refuses to deploy with uncommitted changes, failing tests, a failing PWA or preflight check. Database rules use the separate command above, which requires an explicit reviewed merged file and project. Never regenerate the merged file during deployment; the database may be shared with other apps.
+It refuses to deploy with uncommitted changes or failing tests. The site itself is built by Netlify from git. The one-time Supabase setup (secrets, the hourly schedule) is in [SUPABASE_APP.md](SUPABASE_APP.md).
 
 ## Where to enter data (live site)
 
@@ -37,49 +33,41 @@ All of this is in the browser, on the **Admin** page (sign in at `/admin/login`)
 | League rules (points, playoff spots, challenge rule), season name, schedule dates, create fixtures, approve scores, playoffs, close a season | Admin → **League & results** |
 | Scores | Captains: **Captain** sign-in, then **League → Fixtures**. Admin: enter or approve in **League & results** |
 | **Partner board** (players looking for a team, teams needing a player) | The public **Partners** page. **Only the admin can remove posts**: signed in as admin you see a **Remove** button on every post. Posters cannot remove their own, so posts also disappear on their own after 30 days. The poster or the admin can mark a post **Picked** (and say by whom), which shows it publicly under the Picked tab for 14 days and frees the poster's slot. Poster and replier numbers are private (only the poster and the admin can read them) |
-| Season 1 history in the database | Admin → **Firebase & data paths** → **Copy Season 1 into Firebase** (once) |
+| Season 1 history in the database | Admin → **Data & Supabase** → **Copy Season 1 into the database** (once) |
 | Season 1 winners, squads, Super Six details | `src/data/season1-table.json`, then deploy (these are code files) |
-| Firebase project, database paths | `.env` / `functions/.env` (see README), then deploy |
-| The admin password | Firebase Console → Authentication → Users |
+| Supabase project | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in `.env.local` and Netlify (see README) |
+| The admin password | Supabase → Authentication → Users, or Admin → **Admins** |
 
-> **After adding the partner board you must redeploy the backend and the rules:** `./deploy.sh --no-hosting` (new functions `createPartnerPost`, `expressInterest`, `closePartnerPost`) and publish the updated rules (`npm run rules:deploy -- --project <project> --rules <reviewed-merged.json> --confirm-merged` after merging them into the live rules). New nodes: `partnerPosts` (public read), `partnerPrivate` and `partnerByOwner` (owner or admin only).
+> **Registration safeguards:** one browser can register at most 3 teams (ask the admin for more). If a captain login cannot be created (for example Email sign-in is switched off), the team is still registered with a "login pending" note and the admin creates the login later with **Reset login** on the team card. Teams without a login show "not created yet" there.
 
-> **Registration safeguards:** one browser can register at most 3 teams (ask the admin for more). If a captain login cannot be created (for example Email/Password is switched off), the team is still registered with a "login pending" note and the admin creates the login later with **Reset login** on the team card. Teams without a login show "not created yet" there.
+> **Quickest way to see what is wrong on the live site:** open `/status` (also linked from the admin sign-in page and from Admin → Data & Supabase). It checks the Supabase project, the database, the Edge Function and this browser's account, and offers a report to copy.
 
-> **Quickest way to see what is wrong on the live site:** open `/status` (also linked from the admin sign-in page and from Admin → Firebase & data paths). It checks the database rules, Anonymous and Email/Password sign-in, every function, and the account in this browser, and shows the fix for anything that fails. **Copy report** gives you text to paste.
+## 1. Supabase project (needs your Supabase account)
 
-## 1. Firebase project (needs your Firebase account)
+- [ ] Project created; `bash migrate-postgres.sh` run against it ("All counts match").
+- [ ] Authentication → Sign In / Providers: **Email** on, **Allow anonymous sign-ins** on.
+- [ ] Authentication → URL Configuration: add your live hostname (Netlify).
+- [ ] Edge Function secrets and the hourly schedule set (docs/SUPABASE_APP.md, "One-time setup").
+- [ ] Netlify environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set (both public). The `service_role` key is never put there.
 
-- [ ] Realtime Database enabled; Authentication → **Email/Password** and **Anonymous** enabled.
-- [ ] Authentication → Settings → **Authorized domains**: add your live hostname (Netlify or Firebase Hosting).
-- [ ] Billing plan that allows Cloud Functions (Blaze).
-- [ ] Captain logins are Email/Password accounts created by the `registerTeam` function, so Email/Password sign-in must be on and the functions' service account needs the default Firebase Auth admin access (it has it unless you changed IAM). Run `npm run test:rules` somewhere the emulators work to check the login tests.
-- [ ] Decide the database paths. Defaults are fine (`traice2_0`, `traice2_0/season1`). If you change them, set `VITE_DB_*` for the web app and `TRAICE_DB_*` in `functions/.env` to the same values, run `npm run rules:generate`, and deploy the rules (`npm run rules:deploy`). The Season 1 path may not overlap the root or any tournament node; preflight and the functions refuse it.
+## 2. Admin account (needs your Supabase account)
 
-## 2. Admin account (needs your Firebase account)
-
-- [ ] Authentication → Users: create `reddi2026@traice.local` with a **new, unique password**. The temporary password in the README is only for testing; remove it from the README.
-- [ ] If the account already exists and you are unsure of its password, set a new one (typed twice, never saved): `GOOGLE_CLOUD_PROJECT=<project> node scripts/set-admin-password.cjs reddi2026@traice.local`
-- [ ] Grant the admin claim: `GOOGLE_CLOUD_PROJECT=<project> node scripts/grant-admin.cjs reddi2026@traice.local`
+- [ ] Authentication → Users: create `reddi2026@traice.local` with a **new, unique password**.
+- [ ] Mark it as an administrator in the SQL editor: `update auth.users set raw_app_meta_data = raw_app_meta_data || '{"admin": true}' where email = 'reddi2026@traice.local';`
 - [ ] Sign in on the live site; confirm the **Admin** page opens.
 
-## 3. Deploy (needs the Firebase CLI logged in)
-
-Rules first, merged with any other apps' rules in the same database (never replace a shared rules file blindly).
+## 3. Deploy
 
 ```bash
-npm run rules:deploy -- --project <project> --rules <reviewed-merged.json> --confirm-merged
-npx firebase deploy --project <project> --only functions:traice
-npm run build
-npx firebase deploy --project <project> --only hosting      # or let Netlify build from git
+bash ship.sh
 ```
 
-Deploy the functions **before** the web app goes live: the first visit calls `bootstrapTournament`.
+Deploy the Edge Function **before** the web app goes live: the first visit calls `bootstrapTournament`.
 
 ## 4. Load the data
 
-- [ ] Open **Admin → Firebase & data paths**: it should show your project and both paths.
-- [ ] Press **Copy Season 1 into Firebase** once. The panel then says "Firebase · 73 matches".
+- [ ] Open **Admin → Data & Supabase**: it should show your project.
+- [ ] Press **Copy Season 1 into the database** once. The panel then says "Database · 73 matches".
 - [ ] **Admin → Registration & privacy**: set registration open/closed, name masking, and check tier ranges.
 - [ ] **Admin → League & results**: rename the current season (Season 2).
 
@@ -94,8 +82,8 @@ Deploy the functions **before** the web app goes live: the first visit calls `bo
 
 ## 6. After launch
 
-- [ ] Remove any test teams. Keep Firebase budget alerts on.
-- [ ] Watch Functions logs for the first registrations.
+- [ ] Remove any test teams. Keep Supabase usage alerts on.
+- [ ] Watch the Edge Function logs (Supabase → Edge Functions → api → Logs) for the first registrations.
 - [ ] Next version: dedicated Schedule and Score entry screens (placeholders are in the League page).
 
 ## Dates, auto-schedule and more admins (Admin → Dates / Admins)
@@ -104,17 +92,11 @@ Deploy the functions **before** the web app goes live: the first visit calls `bo
 - **Auto-schedule all tiers** creates round-robin fixtures for every tier with two or more teams and dates every round from the calendar. Run it again after changing the calendar: fixtures with results are never deleted, and a tier whose teams changed after results exist is skipped (regenerate it by hand).
 - **Add buffer** pushes every later round back by the weeks you choose (rain-off, holiday). A single match can still be moved from the League tab.
 - **Admins tab**: add an administrator by sign-in name (they sign in at `/admin/login` with that name); the 12-character password is shown once. Reset password and Remove are there too; you cannot remove yourself or the last admin.
-- New backend functions: `saveCalendar`, `autoSchedule`, `addBufferWeeks`, `listAdmins`, `createAdmin`, `resetAdminPassword`, `removeAdmin`. Deploy Functions with `./deploy.sh --no-hosting`. Deploy a reviewed merged rules file separately (the `calendar` node needs the new rule), then the site.
+- New backend functions: `saveCalendar`, `autoSchedule`, `addBufferWeeks`, `listAdmins`, `createAdmin`, `resetAdminPassword`, `removeAdmin`. Deploy with `bash ship.sh`. Deploy a reviewed merged rules file separately (the `calendar` node needs the new rule), then the site.
 
 ## Backups
 
-- **Admin → Teams → Save as text file**: a readable `.txt` list of every team with phone numbers, grouped by tier (open it in Notes or print it). `npm run backup` writes the same `.txt` next to the JSON.
-- **Admin → Teams → Download full backup**: one JSON file with every registration (private details), fixtures, results, calendar and rules, saved on the device you are using. Do this before and after registration closes, and before every deploy.
-- **From your Mac (complete copy, including Season 1 and the partner board)**: `npm run backup` (after `gcloud auth application-default login`). It writes `backups/traice-backup-<time>.json`; the folder is git-ignored because it holds phone numbers. Keep a copy somewhere private (iCloud, Drive).
-- Also turn on Firebase's own safety net: Console → Realtime Database → Backups (daily, needs the Blaze plan).
-
-### Automatic backups (every 6 hours)
-
-The `scheduledBackup` function saves the whole tournament to your project's Cloud Storage bucket every 6 hours, as `traice-backups/traice-<time>.json` and a readable `.txt` (newest 80 of each are kept). **Admin → Teams → Back up now (cloud)** does it on demand.
-
-One-time setup: Firebase Console → **Storage → Get started** (needs the Blaze plan you already use) and keep the Storage rules closed. Deploy with `./deploy.sh --no-hosting`; the first deploy enables Cloud Scheduler. To fetch a file: Console → Storage → `traice-backups`. If "Back up now" says Storage is not set up, do the one-time step above.
+- **Admin → Teams → Save as text file**: a readable `.txt` list of every team with phone numbers, grouped by tier (open it in Notes or print it).
+- **Admin → Teams → Download full backup**: one JSON file with every registration (private details), fixtures, results, calendar and rules, saved on the device you are using. Do this before and after the event.
+- **Automatic**: the database takes a snapshot of every live document every 6 hours (`take_backup()`, scheduled in the one-time setup) and keeps the newest 80. **Admin → Backup now** takes one on demand. Snapshots are in the table `app_state_backups`, readable only with the service role.
+- Also turn on Supabase's own backups (Project settings → Database → Backups; daily backups need a paid plan).

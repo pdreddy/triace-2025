@@ -10,13 +10,14 @@ packages/
   ui/          @traice/ui      DONE   icons and the generic pieces (Message, Field, Stat, EmptyState, VerifiedSeal)
   ladder-web/  @ladder/web     DONE   the ladder screens and their data hooks (mounted through a host contract)
   traice/      @traice/core    DONE   TRAICE logic: registration, tiers, league, scoring, calendar, early bird, partners, captain logins
-src/           the web app (Vite + React): the TRAICE pages and components, the Firebase/demo services, the app shell
-functions/     the Firebase backend: functions/index.js assembles the callables;
-               functions/lib keeps the platform plumbing: paths (database root), rules (rules generator), admins, adminAccess
+src/           the web app (Vite + React): the TRAICE pages and components, the Supabase/demo services, the app shell
+supabase/      the backend: functions/_shared (the callables, sign-in, account and private-read rules) and functions-src/api.js (the one Edge Function);
+               db/postgres/schema.sql is the database (tables, locked state documents, read functions)
+@pprc/state    packages/state: the locked-document update every save goes through
 ```
 
 ## @pprc/core (`packages/pprc`)
-Pure JavaScript: no React, no Firebase, no file access. Anything can import it: the website, Cloud Functions, a script,
+Pure JavaScript: no React, no database library, no file access. Anything can import it: the website, the Edge Function, a script,
 or another project such as KOC.
 
 ```js
@@ -38,11 +39,11 @@ The Singles Ladder policy: `config` (rules and their validation), `engine` (`app
 point change, with the server deciding the time and the names), `time`, `results` (reads the Ladder 2026 results table into
 seasons) and `playerAccount`. It depends only on `@pprc/core`. A rule refusal is its own `ValidationError` (`errors.js`);
 the backend and the demo server recognise it by name. The `ladderAction` callable that wraps it in a transaction is still in
-`functions/index.js`, which assembles the callables.
+`supabase/functions/_shared/`, which assembles the callables.
 
 ## @traice/ui (`packages/ui`)
 The icon set and the generic presentational pieces: `Icon`, `Message`, `Field`, `Stat`, `EmptyState`, `VerifiedSeal`.
-No data, routing or Firebase. `src/components/UI.jsx` and `Icons.jsx` re-export them so existing imports keep working;
+No data, routing or database. `src/components/UI.jsx` and `Icons.jsx` re-export them so existing imports keep working;
 the ladder and home screens import `@traice/ui` directly. The Triace-specific pieces (`TeamCard`, `UtrMeter`, `PprcBadge`,
 `tierTone`) stay in the app.
 Known limit: these components use class names (`.message`, `.field`, `.stat`, `.empty-state`) from the app stylesheet
@@ -54,7 +55,7 @@ The TRAICE tournament logic, as pure JavaScript: `tournament` (registration, UTR
 private records), `league` (groups, fixtures, results, standings, playoffs, challenges, season archive), `scoring`, `leagueGroups`,
 `calendar`, `earlyBird`, `partners` (partner board), `registerFlow` and `captainLogin`/`captainAccount` (captain logins),
 `legacy` (Season 1 import checks), `backupText` and `demoSeed`. It depends only on `@pprc/core`.
-`@traice/core` is the backend logic: `functions/index.js` calls it from the callables, and the web app imports the same code
+`@traice/core` is the backend logic: `supabase/functions/_shared/` calls it from the callables, and the web app imports the same code
 for previews and validation.
 
 ## @ladder/web (`packages/ladder-web`)
@@ -77,22 +78,18 @@ their host, or if a screen imports app code.
 
 ## What is left in the app, and what comes next
 The TRAICE **screens** (`src/pages`, the league/admin/team components, `src/hooks`, `src/services`) are still the app itself.
-Splitting them out needs the data layer (the Firebase and demo services and the `useTournament` context) to become its own
+Splitting them out needs the data layer (the Supabase and demo services and the `useTournament` context) to become its own
 package first, the same way the ladder screens received it through a host. The ladder and PPRC pages already sit on top of it.
 
 ## Rules the packages follow (checked by `tests/unit/packages.test.js`)
-A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `functions/`,
+A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `supabase/`,
 `scripts/` or a relative path out of its own folder. Data it needs (such as the name decisions) is passed in as an argument.
 
-## How the backend is deployed now
-Firebase uploads only the `functions/` folder, so code in `packages/` cannot be reached from it directly.
-`scripts/build-functions.mjs` bundles `functions/index.js` together with the packages into `functions/dist/index.js`
-(`firebase-admin` and `firebase-functions` stay external). `firebase.json` runs it before every deploy and
-`functions/package.json` points `main` at the bundle. `npm run emulators` and `npm run test:rules` build it first.
-`functions/dist/` is generated and not committed. `tests/unit/functionsBundle.test.js` fails if the bundle stops
-exporting a callable or leaves a package import unresolved.
-
-The deploy planner (`scripts/plan-deploy.mjs`) treats a change under `packages/` as a change to both the functions and the site.
+## How the backend is deployed
+Supabase uploads one folder per Edge Function, and workspace packages are not resolvable there. `scripts/build-edge.mjs` bundles
+`supabase/functions-src/api.js` together with the packages into `supabase/functions/api/index.js` (`npm:` and `node:` imports stay
+external, Deno resolves them). `bash ship.sh` builds it and runs `supabase functions deploy api`. The bundle is generated and not committed;
+`tests/unit/callables.test.js` builds it and fails if a workspace import is left unresolved or any other backend's code gets in.
 
 ## Adding the next package
 1. `git mv` the logic into `packages/<name>/src/`, add a `package.json` like `packages/pprc/package.json`.
