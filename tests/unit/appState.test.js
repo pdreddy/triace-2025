@@ -60,7 +60,7 @@ test('app_state is locked to the API (RLS on, no policies), and only the service
   assert.equal((await db.query("select relrowsecurity r from pg_class where relname = 'app_state'")).rows[0].r, true);
   assert.equal((await db.query("select count(*)::int n from pg_policies where tablename = 'app_state'")).rows[0].n, 0);
   const sql = (await import('node:fs')).readFileSync(new URL('../../db/postgres/schema.sql', import.meta.url), 'utf8');
-  assert.match(sql, /revoke all on function get_state\(text\), put_state\(text, bigint, jsonb\), write_pprc_nodes\(jsonb\) from public/);
+  assert.match(sql, /revoke all on function get_state\(text\), put_state\(text, bigint, jsonb\), write_pprc_nodes\(jsonb\), write_koc\(jsonb\) from public/);
 });
 
 test('the Firebase tree splits into the root document and the ladder document; a rerun keeps live documents unless asked to replace them', async () => {
