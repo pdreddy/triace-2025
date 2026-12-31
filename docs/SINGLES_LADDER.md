@@ -2,7 +2,7 @@
 
 One app, several formats. `/home` is Player Home; TRIACE 2.0 and the Singles Ladder are active; PO and KOC are reserved
 (`/po`, `/koc` show Coming Soon). The Ladder runs on the existing React + Supabase architecture: the reference under
-`reference/ladder/` (a FastAPI stub) was used for behaviour only and is not installed or run.
+The earlier FastAPI stub (`reference/ladder/`) was used for behaviour only and has been removed; the rules live in `packages/ladder`.
 
 ## Routes
 

@@ -56,7 +56,7 @@ Candidates, found by reading the code. Each gets a check before removal (grep fo
 
 ## 7. Steps (each ends with tests, build and a screenshot check)
 
-1. **Clean up:** remove the safe items in section 6 (1 and 2 wait for later steps). Tests stay green.
+1. **Clean up (done):** removed the two historical review docs, the unused Python `reference/ladder` stub and the duplicate `run-all.sh` launcher (the three commands left are `run-local.sh`, `check-local.sh`, `ship.sh`). Items 1, 2, 5 and 7 of section 6 wait for their own steps; the merged and abandoned `codex/*` and `claude/*` branches need your say-so before they are deleted on GitHub.
 2. **Roles and one login:** `club_roles` table, `/login`, role checks in the Edge Function, move accounts. No visible change to modules yet.
 3. **Club shell:** top bar with module switcher, per-module tabs, Player Home as the club home, one admin console.
 4. **TRIACE tidy:** one front door for each task across both formats; registration, schedule, enter score and rules in one flow.
