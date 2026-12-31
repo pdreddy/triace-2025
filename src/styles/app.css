@@ -249,7 +249,7 @@ main {
 .empty-state { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 22px; border-radius: var(--r); color: var(--muted); border: 1px dashed var(--line-2); }
 .empty-state strong { font-family: var(--display); font-size: 22px; text-transform: uppercase; }
 .empty-icon { color: var(--lime); }
-.confirmed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 13.5px; color: #c9f3cf; background: color-mix(in srgb, var(--good) 8%, transparent); border: 1px solid color-mix(in srgb, var(--good) 25%, transparent); }
+.confirmed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-sm); font-size: 13.5px; color: var(--good); background: color-mix(in srgb, var(--good) 8%, transparent); border: 1px solid color-mix(in srgb, var(--good) 25%, transparent); }
 .confirmed a { color: var(--lime); text-decoration: underline; }
 
 /* ---------- 6. Building blocks ---------- */
@@ -712,7 +712,7 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 .change.down { color: var(--danger); }
 .players-table a:hover b { color: var(--lime); }
 .rating-badge { display: grid; place-items: center; align-content: center; width: 84px; height: 84px; flex: none; border-radius: 50%; font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; color: var(--ink); background: var(--lime); box-shadow: 0 0 30px color-mix(in srgb, var(--lime) 33%, transparent); }
-.rating-badge small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.rating-badge small { color: inherit; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .team-hero .eyebrow a { text-decoration: underline; }
 .team-players a:hover b { color: var(--lime); }
 .team-players ul li { grid-template-columns: 80px 1fr auto auto; }
@@ -1124,11 +1124,11 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 @media (prefers-reduced-motion: reduce) { .trophy-art { animation: none; } }
 .winner-label { margin: 4px 0 0; font-size: 12px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .winner-hero h3 { margin: 0; font-size: 34px; line-height: 1.05; text-transform: uppercase; color: var(--strong); }
-.squad { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: #dbe6f0; }
+.squad { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--soft); }
 .squad.big { gap: 4px 18px; margin-top: 10px; font-family: var(--display); font-size: 26px; letter-spacing: .02em; text-transform: uppercase; color: var(--strong); }
 .runner-up .squad { justify-content: flex-start; gap: 2px 12px; font-size: 14px; color: var(--soft); }
 .runner-up { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 14px; text-align: left; background: color-mix(in srgb, var(--strong) 5%, transparent); border: 1px solid var(--line); }
-.runner-up span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #b9c6d2; }
+.runner-up span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .runner-up b { display: block; font-family: var(--display); font-size: 21px; text-transform: uppercase; color: var(--strong); }
 .runner-up small { display: block; font-size: 12.5px; color: var(--muted); }
 .winner-empty { margin: 18px 0 8px; }
@@ -1502,7 +1502,7 @@ input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px;
 .partner-card.picked { border-color: color-mix(in srgb, var(--good) 47%, transparent); background: linear-gradient(165deg, light-dark(#e6f2df, #12302a), var(--surface)); }
 .partner-card.picked .partner-main h3, .partner-card.picked .partner-utr b { opacity: .85; }
 .partner-card .picked-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--good); }
-.partner-picked { margin: 0; padding: 8px 12px; border-radius: var(--r); background: color-mix(in srgb, var(--good) 12%, transparent); color: #bff5c6; font-weight: 700; }
+.partner-picked { margin: 0; padding: 8px 12px; border-radius: var(--r); background: color-mix(in srgb, var(--good) 12%, transparent); color: var(--good); font-weight: 700; }
 .partner-picked b { color: var(--strong); }
 .pick-form { display: grid; gap: 10px; padding: 12px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); background: #0b172466; }
 .pick-form .field { margin: 0; }
@@ -1536,7 +1536,7 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .pprc-suggest button span { color: var(--muted); font-size: 13px; }
 .pprc-linked { margin: -4px 0 12px; padding: 8px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
 .pprc-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; white-space: nowrap; vertical-align: middle; }
-.pprc-badge.ok { background: rgba(34, 184, 207, .14); color: #22b8cf; display: inline-flex; align-items: center; gap: 4px; }
+.pprc-badge.ok { background: rgba(34, 184, 207, .14); color: var(--teal); display: inline-flex; align-items: center; gap: 4px; }
 .verified-seal { flex: none; }
 .pprc-badge.nr { background: #eef1f4; color: var(--muted); }
 .pane-pprc td > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -1583,25 +1583,25 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .utr-detail { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
 /* PPRC profile badges */
-.verified-name { display: inline-flex; align-items: center; margin-left: 10px; color: #22b8cf; vertical-align: middle; }
+.verified-name { display: inline-flex; align-items: center; margin-left: 10px; color: var(--teal); vertical-align: middle; }
 .verified-name .verified-seal { width: .55em; height: .55em; min-width: 16px; min-height: 16px; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 10px 0 14px; padding: 0; }
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; border: 1px solid var(--line-2); color: var(--muted); background: rgba(255, 255, 255, .04); }
-.badge.verified { color: #22b8cf; border-color: rgba(34, 184, 207, .5); background: rgba(34, 184, 207, .12); }
-.badge.season.club-koc { color: #9bdc4a; border-color: rgba(155, 220, 74, .45); background: rgba(155, 220, 74, .1); }
+.badge.verified { color: var(--teal); border-color: rgba(34, 184, 207, .5); background: rgba(34, 184, 207, .12); }
+.badge.season.club-koc { color: light-dark(#3f7a14, #9bdc4a); border-color: rgba(155, 220, 74, .45); background: rgba(155, 220, 74, .1); }
 .badge.season.club-triace { color: var(--clay); border-color: rgba(255, 181, 107, .45); background: rgba(255, 181, 107, .1); }
 .badge.star { color: #1b2634; border-color: #f6c93b; background: linear-gradient(135deg, #fff3a8, #f6c93b); }
 .badge.earned { color: var(--text, #e6edf3); }
-.verified-rating { font-size: .6em; font-weight: 800; margin-left: 4px; color: #22b8cf; }
+.verified-rating { font-size: .6em; font-weight: 800; margin-left: 4px; color: var(--teal); }
 .squad .pprc-badge, .members .pprc-badge { margin-left: 4px; }
-.badge.season.club-ladder { color: #7fd0ff; border-color: rgba(127, 208, 255, .45); background: rgba(127, 208, 255, .1); }
+.badge.season.club-ladder { color: light-dark(#0b5d8f, #7fd0ff); border-color: rgba(127, 208, 255, .45); background: rgba(127, 208, 255, .1); }
 .game-ladder { background: #e3f4ff; color: #0b5d8f; }
 
 /* Rankings */
 .rankings-table .rank-cell { font-weight: 800; }
 .rankings-table tr.podium.p1 .rank-cell { color: var(--gold); }
-.rankings-table tr.podium.p2 .rank-cell { color: #c3cfdb; }
-.rankings-table tr.podium.p3 .rank-cell { color: #d99058; }
+.rankings-table tr.podium.p2 .rank-cell { color: light-dark(#7a8794, #c3cfdb); }
+.rankings-table tr.podium.p3 .rank-cell { color: light-dark(#a85f1f, #d99058); }
 .rankings-table .pill { margin-right: 4px; }
 
 /* PPRC profile: rating panel and form */
@@ -1613,7 +1613,7 @@ td > a, .fixture-team, .team-card h3 a { display: inline-flex; align-items: cent
 .reliability { display: block; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; margin-top: 4px; }
 .reliability i { display: block; height: 100%; background: #22b8cf; }
 .form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
-.form-row .trend { color: #22b8cf; }
+.form-row .trend { color: var(--teal); }
 @media (max-width: 700px) { .rating-panel { grid-template-columns: 1fr 1fr; } .rating-card.overall { grid-column: 1 / -1; } .rating-value { font-size: 32px; } }
 
 /* Phones: the Sort box was capped at 44% of its already small field; the PPRC list and rankings fit the screen */
