@@ -75,11 +75,11 @@ function Layout() {
 
   return (
     <div className={`app screen-${screen}`}>
-      <header className="topbar">
+      <header className={triace ? 'topbar triace-head' : 'topbar'}>
         <div className="topbar-inner">
           {/* Each format keeps its own brand and tabs inside the shared PPRC header; All Formats is always one tap away. */}
           {triace
-            ? <Link to="/triace" className="brand" aria-label="Traice 2.0 home"><img src="/traice-tennis.webp" alt="" /><span>traice</span><b>2.0</b></Link>
+            ? <Link to="/triace" className="brand" aria-label="TriAce home"><img src="/traice-tennis.webp" alt="" /><span>TriAce</span></Link>
             : <Link to="/home" className="brand pprc" aria-label="PPRC Player Home"><img src="/pprc-mark.webp" alt="" width="68" height="34" />{module === 'ladder' && <b>Ladder</b>}</Link>}
           {module !== 'home' && <NavLink className="chip-button all-formats" to="/home" aria-label="All Formats"><Icon name="grid" size={16} /><span>All Formats</span></NavLink>}
           {triace && <nav aria-label="Main navigation" className="tabs">
@@ -170,6 +170,7 @@ function Layout() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        {triace && <footer className="site-foot"><p>TriAce Tennis · Powered by Prosper Open</p></footer>}
       </main>
     </div>
   );

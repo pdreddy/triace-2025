@@ -11,7 +11,7 @@ test('the logo files exist: the original, the full logo and the header emblem', 
 test('the header shows the logo on every PPRC page and keeps the accessible name; TRAICE keeps its own brand', () => {
   const app = read('src/App.jsx');
   assert.match(app, /className="brand pprc" aria-label="PPRC Player Home"><img src="\/pprc-mark\.webp"/);
-  assert.match(app, /className="brand" aria-label="Traice 2\.0 home"><img src="\/traice-tennis\.webp"/);
+  assert.match(app, /className="brand" aria-label="TriAce home"><img src="\/traice-tennis\.webp"/);
 });
 test('Player Home shows the full logo', () => assert.match(read('src/features/home/PlayerHome.jsx'), /src="\/pprc-logo\.webp"[^>]*alt="Prosper Premier Racquet Club"/));
 test('the logo works offline: the service worker caches it up front', () => {

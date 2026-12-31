@@ -2161,3 +2161,12 @@ progress::-moz-progress-bar { background: light-dark(#4f8a3c, #d9f24b); }
 .triace-home .two h3 { margin-bottom: 8px; }
 .fixture-list.one { grid-template-columns: 1fr; }
 @media (min-width: 900px) { .my-team.chosen { grid-template-columns: 1fr 1fr; } .my-team.chosen header { grid-column: 1; } .my-team.chosen .facts { grid-column: 1; } .my-team.chosen .next, .my-team.chosen > p { grid-column: 2; grid-row: 1 / 3; } }
+/* TRIACE header and footer, as in the TriAce 2026 site */
+.brand:not(.pprc) span { text-transform: none; letter-spacing: 0; font-stretch: 122%; font-weight: 800; font-size: 24px; }
+.theme-toggle i { display: none; font-style: normal; }
+@container topbar (min-width: 1150px) { .topbar-actions .theme-toggle span, .theme-toggle i { display: inline; } }
+@media (min-width: 761px) {
+  .triace-head .tabs a.active { background: transparent; color: #fff; border-radius: 0; box-shadow: inset 0 -3px 0 #d9f24b; }
+}
+.site-foot { flex: none; margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--line); color: var(--soft); text-align: center; font-size: 14px; }
+.site-foot p { margin: 0; }
