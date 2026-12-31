@@ -37,7 +37,7 @@ fi
 # (multiclub still gives the PPRC data; its live TRIACE and ladder data need the key).
 key_for() { ls -t "$HOME"/Desktop/"$1"-firebase-adminsdk-*.json "$HOME"/Desktop/*/"$1"-firebase-adminsdk-*.json "$HOME"/Downloads/"$1"-firebase-adminsdk-*.json "$HOME"/Downloads/*/"$1"-firebase-adminsdk-*.json 2>/dev/null | head -1; }
 export_one() {   # <name> <project id> <what it holds>
-  local KEY; KEY=$(key_for "$2"); echo; echo "== Export $2: $3"
+  local KEY; KEY=$(key_for "$2"); [ "$1" = multiclub ] && [ -f "${PPRC_KEY:-}" ] && KEY=$PPRC_KEY; echo; echo "== Export $2: $3"
   if [ -n "$KEY" ]; then GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/postgres/export.mjs "$1" "$OUT" || fail "The $2 export failed."
   elif [ "$1" = multiclub ]; then echo "No key file: taking only the public PPRC data."; node scripts/postgres/export.mjs multiclub "$OUT" || fail "The export failed."
   else rm -f "$OUT/pg-$1.json"; echo "Skipped: no $2-firebase-adminsdk-*.json in Desktop or Downloads, or a folder inside them. (Firebase console, $2, Project settings, Service accounts, Generate new private key.)"; fi
