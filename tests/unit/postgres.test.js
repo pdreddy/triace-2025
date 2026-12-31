@@ -115,3 +115,11 @@ test('from-exports builds the PPRC data from a console export and the migration 
   assert.ok(rows.matches.filter(m => m.season_id === 'ladder-y2026').length > 0, 'ladder matches are loaded');
   assert.deepEqual(await verify(db, rows), []);
 });
+
+test('builderInput takes KOC 3 from po-bid when it has more matches, and leaves everything else as the koc2 export', async () => {
+  const { builderInput } = await import('../../scripts/postgres/transform.mjs');
+  const koc2 = { KOC2DB: { a: 1 }, TriAceDB: { t: 1 }, koc_s3: { matches: { m1: {} } } }, pobid = { KOC2DB: { a: 1 }, koc_s3: { matches: { m1: {}, m2: {}, m3: {} } } };
+  assert.deepEqual(builderInput(koc2, pobid), { KOC2DB: { a: 1 }, TriAceDB: { t: 1 }, koc_s3: pobid.koc_s3 });   // koc2's older roots are kept
+  assert.equal(builderInput(pobid, koc2), pobid);                      // the fuller one wins whichever way round
+  assert.equal(builderInput(koc2, null), koc2);
+});

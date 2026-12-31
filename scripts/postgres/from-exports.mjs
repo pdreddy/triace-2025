@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { extraRoots } from './transform.mjs';
+import { extraRoots, builderInput } from './transform.mjs';
 
 const [, , dir, outDir = '.local-migration'] = process.argv;
 const file = name => path.join(dir || '', `${name}-default-rtdb-export.json`), has = name => fs.existsSync(file(name));
@@ -14,7 +14,11 @@ fs.mkdirSync(outDir, { recursive: true });
 const read = name => JSON.parse(fs.readFileSync(file(name), 'utf8'));
 
 console.log('Rebuilding the PPRC ratings, names and seasons from the KOC export (the same builder refresh-pprc.sh uses)...');
-execFileSync('node', ['scripts/migrate-pprc.mjs', file('koc2-20fb8'), outDir, 'scripts/migration/name-decisions.json'], { stdio: 'inherit' });
+const koc2 = read('koc2-20fb8'), pobid = has('po-bid') ? read('po-bid') : null, input = builderInput(koc2, pobid), inputFile = path.join(outDir, 'pprc-build-input.json');
+const matches = d => Object.keys(d?.koc_s3?.matches || {}).length;
+console.log(`KOC 3 matches: koc2-20fb8 has ${matches(koc2)}${pobid ? `, po-bid has ${matches(pobid)}` : ''}; using ${matches(input)}.`);
+fs.writeFileSync(inputFile, JSON.stringify(input));
+execFileSync('node', ['scripts/migrate-pprc.mjs', inputFile, outDir, 'scripts/migration/name-decisions.json'], { stdio: 'inherit' });
 const built = JSON.parse(fs.readFileSync(path.join(outDir, 'multiclub.json'), 'utf8'));
 const multiclub = { pprcMaster: built.pprcMaster, pprcClubs: built.clubs ?? built.pprcClubs, ...(has('multiclub-890ea') ? extraRoots(read('multiclub-890ea')) : {}) };
 fs.writeFileSync(path.join(outDir, 'pg-multiclub.json'), JSON.stringify(multiclub));

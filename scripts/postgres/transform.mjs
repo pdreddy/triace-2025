@@ -76,3 +76,9 @@ export function extraRoots(multiclubExport) {
   }
   return roots;
 }
+
+// The PPRC builder reads one KOC export. KOC 3 is live in po-bid and may be stale in koc2-20fb8, so koc_s3 comes from whichever has more matches.
+export function builderInput(koc2, pobid) {
+  const count = d => Object.keys(d?.koc_s3?.matches || {}).length;
+  return pobid && count(pobid) > count(koc2) ? { ...koc2, koc_s3: pobid.koc_s3 } : koc2;
+}
