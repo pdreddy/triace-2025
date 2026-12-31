@@ -2,7 +2,7 @@
 // Nothing in the web app or the Cloud Functions imports this file, so it can never reach production data.
 import { applyLadder } from '@ladder/core/engine.js';
 import { localDate, zonedTime } from '@ladder/core/time.js';
-import { ValidationError } from '../functions/lib/tournament.js';
+import { ValidationError } from '@traice/core/tournament.js';
 
 const DAY = 86400000, HOUR = 3600000;
 export const DEMO_SEASON = 'demo';

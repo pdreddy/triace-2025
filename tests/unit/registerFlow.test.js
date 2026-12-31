@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runRegistration } from '../../functions/lib/registerFlow.js';
-import { initialState, applyRegistration, MAX_TEAMS_PER_BROWSER, ValidationError } from '../../functions/lib/tournament.js';
+import { runRegistration } from '@traice/core/registerFlow.js';
+import { initialState, applyRegistration, MAX_TEAMS_PER_BROWSER, ValidationError } from '@traice/core/tournament.js';
 
 const base = { teamId: 'team_abcdefghijklmnop', names: { firstName: 'Arjun', lastName: 'Rana', ace2Name: 'Raj Mehta' } };
 const fakes = (over = {}) => {

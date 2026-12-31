@@ -5,19 +5,20 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// Files under functions/lib that the web app also imports (a change there needs a new site build as well as new functions).
-const SHARED_WITH_BROWSER = ['tournament', 'league', 'earlyBird', 'partners', 'paths', 'captainAccount'];
+// Files the web app also imports (a change there needs a new site build as well as new functions). Everything in the
+// other packages is shared; in @traice/core only these modules are; the rest of it is server-only.
+const SHARED_WITH_BROWSER = ['packages/traice/src/tournament.js', 'packages/traice/src/league.js', 'packages/traice/src/earlyBird.js', 'packages/traice/src/partners.js', 'packages/traice/src/captainAccount.js', 'functions/lib/paths.js'];
 // Files whose change can affect any screen: run every browser test.
-const EVERYTHING = [/^tests\/browser\/fixtures\.js$/,/^vite\.config\.js$/, /^package(-lock)?\.json$/, /^playwright(\.pwa)?\.config\.js$/, /^src\/(App|main)\.jsx$/, /^src\/(hooks|services)\//, /^src\/components\/UI\.jsx$/, /^functions\/(index\.js|lib\/(tournament|league)\.js)$/, /^scripts\/demo-plugin\.mjs$/, /^\.env/];
+const EVERYTHING = [/^tests\/browser\/fixtures\.js$/,/^vite\.config\.js$/, /^package(-lock)?\.json$/, /^playwright(\.pwa)?\.config\.js$/, /^src\/(App|main)\.jsx$/, /^src\/(hooks|services)\//, /^src\/components\/UI\.jsx$/, /^functions\/index\.js$|^packages\/traice\/src\/(tournament|league)\.js$/, /^scripts\/demo-plugin\.mjs$/, /^\.env/];
 
 // [pattern, browser spec files it affects]
 const SPECS = [
-  [/^src\/pages\/Partners\.jsx$|^functions\/lib\/partners\.js$/, ['partners']],
+  [/^src\/pages\/Partners\.jsx$|^packages\/traice\/src\/partners\.js$/, ['partners']],
   [/^src\/rules\/|^src\/pages\/Rules\.jsx$|^src\/audio\//, ['rules-fit', 'rules-sound', 'registration']],
   [/captain|^src\/components\/(LoginCard|AuthCard|TeamTools)\.jsx$|^src\/pages\/(CaptainLogin|Login|Team|Register)\.jsx$/i, ['registration']],
   [/earlyBird|EarlyBird/, ['seasons', 'registration']],
   [/^src\/pages\/Admin\.jsx$|^src\/components\/(AdminLeague|FirebasePanel)\.jsx$/, ['registration', 'seasons']],
-  [/^src\/pages\/(History|Champions)\.jsx$|^src\/components\/Winners\.jsx$|^src\/data\/|^functions\/lib\/(legacy|paths|rules)\.js$/, ['seasons']],
+  [/^src\/pages\/(History|Champions)\.jsx$|^src\/components\/Winners\.jsx$|^src\/data\/|^packages\/traice\/src\/legacy\.js$|^functions\/lib\/(paths|rules)\.js$/, ['seasons']],
   [/^src\/pages\/League\.jsx$|^src\/components\/League\.jsx$/, ['registration', 'seasons']],
   [/^src\/pages\/(Players|Player|Tiers)\.jsx$/, ['registration']],
   [/^src\/styles\//, ['rules-fit', 'pwa-ui']],
@@ -26,8 +27,8 @@ const SPECS = [
   [/^tests\/browser\/([\w-]+)\.spec\.js$/, null]                    // a changed test file runs itself
 ];
 
-const isHosting = f => /^(src|public|packages)\//.test(f) || ['index.html', 'vite.config.js', 'package.json', 'package-lock.json', 'firebase.json', 'netlify.toml'].includes(f)
-  || SHARED_WITH_BROWSER.some(name => f === `functions/lib/${name}.js`);
+const isHosting = f => /^(src|public)\/|^packages\/(?!traice\/)/.test(f) || ['index.html', 'vite.config.js', 'package.json', 'package-lock.json', 'firebase.json', 'netlify.toml'].includes(f)
+  || SHARED_WITH_BROWSER.includes(f);
 const isFunctions = f => (f.startsWith('functions/') && !f.startsWith('functions/node_modules/') && !/\.(test|spec)\./.test(f)) || (f.startsWith('packages/') && !/\.(test|spec)\./.test(f)) || f === 'scripts/build-functions.mjs'; // packages/ is bundled into the functions
 const isRules = f => /^database\.rules(\.template)?\.json$/.test(f) || ['functions/lib/paths.js', 'functions/lib/rules.js', 'scripts/generate-rules.mjs'].includes(f);
 const isDocsOnly = f => /\.md$|^docs\//.test(f);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, applyRegistration, applyRecalculation, applyLeagueRules, publicState, rulesOf, DEFAULT_LEAGUE_RULES, isOwner } from '../../functions/lib/tournament.js';
-import { applyLinkPprc, roundRobin, applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, standings, playoffSpots, encounterWinner, deriveLineup, matchPlayers, playerRatings, playerId, gameShare, singlesEligibility, applyManageSeason } from '../../functions/lib/league.js';
+import { initialState, applyRegistration, applyRecalculation, applyLeagueRules, publicState, rulesOf, DEFAULT_LEAGUE_RULES, isOwner } from '@traice/core/tournament.js';
+import { applyLinkPprc, roundRobin, applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, standings, playoffSpots, encounterWinner, deriveLineup, matchPlayers, playerRatings, playerId, gameShare, singlesEligibility, applyManageSeason } from '@traice/core/league.js';
 
 const team = (captain, id, values = [600, 600, 600]) => ({ teamId: id, whatsappPhone:'+15551234567',ace1Phone:'+15551234568',ace2Phone:'+15551234569', captain: { firstName: captain, singlesUtr: values[0], doublesUtr: null }, ace1: { fullName: `${captain} Ace One`, singlesUtr: values[1], doublesUtr: null }, ace2: { fullName: `${captain} Ace Two`, singlesUtr: values[2], doublesUtr: null }, selectedTier: 'goat', consent: true, rulesAccepted: true });
 // Valid courts for the given winners: singles 8-3, doubles 4-1 4-1, playoff Doubles 3 10-5 (written for the home side, mirrored for away).
@@ -236,7 +236,7 @@ test('closing a season archives it publicly and privately, then starts a clean s
 });
 
 // ---------- dates, challenges, team management ----------
-import { applySetSchedule, applyMoveFixture, addDays, deadlineEnd, isOverdue, onTime, challengeStatus, applyIssueChallenge, applyUpdateTeam, applyWithdrawTeam, applySetCaptainLogin } from '../../functions/lib/league.js';
+import { applySetSchedule, applyMoveFixture, addDays, deadlineEnd, isOverdue, onTime, challengeStatus, applyIssueChallenge, applyUpdateTeam, applyWithdrawTeam, applySetCaptainLogin } from '@traice/core/league.js';
 const day = date => Date.parse(`${date}T12:00:00Z`);
 
 test('a schedule dates every round, deadlines last to the end of the day anywhere, and results record whether they were on time', () => {
@@ -341,7 +341,7 @@ test('a captain login owns the team on any device, survives recalculation, and t
 });
 
 // ---- singles minimum must be satisfiable by all three players ----
-import { MAX_SINGLES_PERCENT, validateLeagueRules } from '../../functions/lib/tournament.js';
+import { MAX_SINGLES_PERCENT, validateLeagueRules } from '@traice/core/tournament.js';
 test('the singles minimum is something every player of a three-player team can reach', () => {
   assert.equal(MAX_SINGLES_PERCENT, 33);
   assert.equal(DEFAULT_LEAGUE_RULES.singlesMinPercent, 30);
@@ -417,7 +417,7 @@ test('PPRC links are checked: known team and role, a valid player, no duplicate 
   assert.throws(() => applyLinkPprc(state, { links: [{ teamId, role: 'ace1', player: ok }, { teamId, role: 'ace2', player: ok }] }, true), /twice/);
 });
 
-import { buildDemoState } from '../../functions/lib/demoSeed.js';
+import { buildDemoState } from '@traice/core/demoSeed.js';
 test('the demo seed registers sample teams from PPRC players, links most of them, and leaves some as NR', () => {
   const names = Array.from({ length: 24 }, (_, i) => `Person${String.fromCharCode(97 + i)} Surname${i}`);
   const tree = { pprcMaster: { playerList: {}, players: {}, ratings: {} } };
@@ -536,7 +536,7 @@ test('group tournament preserves separate schedules, scores, standings and archi
 });
 
 test('linked group rosters publish consented Ace names even when a registration is waitlisted', async () => {
-  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const { groupTeamIndex, syncGroupRosterNames } = await import('@traice/core/leagueGroups.js');
   const slot = 'group-a-1';
   const state = {
     settings: { aceNameMaskingEnabled: false },
@@ -560,7 +560,7 @@ test('linked group rosters publish consented Ace names even when a registration 
 });
 
 test('manual group rosters require publication permission and remain private with masking enabled', async () => {
-  const { groupTeamIndex, syncGroupRosterNames } = await import('../../functions/lib/leagueGroups.js');
+  const { groupTeamIndex, syncGroupRosterNames } = await import('@traice/core/leagueGroups.js');
   const slot = 'group-a-1';
   const names = { ace1Name: 'First Ace', ace2Name: 'Second Ace' };
   const payload = { tierId: 'group-a', start: '2027-01-06', intervalDays: 7, rosterEdits: { [slot]: names } };

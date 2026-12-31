@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatUtr, publicPprc } from '../../functions/lib/tournament.js';
+import { formatUtr, publicPprc } from '@traice/core/tournament.js';
 import { Icon, Message, Field, Stat, EmptyState, VerifiedSeal } from '@traice/ui';
 // The generic pieces live in the shared UI package; they are re-exported so the app's imports from this file keep working.
 export { Message, Field, Stat, EmptyState, VerifiedSeal };

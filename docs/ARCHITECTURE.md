@@ -9,9 +9,10 @@ packages/
   ladder/      @ladder/core    DONE   ladder rules and engine, Ladder 2026 results reader, player-login helpers
   ui/          @traice/ui      DONE   icons and the generic pieces (Message, Field, Stat, EmptyState, VerifiedSeal)
   ladder-web/  @ladder/web     DONE   the ladder screens and their data hooks (mounted through a host contract)
-  triace/      (later)                league, tiers, scoring, registration, partners
-src/           the web app (Vite + React): pages and the Firebase/demo services
-functions/     the Firebase backend: functions/index.js assembles the callables
+  traice/      @traice/core    DONE   TRAICE logic: registration, tiers, league, scoring, calendar, early bird, partners, captain logins
+src/           the web app (Vite + React): the TRAICE pages and components, the Firebase/demo services, the app shell
+functions/     the Firebase backend: functions/index.js assembles the callables;
+               functions/lib keeps the platform plumbing: paths (database root), rules (rules generator), admins, adminAccess
 ```
 
 ## @pprc/core (`packages/pprc`)
@@ -48,6 +49,14 @@ Known limit: these components use class names (`.message`, `.field`, `.stat`, `.
 `src/styles/app.css`, and its design tokens. Another project needs that stylesheet too, until those rules and the tokens
 are moved into the package.
 
+## @traice/core (`packages/traice`)
+The TRAICE tournament logic, as pure JavaScript: `tournament` (registration, UTR rules, tier placement and capacity, public and
+private records), `league` (groups, fixtures, results, standings, playoffs, challenges, season archive), `scoring`, `leagueGroups`,
+`calendar`, `earlyBird`, `partners` (partner board), `registerFlow` and `captainLogin`/`captainAccount` (captain logins),
+`legacy` (Season 1 import checks), `backupText` and `demoSeed`. It depends only on `@pprc/core`.
+`@traice/core` is the backend logic: `functions/index.js` calls it from the callables, and the web app imports the same code
+for previews and validation.
+
 ## @ladder/web (`packages/ladder-web`)
 The ladder screens: standings, matches, activity, rules, organizer, Ladder 2026, plus `LadderContext` (the data hooks) and
 `selectors` (pure view logic). It imports no app code. Everything it needs arrives through one **host contract**
@@ -65,6 +74,11 @@ Mounting it elsewhere means writing a host like `AppLadderHost`, serving the pat
 `/player-login`, `/admin/login`, `/pprc/<id>`), and including the ladder rules of `src/styles/app.css`.
 `tests/unit/ladderHost.test.js` fails if a screen asks the host for something the app does not provide, if the routes lose
 their host, or if a screen imports app code.
+
+## What is left in the app, and what comes next
+The TRAICE **screens** (`src/pages`, the league/admin/team components, `src/hooks`, `src/services`) are still the app itself.
+Splitting them out needs the data layer (the Firebase and demo services and the `useTournament` context) to become its own
+package first, the same way the ladder screens received it through a host. The ladder and PPRC pages already sit on top of it.
 
 ## Rules the packages follow (checked by `tests/unit/packages.test.js`)
 A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `functions/`,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { matchPlayers, nameKey } from '@pprc/core/pprc.js';
 import { parseUtrFile, planUtrUpload } from '@pprc/core/pprcSync.js';
-import { PPRC_VERIFIED_AFTER, publicPprc } from '../../functions/lib/tournament.js';
+import { PPRC_VERIFIED_AFTER, publicPprc } from '@traice/core/tournament.js';
 import { PprcBadge } from './UI';
 import { fetchPlayer, fetchPlayerList } from '../services/pprc';
 

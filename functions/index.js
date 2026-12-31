@@ -1,24 +1,24 @@
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
-import { syncGroupRosterNames } from './lib/leagueGroups.js';
+import { syncGroupRosterNames } from '@traice/core/leagueGroups.js';
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getStorage } from 'firebase-admin/storage';
-import { registrationsText } from './lib/backupText.js';
+import { registrationsText } from '@traice/core/backupText.js';
 import { randomUUID, randomInt } from 'node:crypto';
-import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost } from './lib/partners.js';
-import { applyRegistration, applyEarlyBird, applyConfiguration, applyRecalculation, applyLeagueRules, applyCalendar, bootstrapState, ValidationError } from './lib/tournament.js';
-import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, applyManageSeason, applySetSchedule, applyMoveFixture, applyIssueChallenge, applyUpdateTeam, applyLinkPprc, applyWithdrawTeam, applySetCaptainLogin, applyAutoSchedule, applyAddBuffer } from './lib/league.js';
+import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost } from '@traice/core/partners.js';
+import { applyRegistration, applyEarlyBird, applyConfiguration, applyRecalculation, applyLeagueRules, applyCalendar, bootstrapState, ValidationError } from '@traice/core/tournament.js';
+import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, applyManageSeason, applySetSchedule, applyMoveFixture, applyIssueChallenge, applyUpdateTeam, applyLinkPprc, applyWithdrawTeam, applySetCaptainLogin, applyAutoSchedule, applyAddBuffer } from '@traice/core/league.js';
 import { applyUtrUpdates, validateUtrUpdates } from '@pprc/core/pprcSync.js';
 import { clean } from '@pprc/core/pprcImport.js';
 import { adminStatus } from './lib/adminAccess.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from './lib/admins.js';
 import { getAuth } from 'firebase-admin/auth';
-import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from './lib/captainLogin.js';
-import { runRegistration } from './lib/registerFlow.js';
+import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
+import { runRegistration } from '@traice/core/registerFlow.js';
 import { resolveDbPaths } from './lib/paths.js';
-import { validateLegacySeason } from './lib/legacy.js';
+import { validateLegacySeason } from '@traice/core/legacy.js';
 // The CLI otherwise chooses the legacy project-ID namespace, while the web emulator config
 // and seed scripts use the default-rtdb namespace. Keep local callables in that same database.
 const demoProject = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT;

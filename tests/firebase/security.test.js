@@ -2,7 +2,7 @@ import { before, after, beforeEach, test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { ref, get, set } from 'firebase/database';
-import { initialState } from '../../functions/lib/tournament.js';
+import { initialState } from '@traice/core/tournament.js';
 let env;
 before(async()=>{env=await initializeTestEnvironment({projectId:'demo-traice-2',database:{rules:await readFile('database.rules.json','utf8')}});});
 after(async()=>env?.cleanup());

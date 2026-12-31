@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateCalendar, parseBuffers, roundStart, registrationWindow, DEFAULT_CALENDAR } from '../../functions/lib/calendar.js';
+import { validateCalendar, parseBuffers, roundStart, registrationWindow, DEFAULT_CALENDAR } from '@traice/core/calendar.js';
 import { adminEmail, loginIdentifier, validateAdminUsername, newAdminPassword, checkRemoval, adminUsername } from '../../functions/lib/admins.js';
-import { initialState, applyCalendar, applyRegistration, ValidationError, DEFAULT_SETTINGS, DEFAULT_TIERS, publicState } from '../../functions/lib/tournament.js';
-import { applyAutoSchedule, applyAddBuffer, applySetSchedule } from '../../functions/lib/league.js';
+import { initialState, applyCalendar, applyRegistration, ValidationError, DEFAULT_SETTINGS, DEFAULT_TIERS, publicState } from '@traice/core/tournament.js';
+import { applyAutoSchedule, applyAddBuffer, applySetSchedule } from '@traice/core/league.js';
 
 const seeded = () => {
   const s = initialState(); s.settings = { ...DEFAULT_SETTINGS }; s.tierConfig = structuredClone(DEFAULT_TIERS);
@@ -91,15 +91,15 @@ test('admin accounts: names, sign-in identifier, passwords and removal rules', (
 });
 
 test('the text backup lists every team with phones, grouped by tier', async () => {
-  const { registrationsText } = await import('../../functions/lib/backupText.js');
+  const { registrationsText } = await import('@traice/core/backupText.js');
   const txt = registrationsText({ t1: { teamId: 't1', registeredAt: 1, assignedTier: 'x', captain: { firstName: 'Arjun', lastName: 'Rana', utr: 600 }, whatsappPhone: '+15550000001', ace1: { fullName: 'Ace One', utr: 600 }, ace1Phone: '+15550000002', ace2: { fullName: 'Ace Two', utr: 600 }, ace2Phone: '+15550000003', combinedUtr: 1800, captainUsername: 'arjuace' } }, { x: { name: 'GOAT Tier' } }, { when: new Date('2026-11-06T00:00:00Z') });
   for (const part of ['1 team', '== GOAT Tier (1) ==', 'Arjun Rana', '+15550000001', '+15550000003', 'Login username: arjuace', 'Team ID: t1']) assert.ok(txt.includes(part), part);
   assert.ok(registrationsText({}).includes('0 teams'));
 });
 
 test('after the tier is full, further teams join a waitlist, are told their place, and move up when a place opens', async () => {
-  const { applyWithdrawTeam } = await import('../../functions/lib/league.js');
-  const { applyLeagueRules, DEFAULT_LEAGUE_RULES } = await import('../../functions/lib/tournament.js');
+  const { applyWithdrawTeam } = await import('@traice/core/league.js');
+  const { applyLeagueRules, DEFAULT_LEAGUE_RULES } = await import('@traice/core/tournament.js');
   let state = initialState();
   const payload = (n, utr = 600) => ({ teamId: `waitlist-team-${String(n).padStart(4, '0')}`, whatsappPhone: '+15550000001', ace1Phone: '+15550000002', ace2Phone: '+15550000003',
     captain: { firstName: `Cap${'abcdefghijklmnop'[n]}`, lastName: 'Lee', singlesUtr: utr, doublesUtr: null }, ace1: { fullName: `Ace One ${n}`, singlesUtr: utr, doublesUtr: null }, ace2: { fullName: `Ace Two ${n}`, singlesUtr: utr, doublesUtr: null },

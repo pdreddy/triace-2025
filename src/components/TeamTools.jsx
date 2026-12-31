@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Field, Message } from './UI';
 import { Icon } from './Icons';
-import { formatUtr, orderedTiers, parseUtr } from '../../functions/lib/tournament.js';
+import { formatUtr, orderedTiers, parseUtr } from '@traice/core/tournament.js';
 
 const utrText = value => (value == null ? '' : formatUtr(value));
 const toUtr = text => (String(text).trim() ? parseUtr(text) : null);

@@ -1,4 +1,4 @@
-import { groupIds, groupRoster, leagueGroups } from '../../functions/lib/leagueGroups.js';
+import { groupIds, groupRoster, leagueGroups } from '@traice/core/leagueGroups.js';
 import { groupTeamCode } from './leagueTeams';
 import { PprcBadge } from './UI';
 

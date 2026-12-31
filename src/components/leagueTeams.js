@@ -1,4 +1,4 @@
-import { ROLE_LABELS } from '../../functions/lib/league.js';
+import { ROLE_LABELS } from '@traice/core/league.js';
 
 export const teamName = team => (team ? team.name || `${team.captainFirstName}’s team` : 'To be decided');
 // Every public team across all tiers, by ID (a team listed in two tiers appears once).

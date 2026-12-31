@@ -1,7 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
-import { initialState } from '../functions/lib/tournament.js';
+import { initialState } from '@traice/core/tournament.js';
 const password = process.env.TRAICE_ADMIN_PASSWORD;
 if (!password || password.length < 8) throw new Error('Set TRAICE_ADMIN_PASSWORD (8+ characters) in the shell. It is used only for the demo admin.');
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';

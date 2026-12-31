@@ -5,8 +5,8 @@ import { EmptyState, Message, PprcBadge, Stat, pprcPair, tierTone, utrPair } fro
 import { CaptainSignIn, TeamEditForm } from '../components/TeamTools';
 import { FixtureCard, teamIndex, teamName, playerName } from '../components/League';
 import { Icon } from '../components/Icons';
-import { orderedTiers, formatUtr, DEFAULT_LEAGUE_RULES } from '../../functions/lib/tournament.js';
-import { standings, playerId, singlesEligibility, ROLES } from '../../functions/lib/league.js';
+import { orderedTiers, formatUtr, DEFAULT_LEAGUE_RULES } from '@traice/core/tournament.js';
+import { standings, playerId, singlesEligibility, ROLES } from '@traice/core/league.js';
 import { useRatings } from './Players';
 
 // A team profile: players and ratings, league record, and every fixture, like a player card in the UTR app.

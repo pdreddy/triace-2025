@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, bootstrapState, parseUtr, validateRegistration, validateTierConfig, assignTier, playerUtr, applyRegistration, applyConfiguration, applyRecalculation, publicState, publicRecord, registrationsCsv } from '../../functions/lib/tournament.js';
+import { initialState, bootstrapState, parseUtr, validateRegistration, validateTierConfig, assignTier, playerUtr, applyRegistration, applyConfiguration, applyRecalculation, publicState, publicRecord, registrationsCsv } from '@traice/core/tournament.js';
 const payload = (values = [600, 600, 600], selectedTier = 'higher', id = 'team_1234567890123456') => ({ teamId: id, whatsappPhone:'+15551234567',ace1Phone:'+15551234568',ace2Phone:'+15551234569', captain: {firstName:'John',singlesUtr:values[0],doublesUtr:null},ace1:{fullName:'Private Ace One',singlesUtr:values[1],doublesUtr:null},ace2:{fullName:'Private Ace Two',singlesUtr:values[2],doublesUtr:null},selectedTier,consent:true,rulesAccepted:true });
 test('first-run bootstrap creates defaults once and never overwrites configured or occupied data',()=>{const fresh=bootstrapState(null);assert.equal(fresh.result.created,true);assert.deepEqual(fresh.state.tierConfig,initialState().tierConfig);assert.equal(fresh.state.settings.registrationEnabled,true);const configured=structuredClone(fresh.state);configured.tierConfig.goat.active=false;assert.equal(bootstrapState(configured).result.created,false);assert.deepEqual(bootstrapState(configured).state,configured);assert.throws(()=>bootstrapState({registrations:{existing:{}}}),/administrator review/);});
 test('parses exact hundredths and rejects malformed ratings',()=>{assert.equal(parseUtr('6.35'),635);assert.equal(parseUtr('0.01'),1);for(const v of ['','NaN','Infinity','-1','1.123','1e1'])assert.throws(()=>parseUtr(v));});
@@ -43,7 +43,7 @@ test('a registration can link its players to the shared PPRC list; the links sta
 });
 test('captain-only CSV leaves out both Aces',()=>{const {state}=applyRegistration(initialState(),payload(),'u',1000);const full=registrationsCsv(state.registrations,state.tierConfig),captain=registrationsCsv(state.registrations,state.tierConfig,{captainOnly:true});assert.match(full,/Ace 1 full name/);assert.doesNotMatch(captain,/Ace|Secret|WhatsApp"?,"?Ace/);assert.match(captain.split('\r\n')[0],/Captain first name.*Captain UTR.*Combined UTR/);assert.equal(captain.split('\r\n')[0].split(',').length,full.split('\r\n')[0].split(',').length-6);});
 
-import { buildDemoStateFromCsv } from '../../functions/lib/demoSeed.js';
+import { buildDemoStateFromCsv } from '@traice/core/demoSeed.js';
 test('the demo can be loaded with the real teams from the admin CSV export', () => {
   const real = (name, values) => ({ ...payload(values, 'higher', `real_team_${name}_12345678`), captain: { firstName: name, singlesUtr: values[0], doublesUtr: null }, ace1: { fullName: `${name} Ace One`, singlesUtr: values[1], doublesUtr: null }, ace2: { fullName: `${name} Ace Two`, singlesUtr: values[2], doublesUtr: null } });
   let state = initialState();

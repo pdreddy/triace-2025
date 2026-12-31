@@ -24,7 +24,7 @@
   during a rollout.
 
 ## Open items, in priority order
-1. **Captain passwords** (`functions/lib/captainLogin.js`): name-derived text plus four random digits is a weak credential.
+1. **Captain passwords** (`packages/traice/src/captainLogin.js`): name-derived text plus four random digits is a weak credential.
    It is deliberately guessable today so captains can recover it, so changing it needs a product decision (random 12+ characters
    plus a reset flow) and a migration that keeps existing accounts working.
 2. **Registration accounts**: Auth and the database do not share a transaction. Add a provisioning record per team and

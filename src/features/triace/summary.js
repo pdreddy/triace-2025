@@ -1,7 +1,7 @@
 // What Player Home shows about a signed-in captain's TRIACE team. Read-only: it uses the same public data and the same
 // standings function as the TRIACE pages, so the card can never disagree with them.
-import { standings } from '../../../functions/lib/league.js';
-import { orderedTiers } from '../../../functions/lib/tournament.js';
+import { standings } from '@traice/core/league.js';
+import { orderedTiers } from '@traice/core/tournament.js';
 import { teamIndex, teamName } from '../../components/League';
 
 export function triaceSummary(data, teamId) {

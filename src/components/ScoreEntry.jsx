@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { GroupPlayerNames } from './LeagueGroups';
 import { Message } from './UI';
 import { playerName, teamName } from './leagueTeams';
-import { validateCourt, validateDoublesSet, validateMatchScore, matchResult, SCORE_ERRORS } from '../../functions/lib/scoring.js';
-import { FORMATS, deriveLineup } from '../../functions/lib/league.js';
+import { validateCourt, validateDoublesSet, validateMatchScore, matchResult, SCORE_ERRORS } from '@traice/core/scoring.js';
+import { FORMATS, deriveLineup } from '@traice/core/league.js';
 
 const PAIRS = [['captain', 'ace1'], ['captain', 'ace2'], ['ace1', 'ace2']];
 

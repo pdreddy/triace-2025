@@ -4,9 +4,9 @@ import { useTournament } from '../hooks/useTournament';
 import { EmptyState, Stat, tierTone } from '../components/UI';
 import { Icon } from '../components/Icons';
 import { playerName, teamIndex, teamName } from '../components/League';
-import { orderedTiers } from '../../functions/lib/tournament.js';
+import { orderedTiers } from '@traice/core/tournament.js';
 import { PprcDirectory } from './Pprc';
-import { ROLE_LABELS, playerRatings } from '../../functions/lib/league.js';
+import { ROLE_LABELS, playerRatings } from '@traice/core/league.js';
 
 export const signed = value => (Math.abs(value) < 0.005 ? '0.00' : `${value > 0 ? '+' : '−'}${Math.abs(value).toFixed(2)}`);
 export function useRatings() {

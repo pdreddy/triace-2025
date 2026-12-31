@@ -13,8 +13,8 @@ import EarlyBirdAdmin from '../components/EarlyBirdAdmin';
 import AdminCalendar from '../components/AdminCalendar';
 import AdminUsers from '../components/AdminUsers';
 import LoginCard from '../components/LoginCard';
-import { registrationsText } from '../../functions/lib/backupText.js';
-import { DEFAULT_SETTINGS, DEFAULT_TIERS, orderedTiers, parseUtr, validateSettings, validateTierConfig, registrationsCsv } from '../../functions/lib/tournament.js';
+import { registrationsText } from '@traice/core/backupText.js';
+import { DEFAULT_SETTINGS, DEFAULT_TIERS, orderedTiers, parseUtr, validateSettings, validateTierConfig, registrationsCsv } from '@traice/core/tournament.js';
 
 // One section at a time. "setup" holds Registration & privacy, Tiers and the early bird; "all" shows everything on one long page.
 const SECTIONS = [

@@ -1,6 +1,6 @@
 # Triace scoring rules (implemented)
 
-Code: `functions/lib/scoring.js` (rules), `functions/lib/league.js` (fixtures, results, standings),
+Code: `packages/traice/src/scoring.js` (rules), `packages/traice/src/league.js` (fixtures, results, standings),
 `src/components/League.jsx` (score entry). Tests: `tests/unit/scoring.test.js`, `tests/unit/league.test.js`.
 
 ## Courts

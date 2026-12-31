@@ -4,7 +4,7 @@ import { canEnterScore, ScoreForm } from './ScoreEntry';
 import { groupTeamCode, playerName, teamName } from './leagueTeams';
 import { GroupPlayerNames } from './LeagueGroups';
 import { Icon } from './Icons';
-import { FORMATS, matchPlayers, playoffSpots, isOverdue, onTime } from '../../functions/lib/league.js';
+import { FORMATS, matchPlayers, playoffSpots, isOverdue, onTime } from '@traice/core/league.js';
 
 export { playerName, teamIndex, teamName } from './leagueTeams';
 

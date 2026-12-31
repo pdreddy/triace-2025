@@ -1,0 +1,14 @@
+{
+  "name": "@traice/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRAICE tournament logic: registration and tier placement, the league (groups, fixtures, results, standings, playoffs), scoring rules, the season calendar, early bird, partner board, captain logins and the Season 1 import checks. Pure JavaScript with no framework and no Firebase, so the website, Cloud Functions, scripts and other projects can import it.",
+  "exports": {
+    "./*.js": "./src/*.js"
+  },
+  "dependencies": {
+    "@pprc/core": "*"
+  },
+  "engines": { "node": ">=22" }
+}

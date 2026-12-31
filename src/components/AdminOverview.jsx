@@ -1,4 +1,4 @@
-import { PPRC_VERIFIED_AFTER } from '../../functions/lib/tournament.js';
+import { PPRC_VERIFIED_AFTER } from '@traice/core/tournament.js';
 
 // The first thing an admin sees: where the tournament stands and what needs attention, with a button for each.
 export default function AdminOverview({ data, teams, loading, tiers, go, busy, onExport, onBackup }) {

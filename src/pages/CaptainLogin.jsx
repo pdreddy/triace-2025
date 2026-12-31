@@ -4,7 +4,7 @@ import { useTournament, useMyTeams } from '../hooks/useTournament';
 import { Field, Message } from '../components/UI';
 import { Icon } from '../components/Icons';
 import AuthCard from '../components/AuthCard';
-import { usernameFrom } from '../../functions/lib/captainAccount.js';
+import { usernameFrom } from '@traice/core/captainAccount.js';
 
 // Captains and ladder players use separate account identifiers and sign-in modes.
 export default function CaptainLogin({ playerMode = false }) {

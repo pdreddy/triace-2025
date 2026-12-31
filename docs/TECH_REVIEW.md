@@ -17,7 +17,7 @@ Scope: Firebase callable authorization and transactions, registration/account li
 
 ### P1: strengthen captain credentials and abuse controls
 
-`functions/lib/captainLogin.js:newPassword` combines name-derived text with only four random decimal digits. When the names are known, the remaining search space is 10,000 possibilities. Firebase sign-in throttling helps, but this is a weak long-lived credential.
+`packages/traice/src/captainLogin.js:newPassword` combines name-derived text with only four random decimal digits. When the names are known, the remaining search space is 10,000 possibilities. Firebase sign-in throttling helps, but this is a weak long-lived credential.
 
 Use at least 12 randomly generated characters or a reset/invitation flow. Keep existing accounts compatible during migration, then require password rotation. Configure and test App Check and server-side quotas for anonymous registration and partner-board writes; a per-UID limit alone can be bypassed by creating another anonymous identity. Do not enforce App Check until client registration and emulator/deployment tests are prepared.
 

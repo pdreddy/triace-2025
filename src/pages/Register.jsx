@@ -9,7 +9,7 @@ import { Icon } from '../components/Icons';
 import { EarlyBirdCard } from '../components/EarlyBird';
 import { useEarlyBird } from '../hooks/useEarlyBird';
 import LoginCard from '../components/LoginCard';
-import { assignSelectedTier, assignTier, orderedTiers, parseUtr, formatUtr, validateRegistration, playerUtr, UTR_GAP_LIMIT, DEFAULT_TIERS } from '../../functions/lib/tournament.js';
+import { assignSelectedTier, assignTier, orderedTiers, parseUtr, formatUtr, validateRegistration, playerUtr, UTR_GAP_LIMIT, DEFAULT_TIERS } from '@traice/core/tournament.js';
 
 const PLAYERS = [
   { key: 'captain', title: 'Captain', note: 'First name public', label: 'Captain first name', placeholder: 'First name only', max: 40, autoComplete: 'given-name' },

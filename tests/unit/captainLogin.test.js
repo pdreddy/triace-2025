@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { letters, usernameBase, usernameAttempt, newPassword, newLogin, loginNames, captainUid, loginEmail, isCaptainEmail, usernameFrom, normalizePassword, isCaptainPassword, PASSWORD_LENGTH, LOGIN_DOMAIN } from '../../functions/lib/captainLogin.js';
-import { validateRegistration, DEFAULT_SETTINGS, DEFAULT_TIERS } from '../../functions/lib/tournament.js';
+import { letters, usernameBase, usernameAttempt, newPassword, newLogin, loginNames, captainUid, loginEmail, isCaptainEmail, usernameFrom, normalizePassword, isCaptainPassword, PASSWORD_LENGTH, LOGIN_DOMAIN } from '@traice/core/captainLogin.js';
+import { validateRegistration, DEFAULT_SETTINGS, DEFAULT_TIERS } from '@traice/core/tournament.js';
 
 const arjun = { firstName: 'Arjun', lastName: 'Rana', ace2Name: 'Raj Mehta' };
 

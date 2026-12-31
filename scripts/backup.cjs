@@ -26,7 +26,7 @@ async function main() {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const out = path.join(dir, `traice-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
   fs.writeFileSync(out, JSON.stringify({ backedUpAt: new Date().toISOString(), project, databaseURL, rootPath: root, season1Path: season1, ...data }, null, 2), { mode: 0o600 });
-  const { registrationsText } = await import('../functions/lib/backupText.js');
+  const { registrationsText } = await import('@traice/core/backupText.js');
   const txt = out.replace(/\.json$/, '.txt');
   fs.writeFileSync(txt, registrationsText(data.root.registrations, data.root.tierConfig), { mode: 0o600 });
   console.log(`Text copy saved: ${txt}`);

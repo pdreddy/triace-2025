@@ -1,18 +1,18 @@
-import { syncGroupRosterNames } from '../functions/lib/leagueGroups.js';
+import { syncGroupRosterNames } from '@traice/core/leagueGroups.js';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { applyUtrUpdates, validateUtrUpdates } from '@pprc/core/pprcSync.js';
-import { initialState, publicState, applyRegistration, applyConfiguration, applyEarlyBird, applyRecalculation, applyLeagueRules, applyCalendar, guard, isOwner, ValidationError } from '../functions/lib/tournament.js';
-import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, applyManageSeason, applySetSchedule, applyMoveFixture, applyIssueChallenge, applyUpdateTeam, applyLinkPprc, applyWithdrawTeam, applySetCaptainLogin, applyAutoSchedule, applyAddBuffer } from '../functions/lib/league.js';
+import { initialState, publicState, applyRegistration, applyConfiguration, applyEarlyBird, applyRecalculation, applyLeagueRules, applyCalendar, guard, isOwner, ValidationError } from '@traice/core/tournament.js';
+import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyReviewResult, applyManageSeason, applySetSchedule, applyMoveFixture, applyIssueChallenge, applyUpdateTeam, applyLinkPprc, applyWithdrawTeam, applySetCaptainLogin, applyAutoSchedule, applyAddBuffer } from '@traice/core/league.js';
 import { adminEmail, validateAdminUsername, newAdminPassword, checkRemoval } from '../functions/lib/admins.js';
-import { newPassword, usernameAttempt, loginNames, captainUid, loginEmail, normalizePassword } from '../functions/lib/captainLogin.js';
-import { validateLegacySeason } from '../functions/lib/legacy.js';
+import { newPassword, usernameAttempt, loginNames, captainUid, loginEmail, normalizePassword } from '@traice/core/captainLogin.js';
+import { validateLegacySeason } from '@traice/core/legacy.js';
 import { applyLadder } from '@ladder/core/engine.js';
 import { groupAPractice, GROUP_A_PASSWORD } from './group-a-practice.mjs';
 import { playerLoginEmail } from '@ladder/core/playerAccount.js';
 import { DEMO_ROSTER, seedDemoLadder, demoUid } from './ladder-dev-fixtures.mjs';
-import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost } from '../functions/lib/partners.js';
+import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost } from '@traice/core/partners.js';
 const digest = value => createHash('sha256').update(value).digest();
 // Demo captain logins are kept in the demo state with a salted hash (never the password).
 const hashPassword = (password, salt = randomBytes(16).toString('hex'), normalize = true) => ({ salt, hash: scryptSync(normalize ? normalizePassword(password) : String(password), salt, 32).toString('hex') });

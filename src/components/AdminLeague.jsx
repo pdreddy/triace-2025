@@ -3,8 +3,8 @@ import { useRevisionedDraft } from '../hooks/useRevisionedDraft';
 import { Link } from 'react-router-dom';
 import { Field } from './UI';
 import { teamName, playerName } from './League';
-import { formatUtr, parseUtr, DEFAULT_LEAGUE_RULES } from '../../functions/lib/tournament.js';
-import { ROLES, playoffSpots, singlesEligibility, standings } from '../../functions/lib/league.js';
+import { formatUtr, parseUtr, DEFAULT_LEAGUE_RULES } from '@traice/core/tournament.js';
+import { ROLES, playoffSpots, singlesEligibility, standings } from '@traice/core/league.js';
 
 // Every league rule the admin controls. The rules cards, registration, standings and playoffs read these.
 const rulesDraft = r => { const { revision, ...rest } = r || DEFAULT_LEAGUE_RULES; return { ...rest, utrGapLimit: formatUtr(rest.utrGapLimit) }; };

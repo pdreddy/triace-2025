@@ -3,10 +3,10 @@ import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword, signOut, getIdTokenResult, connectAuthEmulator } from 'firebase/auth';
 import { getDatabase, ref, onValue, get, connectDatabaseEmulator } from 'firebase/database';
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions';
-import { rulesOf, DEFAULT_SEASON_NAME } from '../../functions/lib/tournament.js';
+import { rulesOf, DEFAULT_SEASON_NAME } from '@traice/core/tournament.js';
 import { dbPaths } from '../config/dbPaths.js';
 import { isPlayerEmail, playerLoginEmail } from '@ladder/core/playerAccount.js';
-import { isCaptainEmail, loginEmail, normalizePassword } from '../../functions/lib/captainAccount.js';
+import { isCaptainEmail, loginEmail, normalizePassword } from '@traice/core/captainAccount.js';
 import { runSetupChecks } from './setupChecks.js';
 const env = import.meta.env;
 function rulesHint(error, root) {

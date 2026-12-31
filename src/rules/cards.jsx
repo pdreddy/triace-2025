@@ -1,6 +1,6 @@
 import { Icon } from '../components/Icons';
 import { UtrMeter } from '../components/UI';
-import { formatUtr, orderedTiers, DEFAULT_TIERS, DEFAULT_LEAGUE_RULES } from '../../functions/lib/tournament.js';
+import { formatUtr, orderedTiers, DEFAULT_TIERS, DEFAULT_LEAGUE_RULES } from '@traice/core/tournament.js';
 import { earlyBirdStatus } from '../config/earlyBird.js';
 
 // Minimum singles days for a few season lengths, grouped where the answer is the same.

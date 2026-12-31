@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from '../../functions/lib/leagueGroups.js';
-import { standings } from '../../functions/lib/league.js';
+import { groupIds, groupRoster, groupTeamIndex, leagueGroups } from '@traice/core/leagueGroups.js';
+import { standings } from '@traice/core/league.js';
 import { useRegistrations, useTournament, useMyTeams } from '../hooks/useTournament';
 import { FixtureCard, shortDate, StandingsTable, teamName } from './League';
 import { GroupPlayerNames, LeagueGroups } from './LeagueGroups';

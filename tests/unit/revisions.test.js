@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, applyCalendar, applyEarlyBird, applyLeagueRules, DEFAULT_LEAGUE_RULES } from '../../functions/lib/tournament.js';
+import { initialState, applyCalendar, applyEarlyBird, applyLeagueRules, DEFAULT_LEAGUE_RULES } from '@traice/core/tournament.js';
 
 const calendar = extra => ({ registrationOpens: '', registrationCloses: '', seasonStart: '', roundDays: 7, buffers: [], playoffGapWeeks: 1, ...extra });
 const early = extra => ({ enabled: true, opens: '2026-01-01', ends: '2026-02-01', surchargeUsd: 10, ...extra });

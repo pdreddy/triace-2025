@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { groupIds } from '../../functions/lib/leagueGroups.js';
+import { groupIds } from '@traice/core/leagueGroups.js';
 import { ScoreEntry } from '../components/ScoreEntry';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';

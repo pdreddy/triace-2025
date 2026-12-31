@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCORE_ERRORS as E, COURTS, cleanCourt, courtScoreText, validateDoublesSet, validateSinglesSet, validateMatchTiebreak, validateCourt, validateMatchScore, matchResult, standings, isApproved } from '../../functions/lib/scoring.js';
+import { SCORE_ERRORS as E, COURTS, cleanCourt, courtScoreText, validateDoublesSet, validateSinglesSet, validateMatchTiebreak, validateCourt, validateMatchScore, matchResult, standings, isApproved } from '@traice/core/scoring.js';
 
 const tb = (home, away) => ({ tiebreak: { home, away } });
 const dset = (home, away, t) => ({ home, away, ...(t ? tb(...t) : {}) });

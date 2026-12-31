@@ -24,16 +24,16 @@ test('a page change rebuilds the site, not the functions, and runs that page’s
 });
 
 test('a server-only function file deploys functions but not the site', () => {
-  const result = plan(['functions/lib/captainLogin.js']);
+  const result = plan(['packages/traice/src/captainLogin.js']);
   assert.deepEqual([result.functions, result.hosting, result.siteChanged, result.build], [true, false, false, false]);
   assert.deepEqual(result.specs, ['registration']);
 });
 
 test('a library the web app also imports needs both', () => {
-  const result = plan(['functions/lib/partners.js']);
+  const result = plan(['packages/traice/src/partners.js']);
   assert.deepEqual([result.functions, result.hosting], [true, true]);
   assert.deepEqual(result.specs, ['partners']);
-  const early = plan(['functions/lib/earlyBird.js']);
+  const early = plan(['packages/traice/src/earlyBird.js']);
   assert.deepEqual(early.specs, ['registration', 'seasons']);
 });
 
@@ -49,7 +49,7 @@ test('rules changes are flagged, never deployed silently', () => {
 });
 
 test('anything that can affect every screen, or that is not recognised, runs every browser test', () => {
-  for (const file of ['tests/browser/fixtures.js', 'functions/index.js', 'functions/lib/tournament.js', 'src/App.jsx', 'src/services/firebase.js', 'src/hooks/useTournament.jsx', 'src/components/UI.jsx', 'vite.config.js', 'package-lock.json', 'scripts/demo-plugin.mjs', 'src/pages/BrandNewPage.jsx']) {
+  for (const file of ['tests/browser/fixtures.js', 'functions/index.js', 'packages/traice/src/tournament.js', 'src/App.jsx', 'src/services/firebase.js', 'src/hooks/useTournament.jsx', 'src/components/UI.jsx', 'vite.config.js', 'package-lock.json', 'scripts/demo-plugin.mjs', 'src/pages/BrandNewPage.jsx']) {
     assert.equal(plan([file]).specs, 'all', file);
   }
 });
@@ -74,7 +74,7 @@ test('quick plan falls back to everything when nothing is recorded or history ch
 });
 
 test('quick plan deploys only what changed since each target’s own last deploy', () => {
-  const changes = { f: ['functions/lib/captainLogin.js'], s: ['src/pages/Partners.jsx'] };
+  const changes = { f: ['packages/traice/src/captainLogin.js'], s: ['src/pages/Partners.jsx'] };
   const result = quickPlan({ fnBase: 'f', siteBase: 's', hosting: true }, deps(changes, { ancestors: (older, newer) => newer === 'HEAD1' || (older === 'f' && newer === 's') }));   // 'f' is older than 's'
   assert.equal(result.full, false);
   assert.equal(result.deployFunctions, true);
@@ -82,7 +82,7 @@ test('quick plan deploys only what changed since each target’s own last deploy
   assert.deepEqual(result.specs, ['registration']);                                // tests cover everything since the older deploy ('f')
   const none = quickPlan({ fnBase: 'f', siteBase: 'f', hosting: true }, deps({}));
   assert.deepEqual([none.nothing, none.deployFunctions, none.deploySite, none.build], [true, false, false, false]);
-  const netlify = quickPlan({ fnBase: 'f', siteBase: null, hosting: false }, deps({ f: ['src/pages/Partners.jsx', 'functions/lib/captainLogin.js'] }));
+  const netlify = quickPlan({ fnBase: 'f', siteBase: null, hosting: false }, deps({ f: ['src/pages/Partners.jsx', 'packages/traice/src/captainLogin.js'] }));
   assert.deepEqual([netlify.deployFunctions, netlify.deploySite, netlify.build], [true, false, true]);
 });
 

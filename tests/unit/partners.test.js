@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, publicState } from '../../functions/lib/tournament.js';
-import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost, validatePost, LIMITS } from '../../functions/lib/partners.js';
+import { initialState, publicState } from '@traice/core/tournament.js';
+import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost, validatePost, LIMITS } from '@traice/core/partners.js';
 
 const settings = initialState().settings, gap = 175;
 const player = (extra = {}) => ({ kind: 'player', firstName: 'Maya', singlesUtr: 625, doublesUtr: null, note: 'Free weekday evenings', whatsapp: '+1 (555) 010-2000', ...extra });

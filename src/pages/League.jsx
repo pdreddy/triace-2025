@@ -5,8 +5,8 @@ import { EmptyState, Message, tierTone } from '../components/UI';
 import { Bracket, FixtureCard, LeagueSeasonNav, StandingsTable, shortDate, teamIndex, teamName } from '../components/League';
 import { GroupTournament } from '../components/GroupTournament';
 import { canEnterScore, ScoreEntry } from '../components/ScoreEntry';
-import { orderedTiers } from '../../functions/lib/tournament.js';
-import { challengeStatus, standings } from '../../functions/lib/league.js';
+import { orderedTiers } from '@traice/core/tournament.js';
+import { challengeStatus, standings } from '@traice/core/league.js';
 
 // For a captain whose team sits in the challenger places: why they can't challenge yet, or a form to do it.
 function ChallengePanel({ data, tierId, teamId, teams, service, onDone }) {

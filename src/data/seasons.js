@@ -5,8 +5,8 @@
 // Admin → Firebase) the live copy is used instead, so Season 1 and Season 2 share one database.
 import export1 from './season1.json' with { type: 'json' };
 import published1 from './season1-table.json' with { type: 'json' };
-import { orderedTiers } from '../../functions/lib/tournament.js';
-import { standings } from '../../functions/lib/league.js';
+import { orderedTiers } from '@traice/core/tournament.js';
+import { standings } from '@traice/core/league.js';
 
 // The raw legacy season: what is imported into Firebase and what hydrate() turns into a season.
 export const bundledSeason1 = () => ({ ...structuredClone(export1), published: structuredClone(published1) });

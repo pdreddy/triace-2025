@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seasonsOf, seasonTiers, tierResult, seasonTeams, bundledSeason1, season1Source } from '../../src/data/seasons.js';
 import { resolveDbPaths } from '../../functions/lib/paths.js';
-import { validateLegacySeason } from '../../functions/lib/legacy.js';
+import { validateLegacySeason } from '@traice/core/legacy.js';
 import { buildRules } from '../../functions/lib/rules.js';
 import { readFileSync as readFile } from 'node:fs';
 

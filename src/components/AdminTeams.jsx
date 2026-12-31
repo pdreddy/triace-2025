@@ -1,4 +1,4 @@
-import { PPRC_VERIFIED_AFTER, formatUtr } from '../../functions/lib/tournament.js';
+import { PPRC_VERIFIED_AFTER, formatUtr } from '@traice/core/tournament.js';
 import { TeamEditForm } from './TeamTools';
 
 // Registered teams as a compact table: one line per team with players, UTR, PPRC and login status. On a phone each

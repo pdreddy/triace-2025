@@ -6,7 +6,7 @@
 // want those, they cannot be read from here.
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildDemoState, buildDemoStateFromCsv } from '../functions/lib/demoSeed.js';
+import { buildDemoState, buildDemoStateFromCsv } from '@traice/core/demoSeed.js';
 
 const args = process.argv.slice(2), opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
 const treeFile = path.resolve(opt('--tree', '.local-migration/multiclub.json')), dir = path.resolve(opt('--dir', process.env.TRAICE_DEMO_DATA_DIR || '.local-demo')), teams = Number(opt('--teams', 8)), reset = args.includes('--reset');

@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';
 import { EmptyState, Field, Message } from '../components/UI';
 import { Icon } from '../components/Icons';
-import { formatUtr, parseUtr } from '../../functions/lib/tournament.js';
-import { LIMITS } from '../../functions/lib/partners.js';
+import { formatUtr, parseUtr } from '@traice/core/tournament.js';
+import { LIMITS } from '@traice/core/partners.js';
 
 const DAY = 86400000;
 const waLink = (phone, text) => `https://wa.me/${String(phone).replace(/^\+/, '')}?text=${encodeURIComponent(text)}`;

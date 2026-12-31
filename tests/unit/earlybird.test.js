@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_EARLY_BIRD, earlyBirdStatus, validateEarlyBird, nextDay, daysBetween } from '../../src/config/earlyBird.js';
-import { applyEarlyBird, initialState, publicState, ValidationError } from '../../functions/lib/tournament.js';
+import { applyEarlyBird, initialState, publicState, ValidationError } from '@traice/core/tournament.js';
 
 const plan = { enabled: true, opens: '2026-11-06', ends: '2026-11-13', surchargeUsd: 10 };
 

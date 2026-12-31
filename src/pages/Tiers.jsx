@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';
 import { TeamCard, Message, Stat, EmptyState, PprcBadge, pprcPair, tierTone, utrPair } from '../components/UI';
 import { Icon } from '../components/Icons';
-import { orderedTiers, formatUtr } from '../../functions/lib/tournament.js';
+import { orderedTiers, formatUtr } from '@traice/core/tournament.js';
 
 const matches = (team, q) => !q || [team.captainFirstName, team.ace1Name, team.ace2Name].some(n => n?.toLowerCase().includes(q));
 
