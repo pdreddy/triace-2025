@@ -242,3 +242,24 @@ test('the roles screen lists enabled accounts with roles and nothing secret', as
   assert.ok(!JSON.stringify(accounts).includes('SECRET'));
   assert.equal(await code(runCallable('listAccounts', {}, { uid: 'x' }, store, { env })), 'permission-denied');
 });
+
+test('kocWrite: organisers write the season, captains only lineups, visitors nothing; the database applies paths together and removes on null', async () => {
+  const { db, store } = await fresh();
+  await db.query("insert into raw.firebase_nodes (source, path, value) values ('po-bid', '/koc_s3/teams', $1::jsonb), ('koc2-20fb8', '/koc_s3/schedule', $2::jsonb)", [JSON.stringify({ t1: { name: 'Aces', wins: 1 } }), JSON.stringify({ s1: { week: 1 } })]);
+  const env = { writeKoc: async ops => (await db.query('select write_koc($1::jsonb) v', [JSON.stringify(ops)])).rows[0].v };
+  const read = async path => (await db.query('select read_koc($1) v', [path])).rows[0].v;
+  const organiser = { uid: 'o', roles: ['organiser:koc'] }, captain = { uid: 'c', roles: ['captain'] }, visitor = { uid: 'v', anonymous: true, roles: [] };
+  assert.deepEqual(await runCallable('kocWrite', { ops: [{ path: 'koc_s3/teams/t1/wins', value: 2 }, { path: '/koc_s3/teams/t2', value: { name: 'Bees' } }, { path: 'koc_s3/matches/m1/week', value: 3 }] }, organiser, store, { env }), { written: 3 });
+  assert.deepEqual(await read('koc_s3/teams'), { t1: { name: 'Aces', wins: 2 }, t2: { name: 'Bees' } });
+  assert.deepEqual(await read('koc_s3/matches'), { m1: { week: 3 } });
+  await runCallable('kocWrite', { ops: [{ path: 'koc_s3/teams/t1/wins', value: null }, { path: 'koc_s3/teams/t2', value: null }] }, { uid: 'a', admin: true }, store, { env });
+  assert.deepEqual(await read('koc_s3/teams'), { t1: { name: 'Aces' } });
+  await runCallable('kocWrite', { ops: [{ path: 'koc_s3/schedule/s1/week', value: 2 }] }, organiser, store, { env });
+  assert.deepEqual(await read('koc_s3/schedule'), { s1: { week: 2 } }, 'a node only the older copy had is copied up before it changes');
+  assert.equal((await runCallable('kocWrite', { ops: [{ path: 'koc_s3/lineupSubmissions/s1/t1', value: { a: 1 } }] }, captain, store, { env })).written, 1);
+  assert.equal(await code(runCallable('kocWrite', { ops: [{ path: 'koc_s3/teams/t1/name', value: 'X' }] }, captain, store, { env })), 'permission-denied');
+  assert.equal(await code(runCallable('kocWrite', { ops: [{ path: 'koc_s3/lineupSubmissions/s1/t1', value: 1 }] }, visitor, store, { env })), 'permission-denied');
+  for (const path of ['KOC2DB/teams/x', 'koc_s3', 'koc_s3/__proto__/x', 'masterPprcUsers/u1', 'koc_s3//a']) assert.equal(await code(runCallable('kocWrite', { ops: [{ path, value: 1 }] }, organiser, store, { env })), 'invalid-argument', path);
+  assert.equal(await code(runCallable('kocWrite', { ops: [] }, organiser, store, { env })), 'invalid-argument');
+  assert.deepEqual(await read('koc_s3/teams'), { t1: { name: 'Aces' } }, 'refused changes wrote nothing');
+});

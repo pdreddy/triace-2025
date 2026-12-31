@@ -5,6 +5,7 @@
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
+import { checkKocOps } from './kocAccess.js';
 import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
 import { applyRegistration, bootstrapState } from '@traice/core/tournament.js';
@@ -128,6 +129,15 @@ export const HANDLERS = {
     const target = admins.find(a => a.uid === uid);
     await authAdmin.setAdmin(target.id, false); await authAdmin.endSessions(target.id);   // auth.js reads the right live, so this is immediate
     return { uid };
+  } },
+
+  // KOC season writes (kocAccess.js says who may write what). Changes are applied together or not at all.
+  kocWrite: { auth: 'user', run: async ({ data, caller, env }) => {
+    if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in to change KOC data.');
+    let ops;
+    try { ops = checkKocOps(data?.ops, caller.roles ?? (caller.admin ? ['admin'] : [])); }
+    catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
+    return { written: await need(env, 'writeKoc')(ops) };
   } },
 
   // Every enabled account with its roles, for the roles screen. Never includes anything secret.
