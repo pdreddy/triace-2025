@@ -6,6 +6,7 @@ import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
 import { checkKocOps, checkKocRead, checkOwnership } from './kocAccess.js';
+import { unclaimOps } from '@pprc/core/kocEconomy.js';
 import { applyPlaceBet, applySettle, lineupPlan, emptyEconomy, applyIncreaseBet, applyChangePick, applyDaily, applyRedeem } from '@pprc/core/kocEconomy.js';
 import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
@@ -185,6 +186,37 @@ export const HANDLERS = {
       if (parts.length === 3 && parts[2] in own) return { value: own[parts[2]] };
     }
     return { value };
+  } },
+
+  // The two KOC admin actions that used a shared password: now for admins and organiser:koc only.
+  kocUnclaimPlayer: { auth: 'user', run: async ({ data, caller, env, now }) => {
+    if (!canOrganise(caller.roles ?? (caller.admin ? ['admin'] : []), 'koc')) throw new CallableError('permission-denied', 'KOC organiser access is required.');
+    const playerId = String(data?.playerId ?? '').trim(), read2 = need(env, 'readKocPrivate');
+    if (!/^[A-Za-z0-9_.:@-]{1,128}$/.test(playerId)) throw new CallableError('invalid-argument', 'playerId is required.');
+    const player = await read2(`players/${playerId}`);
+    if (!player) throw new CallableError('not-found', 'Player not found.');
+    const plan = unclaimOps({ playerId, player, claimed: await read2('claimedRosters') ?? {}, searchIndex: await read2('playerSearchIndex') ?? {}, now: (typeof now === 'function' ? now() : Date.now()), actor: caller.uid });
+    await need(env, 'writeKoc')(plan.ops);
+    return { ok: true, playerId, uid: plan.uid, freedName: plan.freedName };
+  } },
+  kocUpdateContact: { auth: 'user', run: async ({ data, caller, env, now }) => {
+    if (!canOrganise(caller.roles ?? (caller.admin ? ['admin'] : []), 'koc')) throw new CallableError('permission-denied', 'KOC organiser access is required.');
+    const uid = String(data?.uid ?? '').trim(), email = data?.email != null ? String(data.email).trim().toLowerCase() : '', phone = data?.phone != null ? String(data.phone).trim() : '';
+    if (!/^[A-Za-z0-9_.:@-]{1,128}$/.test(uid)) throw new CallableError('invalid-argument', 'uid is required.');
+    if (!email && !phone) throw new CallableError('invalid-argument', 'Provide an email or phone to update.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new CallableError('invalid-argument', 'Invalid email address.');
+    if (phone.length > 40) throw new CallableError('invalid-argument', 'Invalid phone number.');
+    const at = (typeof now === 'function' ? now() : Date.now()), ops = [];
+    if (email) {
+      const authAdmin = need(env, 'authAdmin'), user = await authAdmin.findByUid(uid);
+      if (!user) throw new CallableError('not-found', 'No account has that id.');
+      try { await authAdmin.setEmail(user.id, email); } catch (error) { throw new CallableError(error instanceof AccountError && error.code === 'email-exists' ? 'already-exists' : 'internal', 'Could not change the e-mail. It may already be in use.'); }
+      ops.push({ path: `masterPprcUsers/${uid}/email`, value: email }, { path: `masterPprcUsers/${uid}/emailVerified`, value: true });
+    }
+    if (phone) ops.push({ path: `masterPprcUsers/${uid}/phone`, value: phone });
+    ops.push({ path: `masterPprcUsers/${uid}/updatedAt`, value: at }, { path: `koc_s3/auditLogs/-${at.toString(36)}${uid.slice(0, 6)}`, value: { actionType: 'AdminContactUpdated', targetType: 'player', targetId: uid, performedByUserId: caller.uid, performedByRole: 'organiser', newValue: { uid, email: email || null, phone: phone || null }, timestamp: at } });
+    await need(env, 'writeKoc')(ops);
+    return { ok: true, uid, email: email || null, phone: phone || null };
   } },
 
   // Coins: place a bet (server-authoritative, as the Cloud Function was) and read your own wallet. Needs a real account, not a visitor.

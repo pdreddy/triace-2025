@@ -293,3 +293,25 @@ test('KOC accounts and players: people read and write only their own, never the 
   assert.equal((await write([{ path: 'masterPprcUsers/u3', value: { uid: 'u3', role: 'user', email: 'c@x.com' } }], { uid: 'u3', roles: [] })).written, 1, 'creating your own account with role user');
   assert.equal((await write([{ path: 'masterPprcUsers/u2/coins', value: 6 }, { path: 'players/p1/rating', value: 5 }], organiser)).written, 2);
 });
+
+test('KOC admin actions: unclaim frees a player everywhere, contact update changes e-mail and phone; only KOC organisers', async () => {
+  const { db, store } = await fresh(), authAdmin = memoryAuth();
+  authAdmin.setEmail = async (id, email) => { if (authAdmin.users.some(u => u.email === email && u.id !== id)) throw new AccountError('email-exists', 'taken'); authAdmin.users.find(u => u.id === id).email = email; };
+  authAdmin.users.push({ id: 'uuid-1', email: 'old@x.com', app_metadata: { legacy_uid: 'u1' } }, { id: 'uuid-2', email: 'taken@x.com', app_metadata: {} });
+  const ins = (path, value) => db.query("insert into raw.firebase_nodes (source, path, value) values ('po-bid', $1, $2::jsonb)", [path, JSON.stringify(value)]);
+  await ins('/players/p1', { fullName: 'Sam Lee', ownerUid: 'u1' }); await ins('/playerClaims/p1', { x: 1 }); await ins('/masterPprcUsers/u1', { uid: 'u1', playerId: 'p1', email: 'old@x.com' });
+  await ins('/claimedRosters/sam_lee', { name: 'Sam  Lee', uid: 'u1' }); await ins('/claimedRosters/other', { name: 'Zed', uid: 'u9' }); await ins('/playerSearchIndex/sam', { p1: true, p2: true });
+  const env = { authAdmin, readKocPrivate: async p => (await db.query('select read_koc_private($1) v', [p])).rows[0].v, writeKoc: async ops => (await db.query('select write_koc($1::jsonb) v', [JSON.stringify(ops)])).rows[0].v };
+  const org = { uid: 'o', roles: ['organiser:koc'] }, person = { uid: 'u1', roles: ['player'] }, now = () => 5000, read = p => env.readKocPrivate(p);
+  assert.equal(await code(runCallable('kocUnclaimPlayer', { playerId: 'p1' }, person, store, { env, now })), 'permission-denied');
+  assert.equal(await code(runCallable('kocUnclaimPlayer', { playerId: 'nope' }, org, store, { env, now })), 'not-found');
+  assert.deepEqual(await runCallable('kocUnclaimPlayer', { playerId: 'p1' }, org, store, { env, now }), { ok: true, playerId: 'p1', uid: 'u1', freedName: 'Sam Lee' });
+  assert.equal(await read('players/p1'), null); assert.equal(await read('claimedRosters/sam_lee'), null); assert.equal((await read('claimedRosters/other')).uid, 'u9');
+  assert.deepEqual(await read('playerSearchIndex/sam'), { p2: true }); const rec = await read('masterPprcUsers/u1'); assert.deepEqual([rec.playerId, rec.profileCompleted], [undefined, false]);
+  assert.equal(await code(runCallable('kocUpdateContact', { uid: 'u1', email: 'new@x.com' }, person, store, { env, now })), 'permission-denied');
+  assert.equal(await code(runCallable('kocUpdateContact', { uid: 'u1', email: 'bad' }, org, store, { env, now })), 'invalid-argument');
+  assert.equal(await code(runCallable('kocUpdateContact', { uid: 'u1', email: 'taken@x.com' }, org, store, { env, now })), 'already-exists');
+  assert.equal(await code(runCallable('kocUpdateContact', { uid: 'zz', email: 'a@b.co' }, org, store, { env, now })), 'not-found');
+  assert.deepEqual(await runCallable('kocUpdateContact', { uid: 'u1', email: 'New@X.com', phone: '555' }, org, store, { env, now }), { ok: true, uid: 'u1', email: 'new@x.com', phone: '555' });
+  assert.equal(authAdmin.users[0].email, 'new@x.com'); assert.deepEqual([(await read('masterPprcUsers/u1')).email, (await read('masterPprcUsers/u1')).phone], ['new@x.com', '555']);
+});

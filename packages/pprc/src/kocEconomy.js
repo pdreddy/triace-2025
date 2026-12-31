@@ -183,3 +183,17 @@ export function applyRedeem(current, { uid, rewardId }, now, roll = () => Math.f
   ((state.redemptions[uid] ||= {})[`${now.toString(36)}${Object.keys(state.redemptions[uid] || {}).length}`]) = { rewardId, name: reward.name, cost: reward.cost, outcome, at: now };
   return { state, result: outcome };
 }
+
+/* ── admin: unclaim a player ──────────────────────────────────────────── */
+const nameKey = name => String(name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+// Remove the player record, free the roster name so it can be claimed again, unlink the owning account, clear the search index entries.
+// Returns kocWrite-style changes (the server applies them directly) and what was freed.
+export function unclaimOps({ playerId, player, claimed, searchIndex, now, actor }) {
+  const uid = player.ownerUid || player.uid || null, rosterName = player.linkedRoster?.name || player.fullName || '', ops = [];
+  for (const root of ['players', 'playerClaims', 'playerAdmin']) ops.push({ path: `${root}/${playerId}`, value: null });
+  if (uid) ops.push({ path: `masterPprcUsers/${uid}/playerId`, value: null }, { path: `masterPprcUsers/${uid}/profileCompleted`, value: false }, { path: `masterPprcUsers/${uid}/updatedAt`, value: now });
+  for (const [key, entry] of Object.entries(claimed || {})) if (entry && (entry.playerId === playerId || (uid && entry.uid === uid) || (rosterName && nameKey(entry.name) === nameKey(rosterName)))) ops.push({ path: `claimedRosters/${key}`, value: null });
+  for (const [token, entries] of Object.entries(searchIndex || {})) if (entries && Object.hasOwn(entries, playerId)) ops.push({ path: `playerSearchIndex/${token}/${playerId}`, value: null });
+  ops.push({ path: `koc_s3/auditLogs/-${now.toString(36)}${playerId.slice(0, 6)}`, value: { actionType: 'AdminPlayerUnclaimed', targetType: 'player', targetId: playerId, performedByUserId: actor || 'server', performedByRole: 'organiser', newValue: { playerId, uid, freedName: rosterName }, timestamp: now } });
+  return { ops, uid, freedName: rosterName };
+}
