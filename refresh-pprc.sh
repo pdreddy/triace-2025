@@ -18,7 +18,8 @@ KEY=${PPRC_KEY:-}; [ -f "$KEY" ] || KEY=$(ls -t "$HOME"/Desktop/multiclub-890ea-
 [ -n "$KEY" ] || fail "Could not find multiclub-890ea-firebase-adminsdk-*.json in Desktop or Downloads (or a folder inside them)."
 
 if [ -z "$EXPORT" ]; then
-  EXPORT=$(ls -t "$HOME"/Downloads/*rtdb*export*.json "$HOME"/Desktop/*rtdb*export*.json "$HOME"/Downloads/*rtdb*.json "$HOME"/Desktop/*rtdb*.json "$HOME"/Desktop/*/*rtdb*.json "$HOME"/Downloads/*/*rtdb*.json 2>/dev/null | grep -v adminsdk | head -1)
+  EXPORT=$(ls -t "$HOME"/Desktop/koc2*rtdb*.json "$HOME"/Desktop/*/koc2*rtdb*.json "$HOME"/Downloads/koc2*rtdb*.json "$HOME"/Downloads/*/koc2*rtdb*.json 2>/dev/null | head -1)   # the KOC export, not another project's
+  [ -n "$EXPORT" ] || EXPORT=$(ls -t "$HOME"/Downloads/*rtdb*export*.json "$HOME"/Desktop/*rtdb*export*.json "$HOME"/Downloads/*rtdb*.json "$HOME"/Desktop/*rtdb*.json "$HOME"/Desktop/*/*rtdb*.json "$HOME"/Downloads/*/*rtdb*.json 2>/dev/null | grep -v adminsdk | head -1)
 fi
 [ -n "$EXPORT" ] && [ -f "$EXPORT" ] || fail "Could not find the KOC export. Run: bash refresh-pprc.sh /full/path/to/the-export.json"
 

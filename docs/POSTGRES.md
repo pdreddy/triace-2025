@@ -40,6 +40,8 @@ Every table has row-level security on and no policies, and the view is `security
 - Switching the app itself to Postgres (data layer, functions, sign-in) is a separate step.
 
 ## One command
+Easiest source: the three console exports (`koc2-20fb8-default-rtdb-export.json`, `multiclub-890ea-default-rtdb-export.json`, `po-bid-default-rtdb-export.json`, Firebase console → Realtime Database → ⋮ → Export JSON) in Desktop or Downloads, or one folder inside them. If `koc2-20fb8-…export.json` is found, the script uses the exports: no key files, no network, nothing written to Firebase; the PPRC data (ratings, names, Ladder 2026) is rebuilt from the KOC export on every run, and `clubs/koc` is dropped from memory and never saved. Without the exports it falls back to key files, below.
+
 ```bash
 bash migrate-postgres.sh --refresh      # rebuild PPRC data in Firebase, export all projects, load Postgres, verify
 bash migrate-postgres.sh                # same without the Firebase refresh

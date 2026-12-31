@@ -91,3 +91,27 @@ test('migrate-postgres.sh keeps the connection string private and offers the who
   assert.match(sh, /URL_FILE="\$HOME\/\.pprc-database-url"/);    // outside the repo
   assert.match(sh, /--refresh\) REFRESH=1/);
 });
+
+test('extraRoots keeps raw roots, replaces the PPRC trees and drops clubs/koc entirely', async () => {
+  const { extraRoots } = await import('../../scripts/postgres/transform.mjs');
+  const roots = extraRoots({ pprcMaster: { a: 1 }, pprcClubs: { b: 2 }, ladder: { s: 1 }, clubs: { koc: { secret: 1 }, triace: { x: 1 } }, accounts: { u: 1 } });
+  assert.deepEqual(roots, { ladder: { s: 1 }, clubs: { triace: { x: 1 } }, accounts: { u: 1 } });
+  assert.deepEqual(extraRoots({ clubs: { koc: { secret: 1 } } }), {});
+  assert.ok(!JSON.stringify(roots).includes('secret'));
+});
+
+test('from-exports builds the PPRC data from a console export and the migration loads Ladder 2026 as a season (no key, no network)', async () => {
+  const { execFileSync } = await import('node:child_process'), fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-exports-')), out = path.join(dir, 'out'), repo = new URL('../../', import.meta.url).pathname;
+  fs.writeFileSync(path.join(dir, 'koc2-20fb8-default-rtdb-export.json'), JSON.stringify({ KOC2DB: {}, koc_s3: { matches: {} } }));
+  fs.writeFileSync(path.join(dir, 'multiclub-890ea-default-rtdb-export.json'), JSON.stringify({ clubs: { koc: { SECRETMARK: 1 }, triace: { x: 1 } }, accounts: { u: 1 } }));
+  execFileSync('node', ['scripts/postgres/from-exports.mjs', dir, out], { cwd: repo, stdio: 'pipe' });
+  const tree = JSON.parse(fs.readFileSync(path.join(out, 'pg-multiclub.json'), 'utf8'));
+  assert.ok(!JSON.stringify(tree).includes('SECRETMARK'));
+  assert.ok(tree.pprcClubs.ladder.seasons.y2026, 'the Ladder 2026 season is there');
+  assert.deepEqual(Object.keys(tree.clubs), ['triace']);
+  const rows = transform(tree), db = new PGlite(); await loadAll(db, { rows });
+  assert.ok(rows.seasons.some(s => s.id === 'ladder-y2026'));
+  assert.ok(rows.matches.filter(m => m.season_id === 'ladder-y2026').length > 0, 'ladder matches are loaded');
+  assert.deepEqual(await verify(db, rows), []);
+});

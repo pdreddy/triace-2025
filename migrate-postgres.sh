@@ -26,13 +26,22 @@ if [ "$DRY" = 0 ] && [ -z "${DATABASE_URL:-}" ]; then
 fi
 [ -d node_modules/pg ] || npm install >/dev/null || fail "npm install failed."
 
-if [ "$REFRESH" = 1 ]; then
+# Console exports (koc2-20fb8-default-rtdb-export.json and friends) are the easiest source: no key files, nothing written to Firebase.
+EXPORTS=$(dirname "$(ls -t "$HOME"/Desktop/koc2-20fb8-default-rtdb-export.json "$HOME"/Desktop/*/koc2-20fb8-default-rtdb-export.json "$HOME"/Downloads/koc2-20fb8-default-rtdb-export.json "$HOME"/Downloads/*/koc2-20fb8-default-rtdb-export.json 2>/dev/null | head -1)" 2>/dev/null)
+[ -f "$EXPORTS/koc2-20fb8-default-rtdb-export.json" ] || EXPORTS=""
+
+if [ -n "$EXPORTS" ]; then
+  echo "== Using the Firebase exports in $EXPORTS (no key files; Firebase is not changed)"
+  [ "$REFRESH" = 1 ] && echo "(--refresh is not needed here: the PPRC data is rebuilt from the export every run.)"
+  node scripts/postgres/from-exports.mjs "$EXPORTS" "$OUT" || fail "Could not prepare the data from the exports."
+elif [ "$REFRESH" = 1 ]; then
   echo "== Refresh the PPRC data in Firebase first (rebuilds pprcMaster and pprcClubs; refresh-pprc.sh saves a backup)"
   CHECK=$(bash refresh-pprc.sh --dry-run 2>&1) || { echo "$CHECK" | tail -15; fail "The refresh would fail (see above). Nothing was changed."; }
   [ "$DRY" = 1 ] && echo "Dry run: skipping the live Firebase write." || { bash refresh-pprc.sh || fail "The refresh failed."; }
   echo
 fi
 
+if [ -z "$EXPORTS" ]; then
 # One key file per Firebase project, found by name in Desktop or Downloads (or one folder inside them) (never read by Claude). Without one, that project is skipped
 # (multiclub still gives the PPRC data; its live TRIACE and ladder data need the key).
 key_for() { ls -t "$HOME"/Desktop/"$1"-firebase-adminsdk-*.json "$HOME"/Desktop/*/"$1"-firebase-adminsdk-*.json "$HOME"/Downloads/"$1"-firebase-adminsdk-*.json "$HOME"/Downloads/*/"$1"-firebase-adminsdk-*.json 2>/dev/null | head -1; }
@@ -45,6 +54,7 @@ export_one() {   # <name> <project id> <what it holds>
 export_one multiclub multiclub-890ea "PPRC data, live TRIACE and ladder data"
 export_one pobid po-bid "KOC 3"
 export_one koc2 koc2-20fb8 "KOC 2 (old)"
+fi
 
 echo; echo "== Load into Postgres"
 if [ "$DRY" = 1 ]; then node scripts/postgres/migrate.mjs "$OUT" --dry-run; else node scripts/postgres/migrate.mjs "$OUT" --database-url "$DATABASE_URL"; fi

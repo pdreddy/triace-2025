@@ -64,3 +64,15 @@ export function rawNodes(source, tree) {
   }
   return nodes;
 }
+
+// The roots of a console export of multiclub-890ea that are kept as raw JSON: pprcMaster and pprcClubs are replaced by the freshly
+// built ones, and clubs/koc (live KOC data) is dropped here and never written anywhere.
+export function extraRoots(multiclubExport) {
+  const roots = {};
+  for (const [root, value] of Object.entries(multiclubExport || {})) {
+    if (root === 'pprcMaster' || root === 'pprcClubs') continue;
+    if (root === 'clubs' && value && typeof value === 'object') { const { koc, ...rest } = value; if (Object.keys(rest).length) roots.clubs = rest; continue; }
+    roots[root] = value;
+  }
+  return roots;
+}
