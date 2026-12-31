@@ -13,8 +13,7 @@ for arg in "$@"; do
   case "$arg" in --full) FULL=1 ;; --no-open) OPEN=0 ;; *) echo "Unknown option: $arg"; exit 1 ;; esac
 done
 
-if ! command -v node >/dev/null; then echo "Node.js 24.12+ (<25) is required. Install it from https://nodejs.org"; exit 1; fi
-node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major === 24 && minor >= 12 ? 0 : 1)' || { echo "This app requires Node 24.12+ (below 25)."; exit 1; }
+. scripts/ensure-node.sh || exit 1   # fixes Node by itself (nvm or Homebrew) when it is too old
 step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 RESULT=0
 

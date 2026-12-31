@@ -45,8 +45,13 @@ summary() {
 }
 
 command -v git >/dev/null || { echo "git is not installed."; exit 1; }
-command -v node >/dev/null || { echo "Node is not installed. Install Node 24.12+ (<25) from https://nodejs.org"; exit 1; }
-node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major === 24 && minor >= 12 ? 0 : 1)' || { echo "This app requires Node 24.12+ (below 25)."; exit 1; }
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$HERE/scripts/ensure-node.sh" ]; then
+  . "$HERE/scripts/ensure-node.sh" || exit 1   # fixes Node by itself (nvm or Homebrew) when it is too old
+else
+  command -v node >/dev/null || { echo "Node is not installed. Install Node 24.12+ (<25) from https://nodejs.org"; exit 1; }
+  node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major === 24 && minor >= 12 ? 0 : 1)' || { echo "This app requires Node 24.12+ (below 25)."; exit 1; }
+fi
 
 say "Fetching $REPO ($BRANCH) into $DIR"
 if [ -d "$DIR/.git" ]; then
