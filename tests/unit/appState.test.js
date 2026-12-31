@@ -92,3 +92,18 @@ test('read_public returns PPRC nodes in the shape Firebase gives, at any depth, 
   assert.deepEqual(await read('pprcMaster/players'), { p_a: { name: 'A', clubs: { koc: true } } });             // only the multiclub source, never po-bid
   for (const bad of ['accounts/u1', 'traice2_0', '', '//', 'pprcMaster//players', 'users']) await assert.rejects(read(bad), /not a public path/, bad);
 });
+
+test('read_koc returns KOC season data like Firebase, prefers po-bid, and refuses accounts and everything else', async () => {
+  const db = new PGlite(), raw = [
+    { source: 'po-bid', path: '/koc_s3/teams', value: { t1: { name: 'Aces' } } }, { source: 'po-bid', path: '/koc_s3/matches', value: { m1: { week: 1 } } },
+    { source: 'koc2-20fb8', path: '/koc_s3/teams', value: { t1: { name: 'OLD' } } }, { source: 'koc2-20fb8', path: '/KOC2DB/teams', value: { x: { name: 'Season 2' } } },
+    { source: 'po-bid', path: '/masterPprcUsers/u1', value: { email: 'secret' } }];
+  await loadAll(db, { rows: {}, raw });
+  const read = async path => (await db.query('select read_koc($1) v', [path])).rows[0].v;
+  assert.deepEqual(await read('koc_s3/teams'), { t1: { name: 'Aces' } });
+  assert.equal(await read('/koc_s3/teams/t1/name'), 'Aces');
+  assert.deepEqual(Object.keys(await read('koc_s3')).sort(), ['matches', 'teams']);
+  assert.deepEqual(await read('KOC2DB/teams'), { x: { name: 'Season 2' } });
+  assert.equal(await read('koc_s3/schedule'), null);
+  for (const bad of ['masterPprcUsers/u1', 'masterPprcUsers', 'pprcMaster', '', 'koc_s3//teams', 'traice2_0']) await assert.rejects(read(bad), /not a KOC path/, bad);
+});

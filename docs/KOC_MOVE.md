@@ -1,6 +1,8 @@
 # Moving KOC onto Supabase
 
-Status: **designed, not started.** The move needs a copy of the KOC data that only you can make, and the KOC screens (about 20,000 lines under `koc/`) read Firebase directly, so nothing can be ported or tested without it. Rule for all of it: the live `clubs/koc` data is never read, written or exposed by this repo; work only from the export you make.
+Status: **read side built; writes and screens not started.** The database function `read_koc(path)` and the browser helper `createKocReads` (`src/services/supabaseReads.js`) read KOC season data (`koc_s3`, `KOC2DB`, `KOC2DBPONEW`) from the copy in `raw.firebase_nodes` that the earlier migration loaded (sources `po-bid` and `koc2-20fb8`), for signed-in visitors only; accounts, wallets and predictions are refused. It is only as fresh as that last copy. The write side (lineups, scores, admin edits), the account move and the KOC screens still need the work below, and a fresh export for anything changed since the last copy.
+
+Old status: The move needs a copy of the KOC data that only you can make, and the KOC screens (about 20,000 lines under `koc/`) read Firebase directly, so nothing can be ported or tested without it. Rule for all of it: the live `clubs/koc` data is never read, written or exposed by this repo; work only from the export you make.
 
 ## What KOC stores today (from `koc/src/firebasePaths.jsx` and `koc/database.rules.json`)
 

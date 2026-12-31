@@ -199,6 +199,27 @@ begin
   return v;
 end $$;
 
+-- KOC's season data (koc_s3, the older KOC2DB seasons) copied from Firebase, read the way Firebase's rules allowed: any signed-in
+-- visitor (a visitor's anonymous sign-in counts), nobody else. Accounts, wallets and predictions are NOT readable here. The newest copy
+-- of a path wins: po-bid (KOC 3) before koc2-20fb8 (KOC 2).
+create or replace function read_koc(p_path text) returns jsonb
+language plpgsql stable security definer set search_path = public, raw as $$
+declare parts text[] := string_to_array(trim(both '/' from p_path), '/'); v jsonb;
+begin
+  if coalesce(parts[1], '') not in ('koc_s3', 'KOC2DB', 'KOC2DBPONEW') or exists (select 1 from unnest(parts) x where x = '' or x = '__proto__') then
+    raise exception 'not a KOC path: %', p_path using errcode = '42501';
+  end if;
+  if array_length(parts, 1) = 1 then
+    select jsonb_object_agg(substr(path, length(parts[1]) + 3), value) into v from raw.firebase_nodes
+      where source = (select source from raw.firebase_nodes where starts_with(path, '/' || parts[1] || '/') and source in ('po-bid', 'koc2-20fb8') order by source = 'po-bid' desc limit 1)
+        and starts_with(path, '/' || parts[1] || '/');
+    return v;
+  end if;
+  select value into v from raw.firebase_nodes where source in ('po-bid', 'koc2-20fb8') and path = '/' || parts[1] || '/' || parts[2] order by source = 'po-bid' desc limit 1;
+  if array_length(parts, 1) > 2 then v := v #> parts[3:]; end if;
+  return v;
+end $$;
+
 -- Writes whole pprcMaster nodes (players, nameIndex, utrHistory, ratings, ...) after an admin's UTR upload. Service role only; the app's
 -- reads (read_public) see the change at once. The typed tables above are not touched: re-running the migration rebuilds them from these nodes.
 create or replace function write_pprc_nodes(p_nodes jsonb) returns int
@@ -218,7 +239,7 @@ end $$;
 revoke all on function get_state(text), put_state(text, bigint, jsonb), write_pprc_nodes(jsonb) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup(), write_pprc_nodes(jsonb) to service_role; end if;
-  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; end if;
+  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; grant execute on function read_koc(text) to authenticated; end if;
 end $$;
 
 -- Supabase serves the public schema through a REST API that anyone with the (public) anon key can call. Row-level security with no

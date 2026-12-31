@@ -51,3 +51,12 @@ export function createSupabaseReads({ rpc = createRpc(), intervalMs = 15000 } = 
   };
 }
 
+
+// KOC's copied season data, read like Firebase's get/onValue: a path in, the node out (null when missing).
+export function createKocReads({ rpc = createRpc(), intervalMs = 15000 } = {}) {
+  const path = value => String(value).replace(/^\/+/, '');
+  return {
+    get: value => rpc('read_koc', { p_path: path(value) }),
+    subscribe(value, callback, onError = () => {}) { return poll(() => rpc('read_koc', { p_path: path(value) }), callback, onError, intervalMs); }
+  };
+}
