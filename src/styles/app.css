@@ -2146,3 +2146,18 @@ progress::-moz-progress-bar { background: light-dark(#4f8a3c, #d9f24b); }
 @media (min-width: 761px) and (max-width: 1440px) { .topbar-inner { gap: 8px; } .brand:not(.pprc) b { display: none; } }
 .standings thead th { font-family: var(--body); font-size: 11.5px; font-weight: 700; }
 @media (min-width: 761px) and (max-width: 1440px) { .tabs a, .nav-locked { font-size: 12.5px; padding: 6px 4px; } }
+/* TRIACE home: follow your team, this round, latest results */
+.triace-home > section { margin-bottom: 28px; }
+.section-head, .my-team header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; margin-bottom: 14px; }
+.section-head a { font-weight: 600; padding: 6px 0; }
+.my-team { display: grid; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.my-team header { margin-bottom: 0; }
+.my-team .field { width: min(100%, 330px); margin-bottom: 0; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.facts dd { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--strong); }
+.facts dt { color: var(--soft); font-size: 14px; line-height: 1.3; }
+.triace-home .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.triace-home .two h3 { margin-bottom: 8px; }
+.fixture-list.one { grid-template-columns: 1fr; }
+@media (min-width: 900px) { .my-team.chosen { grid-template-columns: 1fr 1fr; } .my-team.chosen header { grid-column: 1; } .my-team.chosen .facts { grid-column: 1; } .my-team.chosen .next, .my-team.chosen > p { grid-column: 2; grid-row: 1 / 3; } }
