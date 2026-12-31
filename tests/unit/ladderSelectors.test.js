@@ -76,7 +76,7 @@ test('the development seed builds a valid season through the engine and never re
   assert.throws(() => seedDemoLadder(state, T0), /never replaces/);
 });
 test('real-roster setup: every player in the Ladder 2026 file once, seeded by UTR, created as a draft without touching other seasons', async () => {
-  const { ladderRoster } = await import('../../functions/lib/ladder.js'), { planSeason } = await import('../../scripts/ladder-setup.mjs');
+  const { ladderRoster } = await import('@ladder/core/results.js'), { planSeason } = await import('../../scripts/ladder-setup.mjs');
   const roster = ladderRoster('Stage|Group|Round|Home|Away|Winner|WinType|Date|Sets|Status\nRound Robin|A|W1|Ann Lee [4.5000]|Bo Diaz [5.25]|Bo Diaz [5.25]|Score|2026-10-01 01:00|1-6, 2-6|Locked\nRound Robin|A|W2|Bo  Diaz [5.25]|Cy Roe|Cy Roe|Score|2026-10-02 01:00|1-6, 2-6|Locked');
   assert.deepEqual(roster, [{ name: 'Ann Lee', key: 'ann lee', rating: 4.5 }, { name: 'Bo Diaz', key: 'bo diaz', rating: 5.25 }, { name: 'Cy Roe', key: 'cy roe', rating: null }]);
   const existing = ladder({ count: 2 });

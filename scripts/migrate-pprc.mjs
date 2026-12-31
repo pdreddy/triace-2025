@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildMultiClub, reportText } from '@pprc/core/pprcMigrate.js';
-import { parseLadder, LADDER } from '../functions/lib/ladder.js';
+import { parseLadder, LADDER } from '@ladder/core/results.js';
 import { parseUtrFile } from '@pprc/core/pprcSync.js';
 import { nameKey } from '@pprc/core/pprc.js';
 import { renderDecisionPage } from './name-decisions-page.mjs';

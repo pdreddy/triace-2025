@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_RULES, RULE_GROUPS, validateRules, diffRules, describeRules, challengeRange, inChallengeRange } from '../../functions/lib/singlesLadder/config.js';
-import { nextDeadline, zonedTime, localDate } from '../../functions/lib/singlesLadder/time.js';
+import { DEFAULT_RULES, RULE_GROUPS, validateRules, diffRules, describeRules, challengeRange, inChallengeRange } from '@ladder/core/config.js';
+import { nextDeadline, zonedTime, localDate } from '@ladder/core/time.js';
 import { custom } from './ladderHarness.js';
 
 test('the initial defaults match the agreed starting rules and are valid', () => {

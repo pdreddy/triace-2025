@@ -30,3 +30,9 @@ test('deploying builds the bundle first and runs it', () => {
   assert.match(scripts['test:rules'], /^npm run build:functions && /);
   assert.match(scripts.emulators, /^npm run build:functions && /);
 });
+
+// The ladder engine has its own ValidationError class; a refusal must still reach the player as a clear message, not as "internal".
+test('the backend and the demo server recognise a rule refusal by its name, whichever package raised it', () => {
+  assert.match(read('functions/index.js'), /error instanceof ValidationError \|\| error\?\.name === 'ValidationError'/);
+  assert.match(read('scripts/demo-plugin.mjs'), /error instanceof ValidationError \|\| error\?\.name === 'ValidationError'/);
+});

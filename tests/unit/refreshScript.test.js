@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { planImport } from '@pprc/core/pprcImport.js';
 import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
-import { parseLadder, LADDER } from '../../functions/lib/ladder.js';
+import { parseLadder, LADDER } from '@ladder/core/results.js';
 
 // The admin UTR upload re-rates everyone from the stored match records (pprcClubs), so a refresh that loads only the
 // ratings (pprcMaster) would leave the Ladder out of the next UTR upload.

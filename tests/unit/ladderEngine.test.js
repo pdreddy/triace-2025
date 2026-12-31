@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyLadder, validateScore } from '../../functions/lib/singlesLadder/engine.js';
-import { DEFAULT_RULES, completeRules, validateRules } from '../../functions/lib/singlesLadder/config.js';
+import { applyLadder, validateScore } from '@ladder/core/engine.js';
+import { DEFAULT_RULES, completeRules, validateRules } from '@ladder/core/config.js';
 import { T0, HOUR, DAY, admin, run, act, season, lastChallenge, challengeIds, custom, ladder, play, ranks, points } from './ladderHarness.js';
 
 const refuses = (fn, pattern) => assert.throws(fn, error => error.name === 'ValidationError' && pattern.test(error.message), String(pattern));

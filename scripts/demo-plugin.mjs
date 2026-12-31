@@ -8,9 +8,9 @@ import { applyGenerateFixtures, applyGeneratePlayoffs, applySubmitResult, applyR
 import { adminEmail, validateAdminUsername, newAdminPassword, checkRemoval } from '../functions/lib/admins.js';
 import { newPassword, usernameAttempt, loginNames, captainUid, loginEmail, normalizePassword } from '../functions/lib/captainLogin.js';
 import { validateLegacySeason } from '../functions/lib/legacy.js';
-import { applyLadder } from '../functions/lib/singlesLadder/engine.js';
+import { applyLadder } from '@ladder/core/engine.js';
 import { groupAPractice, GROUP_A_PASSWORD } from './group-a-practice.mjs';
-import { playerLoginEmail } from '../functions/lib/playerAccount.js';
+import { playerLoginEmail } from '@ladder/core/playerAccount.js';
 import { DEMO_ROSTER, seedDemoLadder, demoUid } from './ladder-dev-fixtures.mjs';
 import { applyCreatePost, applyExpressInterest, applyClosePost, applyMarkPicked, applyReopenPost } from '../functions/lib/partners.js';
 const digest = value => createHash('sha256').update(value).digest();
@@ -246,7 +246,7 @@ export function demoPlugin(env) {
         if (endpoint === '/review-result') return send(200, await mutate(current => applyReviewResult(current, payload)));
         if (endpoint === '/recalculate') return send(200, await mutate(current => applyRecalculation(current)));
         return send(404, { error: 'Unknown endpoint.' });
-      } catch (error) { send(error instanceof ValidationError ? 400 : 500, { error: error instanceof ValidationError ? error.message : 'Local demo failed. Check its data directory and server output.' }); }
+      } catch (error) { send((error instanceof ValidationError || error?.name === 'ValidationError') ? 400 : 500, { error: (error instanceof ValidationError || error?.name === 'ValidationError') ? error.message : 'Local demo failed. Check its data directory and server output.' }); }
     });
   } };
 }

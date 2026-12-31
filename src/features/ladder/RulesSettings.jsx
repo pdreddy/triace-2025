@@ -2,7 +2,7 @@
 // definition; validation here is the same function the server runs, and the server runs it again before saving.
 import { useEffect, useMemo, useState } from 'react';
 import { Message } from '../../components/UI';
-import { RULE_GROUPS, validateRules, diffRules, describeRules, completeRules } from '../../../functions/lib/singlesLadder/config.js';
+import { RULE_GROUPS, validateRules, diffRules, describeRules, completeRules } from '@ladder/core/config.js';
 import { useLadder, useAction } from './LadderContext';
 
 export default function RulesSettings() {

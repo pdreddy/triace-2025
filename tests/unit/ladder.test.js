@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parseLadder, parseSets, LADDER } from '../../functions/lib/ladder.js';
+import { parseLadder, parseSets, LADDER } from '@ladder/core/results.js';
 import { buildMultiClub, applySeeds } from '@pprc/core/pprcMigrate.js';
 import { parseUtrFile } from '@pprc/core/pprcSync.js';
 import { playerBadges, seasonLabel } from '@pprc/core/pprcBadges.js';
@@ -70,7 +70,7 @@ test('the Ladder badge reads "Ladder 2026" with a ladder icon', () => {
 });
 
 test('Ladder 2026 for display: every row, PPRC spellings, group records, playoffs and the champion once a final exists', async () => {
-  const { ladderSeason } = await import('../../functions/lib/ladder.js');
+  const { ladderSeason } = await import('@ladder/core/results.js');
   const decisions = JSON.parse(file('name-decisions.json')), season = ladderSeason(file('ladder-2026.psv'), decisions);
   assert.deepEqual([season.players, season.matches, season.groups.map(g => g.name).join(), season.playoffs.length, season.champion], [62, 96, 'Group A,Group B,Group C,Group D', 2, null]);
   const names = season.groups.flatMap(g => g.players.map(p => p.name));

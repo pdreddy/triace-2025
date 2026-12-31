@@ -4,7 +4,7 @@ import { EmptyState, Message } from '../../components/UI';
 import { useLadder, useAction } from './LadderContext';
 import { entries, pointsBreakdown, POINT_LABELS } from './selectors';
 import { Chip, Form, Input, When, endOfDay, CategorySelect } from './ui';
-import { REQUEST_CATEGORIES } from '../../../functions/lib/singlesLadder/config.js';
+import { REQUEST_CATEGORIES } from '@ladder/core/config.js';
 
 const REQUEST_TONE = { pending: 'warn', approved: 'good', denied: 'muted' };
 export default function Activity() {

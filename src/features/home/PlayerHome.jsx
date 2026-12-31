@@ -3,7 +3,7 @@
 import { Link } from 'react-router-dom';
 import { useTournament, useMyTeams } from '../../hooks/useTournament';
 import { Icon } from '../../components/Icons';
-import { formatInZone } from '../../../functions/lib/singlesLadder/time.js';
+import { formatInZone } from '@ladder/core/time.js';
 import { MODULES } from '../modules';
 import { triaceSummary } from '../triace/summary';
 import { useLadder } from '../ladder/LadderContext';

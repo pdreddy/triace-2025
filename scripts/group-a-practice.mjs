@@ -1,11 +1,11 @@
 // LOCAL ONLY: actual Group A names, UTR seeds and reference matches; fresh practice results.
 import fs from 'node:fs';
-import { ladderSeason, parseLadder, LADDER } from '../functions/lib/ladder.js';
+import { ladderSeason, parseLadder, LADDER } from '@ladder/core/results.js';
 import { buildMultiClub } from '@pprc/core/pprcMigrate.js';
 import { parseUtrFile } from '@pprc/core/pprcSync.js';
 import { nameKey } from '@pprc/core/pprc.js';
-import { applyLadder } from '../functions/lib/singlesLadder/engine.js';
-import { DEFAULT_RULES } from '../functions/lib/singlesLadder/config.js';
+import { applyLadder } from '@ladder/core/engine.js';
+import { DEFAULT_RULES } from '@ladder/core/config.js';
 import { matchRoster } from './ladder-setup.mjs';
 
 export const GROUP_A_SEASON = 'group-a-practice';

@@ -6,9 +6,10 @@ Today only the first package is split out; the rest follow one at a time, each a
 ```
 packages/
   pprc/        @pprc/core      DONE   rating engine, names, rankings, badges, migration and UTR-sync logic
-  ladder/      (next)                 singles ladder engine, its screens and callables
-  triace/      (next)                 league, tiers, scoring, registration, partners
-  ui/          (next)                 shared components and styles
+  ladder/      @ladder/core    DONE   ladder rules and engine, Ladder 2026 results reader, player-login helpers
+                               (screens in src/features/ladder move in after the ui package: they use 20 shared imports)
+  ui/          (next)                 shared components, icons and styles
+  triace/      (later)                league, tiers, scoring, registration, partners
 src/           the web app (Vite + React): pages and the Firebase/demo services
 functions/     the Firebase backend: functions/index.js assembles the callables
 ```
@@ -30,6 +31,17 @@ The package imports nothing from the Triace code. Data stays outside it and is p
 
 Reusing it in another repo (for example KOC): copy or link `packages/pprc`, or add it as a workspace package, and import
 the same paths. Its tests are in `tests/unit/pprc*.test.js`, `rankings.test.js` and `nameResolver.test.js`.
+
+## @ladder/core (`packages/ladder`)
+The Singles Ladder policy: `config` (rules and their validation), `engine` (`applyLadder`: every challenge, result, position and
+point change, with the server deciding the time and the names), `time`, `results` (reads the Ladder 2026 results table into
+seasons) and `playerAccount`. It depends only on `@pprc/core`. A rule refusal is its own `ValidationError` (`errors.js`);
+the backend and the demo server recognise it by name. The `ladderAction` callable that wraps it in a transaction is still in
+`functions/index.js`, which assembles the callables.
+
+## Rules the packages follow (checked by `tests/unit/packages.test.js`)
+A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `functions/`,
+`scripts/` or a relative path out of its own folder. Data it needs (such as the name decisions) is passed in as an argument.
 
 ## How the backend is deployed now
 Firebase uploads only the `functions/` folder, so code in `packages/` cannot be reached from it directly.

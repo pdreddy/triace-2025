@@ -1,6 +1,6 @@
 // Shared helpers for the Singles Ladder unit tests (not a test file itself).
-import { applyLadder } from '../../functions/lib/singlesLadder/engine.js';
-import { DEFAULT_RULES } from '../../functions/lib/singlesLadder/config.js';
+import { applyLadder } from '@ladder/core/engine.js';
+import { DEFAULT_RULES } from '@ladder/core/config.js';
 
 export const T0 = Date.parse('2026-11-09T18:00:00Z');   // Monday noon in Chicago (CST)
 export const HOUR = 3600000, DAY = 86400000;

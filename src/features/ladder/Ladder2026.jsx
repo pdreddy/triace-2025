@@ -3,7 +3,7 @@
 // their settled PPRC name and linked to their PPRC profile. Nothing here is typed by hand.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ladderSeason } from '../../../functions/lib/ladder.js';
+import { ladderSeason } from '@ladder/core/results.js';
 import { playerIdFor } from '@pprc/core/pprc.js';
 import results from '../../../scripts/migration/ladder-2026.psv?raw';
 import decisions from '../../../scripts/migration/name-decisions.json';

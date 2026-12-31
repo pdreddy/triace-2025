@@ -5,7 +5,7 @@ import { getDatabase, ref, onValue, get, connectDatabaseEmulator } from 'firebas
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions';
 import { rulesOf, DEFAULT_SEASON_NAME } from '../../functions/lib/tournament.js';
 import { dbPaths } from '../config/dbPaths.js';
-import { isPlayerEmail, playerLoginEmail } from '../../functions/lib/playerAccount.js';
+import { isPlayerEmail, playerLoginEmail } from '@ladder/core/playerAccount.js';
 import { isCaptainEmail, loginEmail, normalizePassword } from '../../functions/lib/captainAccount.js';
 import { runSetupChecks } from './setupChecks.js';
 const env = import.meta.env;

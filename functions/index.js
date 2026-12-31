@@ -1,4 +1,4 @@
-import { applyLadder, isKey as isLadderKey } from './lib/singlesLadder/engine.js';
+import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { syncGroupRosterNames } from './lib/leagueGroups.js';
 import { initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
@@ -63,7 +63,7 @@ async function mutate(operation, path = paths.root) {
     return outcome;
   } catch (error) {
     if (error instanceof HttpsError) throw error;
-    if (error instanceof ValidationError) throw new HttpsError('failed-precondition', error.message);
+    if (error instanceof ValidationError || error?.name === 'ValidationError') throw new HttpsError('failed-precondition', error.message);   // the ladder has its own ValidationError class
     console.error('Tournament update failed', { name: error.name, code: error.code });
     throw new HttpsError('internal', 'Could not save the update. Please retry.');
   } finally { if (listener) root.off('value', listener); }
@@ -271,7 +271,7 @@ export const backupNow = onCall(options, async request => {
 // ---------- Singles Ladder ----------
 // One callable for every ladder change. It reuses the same sign-in, the same current-admin check and the same atomic
 // transaction as the tournament, but the transaction covers only the `ladder` node, so ladder play and TRIACE never
-// contend. The policy is functions/lib/singlesLadder/engine.js; the browser supplies no names, UTRs, roles or time.
+// contend. The policy is packages/ladder/src/engine.js; the browser supplies no names, UTRs, roles or time.
 const LADDER_PATH = `${paths.root}/ladder`;
 const ladderMutate = (payload, actor, id) => mutate((state, { now }) => { const out = applyLadder(state, payload, actor, { now, id }); return { state: JSON.parse(JSON.stringify(out.state)), result: out.result }; }, LADDER_PATH);
 // "Verified PPRC Player": the person already has a match on record in TRIACE, KOC or the Ladder.

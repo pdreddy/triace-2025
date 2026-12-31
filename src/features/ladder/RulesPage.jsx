@@ -1,4 +1,4 @@
-import { describeRules } from '../../../functions/lib/singlesLadder/config.js';
+import { describeRules } from '@ladder/core/config.js';
 import { useLadder } from './LadderContext';
 import { When } from './ui';
 

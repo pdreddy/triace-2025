@@ -51,7 +51,7 @@ src/features/home/                 Player Home, Coming Soon
 src/features/triace/summary.js     what the Home card shows about a captain's team (TRIACE pages stay in src/pages)
 src/features/ladder/               LadderContext (data access), selectors (pure), pages, organizer, rules settings
 src/services/firebase.js|demo.js   subscribeLadder(path) and ladderAction(payload): the only two ladder calls
-functions/lib/singlesLadder/
+packages/ladder/src/
   config.js                        every business rule: type, limits, INITIAL default, help text, validation, Rules-page text
   time.js                          deadlines in the season timezone (DST-safe); storage is UTC
   engine.js                        applyLadder(state, payload, actor, ctx): all policy, pure, transaction-safe

@@ -13,9 +13,9 @@
 // player's sign-in, then open it from /ladder/admin. It never writes outside <root>/ladder and refuses to touch a
 // season id that already exists.
 import fs from 'node:fs';
-import { ladderRoster } from '../functions/lib/ladder.js';
+import { ladderRoster } from '@ladder/core/results.js';
 import { nameKey, createRegistry, resolveName } from '@pprc/core/pprc.js';
-import { applyLadder } from '../functions/lib/singlesLadder/engine.js';
+import { applyLadder } from '@ladder/core/engine.js';
 import { resolveDbPaths } from '../functions/lib/paths.js';
 
 const args = process.argv.slice(2), opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

@@ -1,6 +1,6 @@
 // Pure read helpers for the Singles Ladder screens. No React and no Firebase here: components get their numbers from
-// these functions, and every business value comes from the season's own rules (functions/lib/singlesLadder/config.js).
-import { inChallengeRange } from '../../../functions/lib/singlesLadder/config.js';
+// these functions, and every business value comes from the season's own rules (packages/ladder/src/config.js).
+import { inChallengeRange } from '@ladder/core/config.js';
 
 const DAY = 86400000;
 export const ACTIVE = ['pending', 'accepted', 'submitted', 'disputed'];

@@ -7,7 +7,7 @@
 //           public:  { [seasonId]: { rules, rulesHistory, players, challenges, points, penalties } },
 //           private: { [seasonId]: { requests: { [playerId]: {...} }, notifications: { [playerId]: {...} } } },
 //           audit: { [id]: entry }, accounts: { [uid]: playerId }, ops: { [opId]: at } }
-import { ValidationError } from '../tournament.js';
+import { ValidationError } from './errors.js';
 import { RULES_SCHEMA, DEFAULT_RULES, REQUEST_CATEGORIES, validateRules, diffRules, completeRules, inChallengeRange } from './config.js';
 import { nextDeadline } from './time.js';
 

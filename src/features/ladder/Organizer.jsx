@@ -6,7 +6,7 @@ import { EmptyState, Message } from '../../components/UI';
 import PprcLookup from '../../components/PprcLookup';
 import { useLadder, useLadderAdmin, useAction } from './LadderContext';
 import { standings, entries, isActive, exportCsv, STATUS_LABELS, verifiedLabel } from './selectors';
-import { REQUEST_CATEGORIES } from '../../../functions/lib/singlesLadder/config.js';
+import { REQUEST_CATEGORIES } from '@ladder/core/config.js';
 import { Chip, Form, Input, Select, When, endOfDay } from './ui';
 import RulesSettings from './RulesSettings';
 

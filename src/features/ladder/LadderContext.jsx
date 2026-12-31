@@ -3,7 +3,7 @@
 // service.ladderAction call that the backend validates and applies atomically.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTournament } from '../../hooks/useTournament';
-import { completeRules } from '../../../functions/lib/singlesLadder/config.js';
+import { completeRules } from '@ladder/core/config.js';
 
 const Context = createContext(null);
 const newOpId = () => (crypto.randomUUID ? crypto.randomUUID().replaceAll('-', '') : `${Date.now()}${Math.random().toString(36).slice(2)}`);

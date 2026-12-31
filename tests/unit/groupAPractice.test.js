@@ -6,9 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { groupAPractice, GROUP_A_SEASON } from '../../scripts/group-a-practice.mjs';
-import { applyLadder, validateScore } from '../../functions/lib/singlesLadder/engine.js';
-import { DEFAULT_RULES, inChallengeRange } from '../../functions/lib/singlesLadder/config.js';
-import { playerLoginEmail, isPlayerEmail } from '../../functions/lib/playerAccount.js';
+import { applyLadder, validateScore } from '@ladder/core/engine.js';
+import { DEFAULT_RULES, inChallengeRange } from '@ladder/core/config.js';
+import { playerLoginEmail, isPlayerEmail } from '@ladder/core/playerAccount.js';
 const now = Date.parse('2026-11-13T18:00:00Z');
 
 test('Group A uses the real roster, six separate identity links and recorded UTRs without fabricated ratings', () => {

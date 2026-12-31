@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Icons';
 import { Message } from '../../components/UI';
-import { formatInZone, zonedTime } from '../../../functions/lib/singlesLadder/time.js';
-import { REQUEST_CATEGORIES } from '../../../functions/lib/singlesLadder/config.js';
+import { formatInZone, zonedTime } from '@ladder/core/time.js';
+import { REQUEST_CATEGORIES } from '@ladder/core/config.js';
 import { useLadder, useAction } from './LadderContext';
 import { nextStep, opponentOf, STATUS_LABELS, dueAt } from './selectors';
 

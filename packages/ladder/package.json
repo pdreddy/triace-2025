@@ -1,0 +1,14 @@
+{
+  "name": "@ladder/core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Singles Ladder: the rules, the engine that applies every ladder action (challenges, results, positions, points), the Ladder 2026 results reader and the player-login helpers. Pure JavaScript with no framework and no Firebase, so the website, Cloud Functions, scripts and other projects can import it.",
+  "exports": {
+    "./*.js": "./src/*.js"
+  },
+  "dependencies": {
+    "@pprc/core": "*"
+  },
+  "engines": { "node": ">=22" }
+}
