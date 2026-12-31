@@ -12,11 +12,15 @@ DATABASE_URL='postgresql://...' bash migrate-postgres.sh
 Dry run loads into an in-memory Postgres and prints the counts. The second form replaces the tables in your database (Supabase: Project settings, Database, Connection string, URI). Re-running is safe: the tables are derived, so each run replaces them.
 
 ## Where the data comes from
-| Source | How | Becomes |
+| Source | Key file in Desktop or Downloads | Becomes |
 | --- | --- | --- |
-| `multiclub-890ea` `pprcMaster`, `pprcClubs` (public paths) | no key | the typed tables below |
-| KOC's own database `po-bid` (everything) | `po-bid-firebase-adminsdk-*.json` in Desktop or Downloads, never read by Claude | `raw.firebase_nodes` (lossless JSON) |
-| `clubs/koc` of the shared project | never read | - |
+| `multiclub-890ea` `pprcMaster`, `pprcClubs` (public paths) | none | the typed tables below |
+| `multiclub-890ea` every other root (live TRIACE, ladder, accounts) | `multiclub-890ea-firebase-adminsdk-*.json` | `raw.firebase_nodes` |
+| `po-bid` (KOC 3, everything) | `po-bid-firebase-adminsdk-*.json` | `raw.firebase_nodes` |
+| `koc2-20fb8` (old KOC 2) | `koc2-20fb8-firebase-adminsdk-*.json` | `raw.firebase_nodes` |
+| `clubs/koc` of the shared project | never read (skipped even with the key) | - |
+
+A project without its key file is skipped with a message. Key files are never read by Claude and never leave your computer.
 
 ## Shape (db/postgres/schema.sql)
 `clubs` → `seasons` (`koc-s2`, `koc-s3`, `triace-s1`, `ladder-y2026`) → `matches` → `match_courts` → `court_players`; `teams` and `team_members` per season; `players` (current ratings, UTR, seeds); `rating_changes` (one row per player per court, the rating after it); `player_season_stats`; `rating_algorithm`. The view `season_end_ratings` gives each player's singles and doubles rating when each season ended. Every match also keeps the original Firebase JSON in `matches.raw`.
@@ -27,7 +31,7 @@ select * from season_end_ratings where player_id = 'p_uday_p';
 ```
 
 ## Known
-- KOC's live data (`po-bid`) is kept as raw JSON for now; typed tables for its auction, wallet and claim data come once we see it.
+- Everything except PPRC matches and ratings is kept as raw JSON for now (`raw.firebase_nodes`, one row per child of each root). Typed tables for live TRIACE, KOC auction, wallets and claims come once we have seen the real data.
 - Dry run on the live data: 3 seasons, 181 matches, 753 courts, 2,580 rating changes. One warning: `p_raj_chinta` is still on 6 courts until `bash refresh-pprc.sh` applies the Raj Chinta merge.
 - Free-tier notes (check current terms): Supabase free pauses after about a week idle; Firebase Data Connect (Postgres) needs the Blaze plan.
 - Switching the app itself to Postgres (data layer, functions, sign-in) is a separate step.

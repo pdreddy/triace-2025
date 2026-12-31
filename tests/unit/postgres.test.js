@@ -66,3 +66,12 @@ test('a failed load leaves the database as it was', async () => {
   await assert.rejects(loadAll(db, { rows: bad }));
   assert.equal((await db.query('select count(*)::int n from matches')).rows[0].n, 2);
 });
+
+test('the export can never read clubs/koc, and the migrate script covers all three Firebase projects', async () => {
+  const fs = await import('node:fs'), exp = fs.readFileSync(new URL('../../scripts/postgres/export.mjs', import.meta.url), 'utf8');
+  assert.match(exp, /forbidden = p => \/\^\\\/\?clubs\\\/koc/);
+  assert.match(exp, /if \(forbidden\(p\)\) throw/);
+  assert.match(exp, /if \(!forbidden\(`clubs\/\$\{club\}`\)\)/);
+  const sh = fs.readFileSync(new URL('../../migrate-postgres.sh', import.meta.url), 'utf8');
+  for (const id of ['multiclub-890ea', 'po-bid', 'koc2-20fb8']) assert.ok(sh.includes(`export_one`) && sh.includes(id), id);
+});
