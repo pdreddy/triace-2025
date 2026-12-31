@@ -5,7 +5,7 @@
 import { applyLadder, isKey as isLadderKey } from '@ladder/core/engine.js';
 import { runRegistration } from '@traice/core/registerFlow.js';
 import { usernameAttempt, newPassword, loginNames, captainUid, loginEmail } from '@traice/core/captainLogin.js';
-import { checkKocOps } from './kocAccess.js';
+import { checkKocOps, checkKocRead, checkOwnership } from './kocAccess.js';
 import { applyPlaceBet, applySettle, lineupPlan, emptyEconomy } from '@pprc/core/kocEconomy.js';
 import { validRoles, rolesOf, canOrganise } from '@pprc/core/roles.js';
 import { adminEmail, adminUsername, validateAdminUsername, newAdminPassword, checkRemoval } from '@traice/core/admins.js';
@@ -157,11 +157,20 @@ export const HANDLERS = {
   kocWrite: { auth: 'user', run: async ({ data, caller, env, store, now }) => {
     if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in to change KOC data.');
     let ops;
-    try { ops = checkKocOps(data?.ops, caller.roles ?? (caller.admin ? ['admin'] : []), caller.kocTeamId); }
+    const who = { uid: caller.uid, roles: caller.roles ?? (caller.admin ? ['admin'] : []), kocTeamId: caller.kocTeamId, anonymous: caller.anonymous };
+    try { ops = checkKocOps(data?.ops, who); await checkOwnership(ops, who, path => need(env, 'readKocPrivate')(path)); }
     catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
     const written = await need(env, 'writeKoc')(ops);
     await kocTriggers(ops, { env, store, now });   // what KOC's Cloud Functions did on a database change
     return { written };
+  } },
+
+  // Reads of KOC accounts and players (the season data is read straight from the database; these are checked per person).
+  kocRead: { auth: 'user', run: async ({ data, caller, env }) => {
+    let path;
+    try { path = checkKocRead(data?.path, { uid: caller.uid, roles: caller.roles ?? [], anonymous: caller.anonymous }); }
+    catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
+    return { value: await need(env, /^(koc_s3|KOC2DB|KOC2DBPONEW)(\/|$)/.test(path) ? 'readKoc' : 'readKocPrivate')(path) };
   } },
 
   // Coins: place a bet (server-authoritative, as the Cloud Function was) and read your own wallet. Needs a real account, not a visitor.

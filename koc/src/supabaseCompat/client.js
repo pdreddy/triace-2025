@@ -17,4 +17,14 @@ export async function call(name, data = {}) {
   if (!response.ok || body?.error) throw Object.assign(new Error(body?.error?.message || `The request failed (${response.status}).`), { code: body?.error?.code || 'internal' });
   return body.result;
 }
-export const database = createDb({ reads: createKocReads({ rpc: createRpc({ url, key: anonKey }) }), write: ops => call('kocWrite', { ops }) });
+const seasonReads = createKocReads({ rpc: createRpc({ url, key: anonKey }) }), SEASON = /^\/?(koc_s3|KOC2DB|KOC2DBPONEW)(\/|$)/;
+const privateGet = async path => (await call('kocRead', { path })).value ?? null;
+function privateSubscribe(path, callback, onError = () => {}, intervalMs = 15000) {   // account and player records: checked per person, so read through the server
+  let stopped = false; const run = () => privateGet(path).then(value => { if (!stopped) callback(value); }, error => { if (!stopped) onError(error); });
+  run(); const timer = setInterval(() => { if (document.visibilityState === 'visible') run(); }, intervalMs);
+  return () => { stopped = true; clearInterval(timer); };
+}
+export const database = createDb({
+  reads: { get: path => (SEASON.test(path) ? seasonReads.get(path) : privateGet(path)), subscribe: (path, cb, onError) => (SEASON.test(path) ? seasonReads.subscribe(path, cb, onError) : privateSubscribe(path, cb, onError)) },
+  write: ops => call('kocWrite', { ops })
+});

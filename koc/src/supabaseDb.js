@@ -1,7 +1,7 @@
 // The part of Firebase's Realtime Database API that the KOC screens use for season data, served from Supabase instead:
 // ref, child, get, onValue, set, update, remove, push, runTransaction, serverTimestamp, query + orderByChild/equalTo/limitToLast/endBefore.
-// Reads go to read_koc (src/services/supabaseReads.js), writes to the kocWrite call. Paths outside the KOC seasons (accounts, wallets,
-// players, predictions) are not here yet: they throw, so a screen that still needs them is found by the tests, not by a user.
+// Reads go to read_koc (src/services/supabaseReads.js), writes to the kocWrite call. Account and player records go through the checked kocRead and kocWrite
+// calls; wallets and predictions (walletTransactions, predictions) have their own calls and are not here: they throw, so a screen that still needs them is found by the tests, not by a user.
 // Differences from Firebase, on purpose: values refresh by polling (15 s and after your own writes), and runTransaction is read-then-write,
 // not atomic (fine for a single organiser editing; do not use it for counters many people change at once).
 const clean = path => String(path ?? '').split('/').filter(Boolean).join('/');
@@ -18,9 +18,11 @@ const snapshot = (path, value) => ({
   forEach(fn) { for (const [k, v] of Object.entries(value && typeof value === 'object' ? value : {})) if (fn(snapshot(`${path}/${k}`, v)) === true) return true; return false; }
 });
 
+const ACCOUNTS = 'masterPprcUsers|players|playerSearchIndex|playerClaims|claimedRosters|claimRequests|playerAliases|ratingsMaster|playerAdmin';
+const ROOTS = new RegExp(`^(koc_s3|KOC2DB|KOC2DBPONEW|${ACCOUNTS})(/|$)`), WRITABLE = new RegExp(`^(koc_s3|${ACCOUNTS})/[^/]+`);
 export function createDb({ reads, write }) {
-  const must = path => { const p = clean(path); if (!/^(koc_s3|KOC2DB|KOC2DBPONEW)(\/|$)/.test(p)) throw new Error(`“${p || '/'}” is not on Supabase yet (only KOC season data is).`); return p; };
-  const mustWrite = path => { const p = must(path); if (!p.startsWith('koc_s3/') || p === 'koc_s3') throw new Error(`Cannot write “${p}”: only paths inside koc_s3.`); return p; };
+  const must = path => { const p = clean(path); if (!ROOTS.test(p)) throw new Error(`“${p || '/'}” is not on Supabase yet (only KOC season, account and player data are).`); return p; };
+  const mustWrite = path => { const p = must(path); if (!WRITABLE.test(p)) throw new Error(`Cannot write “${p}”: only paths inside koc_s3 and the account and player records.`); return p; };
   const refOf = path => ({ path: clean(path), constraints: [] });
   const queryOf = (ref, constraint) => ({ path: ref.path, constraints: [...(ref.constraints || []), constraint] });
   const applyQuery = (ref, value) => {

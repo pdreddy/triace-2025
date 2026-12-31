@@ -43,7 +43,9 @@ test('a transaction reads then writes; returning undefined cancels; paths outsid
   const ref = db.ref(null, 'koc_s3/settings/count');
   assert.equal((await db.runTransaction(ref, n => n + 1)).snapshot.val(), 3); assert.deepEqual(written[0], { path: 'koc_s3/settings/count', value: 3 });
   assert.equal((await db.runTransaction(ref, () => undefined)).committed, false);
-  await assert.rejects(db.get(db.ref(null, 'masterPprcUsers/u1')), /not on Supabase yet/);
+  await assert.rejects(db.get(db.ref(null, 'walletTransactions/u1')), /not on Supabase yet/);
+  await assert.rejects(db.set(db.ref(null, 'predictions/u1/p1'), 1), /not on Supabase yet/);
   await assert.rejects(db.set(db.ref(null, 'KOC2DB/teams/x'), 1), /only paths inside koc_s3/);
   await assert.rejects(db.set(db.ref(null, 'koc_s3'), {}), /only paths inside koc_s3/);
+  await db.set(db.ref(null, 'players/p1'), { ownerUid: 'u1' });
 });

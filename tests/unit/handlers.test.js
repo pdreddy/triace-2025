@@ -261,7 +261,35 @@ test('kocWrite: organisers write the season, captains only lineups, visitors not
   assert.equal(await code(runCallable('kocWrite', { ops: [{ path: 'koc_s3/lineupSubmissions/s1/t1', value: 1 }] }, triaceCaptain, store, { env })), 'permission-denied', 'a captain with no KOC team');
   assert.equal(await code(runCallable('kocWrite', { ops: [{ path: 'koc_s3/teams/t1/name', value: 'X' }] }, captain, store, { env })), 'permission-denied');
   assert.equal(await code(runCallable('kocWrite', { ops: [{ path: 'koc_s3/lineupSubmissions/s1/t1', value: 1 }] }, visitor, store, { env })), 'permission-denied');
-  for (const path of ['KOC2DB/teams/x', 'koc_s3', 'koc_s3/__proto__/x', 'masterPprcUsers/u1', 'koc_s3//a']) assert.equal(await code(runCallable('kocWrite', { ops: [{ path, value: 1 }] }, organiser, store, { env })), 'invalid-argument', path);
+  for (const path of ['KOC2DB/teams/x', 'koc_s3', 'koc_s3/__proto__/x', 'accountIndex/email/x', 'koc_s3//a']) assert.equal(await code(runCallable('kocWrite', { ops: [{ path, value: 1 }] }, organiser, store, { env })), 'invalid-argument', path);
   assert.equal(await code(runCallable('kocWrite', { ops: [] }, organiser, store, { env })), 'invalid-argument');
   assert.deepEqual(await read('koc_s3/teams'), { t1: { name: 'Aces' } }, 'refused changes wrote nothing');
+});
+
+test('KOC accounts and players: people read and write only their own, never the server-owned fields; organisers anything', async () => {
+  const { db, store } = await fresh();
+  await db.query("insert into raw.firebase_nodes (source, path, value) values ('po-bid', '/masterPprcUsers/u1', $1::jsonb), ('po-bid', '/masterPprcUsers/u2', $2::jsonb), ('po-bid', '/players/p1', $3::jsonb)",
+    [JSON.stringify({ uid: 'u1', email: 'a@x.com', role: 'user', coins: 50 }), JSON.stringify({ uid: 'u2', email: 'b@x.com', role: 'user', coins: 5 }), JSON.stringify({ name: 'Sam', ownerUid: 'u1', rating: 4 })]);
+  const env = { readKocPrivate: async p => (await db.query('select read_koc_private($1) v', [p])).rows[0].v, readKoc: async p => (await db.query('select read_koc($1) v', [p])).rows[0].v,
+    writeKoc: async ops => (await db.query('select write_koc($1::jsonb) v', [JSON.stringify(ops)])).rows[0].v };
+  const u1 = { uid: 'u1', roles: ['player'] }, visitor = { uid: 'v', anonymous: true, roles: [] }, organiser = { uid: 'o', roles: ['organiser:koc'] };
+  const read = (path, who) => runCallable('kocRead', { path }, who, store, { env }), write = (ops, who) => runCallable('kocWrite', { ops }, who, store, { env });
+  assert.equal((await read('masterPprcUsers/u1/email', u1)).value, 'a@x.com');
+  assert.equal(await code(read('masterPprcUsers/u2', u1)), 'permission-denied'); assert.equal(await code(read('masterPprcUsers/u1', visitor)), 'permission-denied');
+  assert.equal((await read('masterPprcUsers/u2/email', organiser)).value, 'b@x.com');
+  assert.equal((await read('players/p1/name', visitor)).value, 'Sam', 'player records are readable by any signed-in visitor');
+  assert.equal(await code(read('accountIndex/email', organiser)), 'invalid-argument');
+  assert.equal((await read('koc_s3/teams', u1)).value, null);
+  assert.deepEqual(await write([{ path: 'masterPprcUsers/u1/phone', value: '555' }, { path: 'players/p1/city', value: 'Dallas' }], u1), { written: 2 });
+  assert.equal((await read('masterPprcUsers/u1/phone', u1)).value, '555');
+  for (const [path, value] of [['masterPprcUsers/u1/coins', 9999], ['masterPprcUsers/u1/role', 'admin'], ['players/p1/rating', 9], ['players/p1/ownerUid', 'u1'], ['masterPprcUsers/u1', { uid: 'u1', role: 'user', coins: 9999 }]])
+    assert.equal(await code(write([{ path, value }], u1)), 'permission-denied', path);
+  assert.equal(await code(write([{ path: 'masterPprcUsers/u2/phone', value: '1' }], u1)), 'permission-denied', 'someone else’s account');
+  assert.equal(await code(write([{ path: 'players/p1/city', value: 'X' }], { uid: 'u2', roles: ['player'] })), 'permission-denied', 'someone else’s player');
+  assert.equal(await code(write([{ path: 'players/p1/city', value: 'X' }], visitor)), 'permission-denied');
+  assert.equal(await code(write([{ path: 'ratingsMaster/x', value: 1 }], u1)), 'permission-denied', 'organiser-only root');
+  assert.equal((await write([{ path: 'players/p9', value: { name: 'New', ownerUid: 'u1' } }, { path: 'playerSearchIndex/sam', value: { playerId: 'p9' } }], u1)).written, 2);
+  assert.equal(await code(write([{ path: 'players/p8', value: { name: 'Fake', ownerUid: 'u2' } }], u1)), 'permission-denied', 'a new player must be yours');
+  assert.equal((await write([{ path: 'masterPprcUsers/u3', value: { uid: 'u3', role: 'user', email: 'c@x.com' } }], { uid: 'u3', roles: [] })).written, 1, 'creating your own account with role user');
+  assert.equal((await write([{ path: 'masterPprcUsers/u2/coins', value: 6 }, { path: 'players/p1/rating', value: 5 }], organiser)).written, 2);
 });

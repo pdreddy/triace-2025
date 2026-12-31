@@ -220,6 +220,25 @@ begin
   return v;
 end $$;
 
+-- KOC accounts and players (masterPprcUsers, players, claims, ...): the same copy, for the service role only (the Edge Function checks the person
+-- first, kocAccess.js). A node is /<root>/<id>; the source is po-bid.
+create or replace function read_koc_private(p_path text) returns jsonb
+language plpgsql stable security definer set search_path = public, raw as $$
+declare parts text[] := string_to_array(trim(both '/' from p_path), '/'); v jsonb;
+begin
+  if coalesce(parts[1], '') not in ('masterPprcUsers', 'players', 'playerSearchIndex', 'playerClaims', 'claimedRosters', 'claimRequests', 'playerAliases', 'ratingsMaster', 'playerAdmin')
+     or exists (select 1 from unnest(parts) x where x = '' or x = '__proto__') then
+    raise exception 'not a KOC account path: %', p_path using errcode = '42501';
+  end if;
+  if array_length(parts, 1) = 1 then
+    select jsonb_object_agg(substr(path, length(parts[1]) + 3), value) into v from raw.firebase_nodes where source = 'po-bid' and starts_with(path, '/' || parts[1] || '/') and value is not null and jsonb_typeof(value) <> 'null';
+    return v;
+  end if;
+  select value into v from raw.firebase_nodes where source = 'po-bid' and path = '/' || parts[1] || '/' || parts[2];
+  if array_length(parts, 1) > 2 then v := v #> parts[3:]; end if;
+  return v;
+end $$;
+
 -- Sets a value inside a JSON document at a path, creating the objects on the way; a JSON null removes the key (as Firebase does).
 create or replace function jsonb_put(base jsonb, p text[], v jsonb) returns jsonb language plpgsql immutable as $$
 declare k text := p[1]; child jsonb;
@@ -242,10 +261,10 @@ declare op jsonb; parts text[]; row_path text; cur jsonb; n int := 0;
 begin
   for op in select * from jsonb_array_elements(p_ops) loop
     parts := string_to_array(trim(both '/' from op ->> 'path'), '/');
-    if parts[1] is distinct from 'koc_s3' or array_length(parts, 1) < 2 or exists (select 1 from unnest(parts) x where x = '' or x = '__proto__') then
+    if parts[1] not in ('koc_s3', 'masterPprcUsers', 'players', 'playerSearchIndex', 'playerClaims', 'claimedRosters', 'claimRequests', 'playerAliases', 'ratingsMaster', 'playerAdmin') or array_length(parts, 1) < 2 or exists (select 1 from unnest(parts) x where x = '' or x = '__proto__') then
       raise exception 'not a writable KOC path: %', op ->> 'path' using errcode = '42501';
     end if;
-    row_path := '/koc_s3/' || parts[2];
+    row_path := '/' || parts[1] || '/' || parts[2];
     select value into cur from raw.firebase_nodes where source = 'po-bid' and path = row_path for update;
     if cur is null then select value into cur from raw.firebase_nodes where source = 'koc2-20fb8' and path = row_path; end if;
     cur := jsonb_put(cur, parts[3:], op -> 'value');
@@ -271,9 +290,9 @@ begin
 end $$;
 
 -- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
-revoke all on function get_state(text), put_state(text, bigint, jsonb), write_pprc_nodes(jsonb), write_koc(jsonb) from public;
+revoke all on function get_state(text), put_state(text, bigint, jsonb), write_pprc_nodes(jsonb), write_koc(jsonb), read_koc_private(text) from public;
 do $$ begin
-  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup(), write_koc(jsonb), write_pprc_nodes(jsonb) to service_role; end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), take_backup(), write_koc(jsonb), read_koc_private(text), write_pprc_nodes(jsonb) to service_role; end if;
   if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; grant execute on function read_koc(text) to authenticated; end if;
 end $$;
 
