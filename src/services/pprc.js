@@ -1,17 +1,14 @@
-// Reads the shared PPRC player data from the multi-club Realtime Database over its REST interface (public
-// read, no sign-in). Nothing is written from the browser.
-// The local demo serves its own copy of the data at /pprc-db (see scripts/demo-plugin.mjs); everything else reads the shared database.
-import { usingSupabase, createRpc, readPublic } from './supabaseReads.js';
+// Reads the shared PPRC player data (public, no sign-in) from Supabase through read_public, which returns each node in the shape the screens expect.
+// Nothing is written from the browser. The local demo serves its own copy of the data at /pprc-db (see scripts/demo-plugin.mjs).
+import { createRpc, readPublic } from './supabaseReads.js';
 
-const BASE = (import.meta.env.VITE_MULTICLUB_DATABASE_URL || (import.meta.env.MODE === 'demo' ? '/pprc-db' : 'https://multiclub-890ea-default-rtdb.firebaseio.com')).replace(/\/$/, '');
-
-let supabaseRpc;
-
+const DEMO = import.meta.env.MODE === 'demo';
+let rpc;
 async function read(path) {
-  if (usingSupabase()) return readPublic(supabaseRpc ||= createRpc(), path);   // same shapes, from Postgres (docs/SUPABASE_APP.md, phase B)
-  const response = await fetch(`${BASE}/${path}.json`);
-  if (response.status === 404 && BASE === '/pprc-db') throw new Error((await response.json().catch(() => ({}))).error || 'No local PPRC data.');
-  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'The player data is not readable yet.' : `Could not load player data (${response.status}).`);
+  if (!DEMO) return readPublic(rpc ||= createRpc(), path);
+  const response = await fetch(`/pprc-db/${path}.json`);
+  if (response.status === 404) throw new Error((await response.json().catch(() => ({}))).error || 'No local PPRC data.');
+  if (!response.ok) throw new Error(`Could not load player data (${response.status}).`);
   return response.json();
 }
 

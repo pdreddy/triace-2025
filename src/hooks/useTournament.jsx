@@ -5,17 +5,11 @@ const SNAPSHOT_KEY = 'traice.publicSnapshot';
 // The last public data (already public, nothing private) so pages still show something offline.
 const readSnapshot = () => { try { const saved = JSON.parse(localStorage.getItem(SNAPSHOT_KEY)); return saved?.data?.settings ? saved : null; } catch { return null; } };
 const writeSnapshot = data => { try { localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch { /* storage full or blocked */ } };
-// Phase B of docs/SUPABASE_APP.md: VITE_DATA_SOURCE=supabase swaps the reads for Supabase's; sign-in and every write stay on Firebase.
-async function withDataSource(service) {
-  if (import.meta.env.VITE_DATA_SOURCE !== 'supabase') return service;
-  return (await import('../services/supabaseReads')).withSupabaseReads(service);
-}
-
 export function TournamentProvider({ children }) {
   const [service, setService] = useState({ loading: true, mode: 'Loading…' });
   useEffect(() => {
     let cancelled = false;
-    (async () => { try { const next = import.meta.env.MODE === 'demo' ? createDemoService() : await withDataSource((await import('../services/firebase')).createFirebaseService()); if (!cancelled) setService(next); } catch (error) { if (!cancelled) setService({ setupError: error.message, mode: 'Not configured' }); } })();
+    (async () => { try { const next = import.meta.env.MODE === 'demo' ? createDemoService() : (await import('../services/supabase')).createSupabaseService(); if (!cancelled) setService(next); } catch (error) { if (!cancelled) setService({ setupError: error.message, mode: 'Not configured' }); } })();
     return () => { cancelled = true; };
   }, []);
   const [data, setData] = useState(null), [savedAt, setSavedAt] = useState(null), [user, setUser] = useState(null), [connected, setConnected] = useState(false), [error, setError] = useState(service.setupError || '');

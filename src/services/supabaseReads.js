@@ -1,10 +1,8 @@
-// Reads from Supabase in exactly the shapes the Firebase service returns, so no screen changes. Phase B of docs/SUPABASE_APP.md: reads only.
-// Turned on with VITE_DATA_SOURCE=supabase (plus VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY). Writes still go to Firebase, so what
-// the app shows is the last migration, not live edits: this is for comparing the two sources, not for running a tournament.
+// Reads from Supabase in exactly the shapes the old Firebase service returned, so no screen changed: public tournament and ladder state, and the PPRC player data.
+// A save refreshes every active read at once (refreshAll); otherwise they refresh every 15 s and when the tab comes back.
 import { rulesOf, DEFAULT_SEASON_NAME } from '@traice/core/tournament.js';
 
 const env = import.meta.env ?? {};
-export const usingSupabase = () => env.VITE_DATA_SOURCE === 'supabase';
 const ROOT = 'traice2_0', LEAGUE_KEYS = ['fixtures', 'leagueRules', 'season', 'seasons', 'schedules', 'earlyBird', 'calendar', 'partnerPosts'];
 
 // PostgREST's rpc interface: POST /rest/v1/rpc/<function> with the function's arguments as JSON.
@@ -30,17 +28,20 @@ export function publicStateToApp(doc = {}) {
 export const valueAt = (doc, path) => String(path).split('/').filter(Boolean).reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), doc) ?? null;
 
 // Poll now, every `intervalMs`, and when the tab comes back; call apply only when the data changed. Returns the unsubscribe function.
-function poll(load, apply, onError, intervalMs) {
+const refreshers = new Set();
+// After the person's own save, every active read refreshes at once, so a change shows immediately instead of at the next poll.
+export const refreshAll = () => refreshers.forEach(refresh => refresh());
+export function poll(load, apply, onError, intervalMs) {
   let stopped = false, last;
   const run = async () => {
     try { const value = await load(); if (stopped) return; const text = JSON.stringify(value ?? null); if (text !== last) { last = text; apply(value); } }
     catch (error) { if (!stopped) onError(error); }
   };
   const onVisible = () => { if (typeof document === 'undefined' || document.visibilityState === 'visible') run(); };
-  run();
+  refreshers.add(run); run();
   const timer = setInterval(onVisible, intervalMs);
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
-  return () => { stopped = true; clearInterval(timer); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible); };
+  return () => { stopped = true; refreshers.delete(run); clearInterval(timer); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible); };
 }
 
 export function createSupabaseReads({ rpc = createRpc(), intervalMs = 15000 } = {}) {
@@ -50,5 +51,3 @@ export function createSupabaseReads({ rpc = createRpc(), intervalMs = 15000 } = 
   };
 }
 
-// The Firebase service with its reads replaced; everything else (sign-in, every write) is untouched.
-export const withSupabaseReads = (firebaseService, reads = createSupabaseReads()) => ({ ...firebaseService, ...reads, mode: 'Firebase sign-in and writes, Supabase reads (trial: shows the last migration)' });

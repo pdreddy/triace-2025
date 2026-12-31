@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { createRpc, createSupabaseReads, publicStateToApp, readPublic, valueAt, withSupabaseReads } from '../../src/services/supabaseReads.js';
+import { createRpc, createSupabaseReads, publicStateToApp, readPublic, valueAt } from '../../src/services/supabaseReads.js';
 import { rulesOf, DEFAULT_SEASON_NAME } from '@traice/core/tournament.js';
 import { mutateState, pgStore } from '@pprc/state/mutate.js';
 import { loadAll } from '../../scripts/postgres/load.mjs';
@@ -67,15 +67,9 @@ test('a failing read reaches the caller, nothing arrives after unsubscribing, an
   assert.throws(() => createRpc({ url: '', key: '' }), /VITE_SUPABASE_URL/);
 });
 
-test('the flag swaps only the reads: sign-in and writes of the Firebase service are untouched', () => {
-  const firebase = { subscribeAuth: 1, registerTeam: 2, subscribePublic: 'fb', subscribeLadder: 'fb', mode: 'Firebase' };
-  const swapped = withSupabaseReads(firebase, { subscribePublic: 'sb', subscribeLadder: 'sb' });
-  assert.deepEqual([swapped.subscribeAuth, swapped.registerTeam, swapped.subscribePublic, swapped.subscribeLadder], [1, 2, 'sb', 'sb']);
-  assert.match(swapped.mode, /Supabase reads/);
-  assert.match(fs.readFileSync(new URL('../../src/hooks/useTournament.jsx', import.meta.url), 'utf8'), /VITE_DATA_SOURCE !== 'supabase'\) return service/);
-});
-
-test('the header pill says Supabase when the reads come from Supabase, so nobody mistakes the trial for the live app', () => {
-  assert.match(fs.readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'), /\/Supabase reads\/\.test\(mode \|\| ''\) \? 'Supabase reads \(trial\)'/);
-  assert.match(withSupabaseReads({ mode: 'Firebase' }, {}).mode, /Supabase reads/);
+test('the app runs on the Supabase service (the local demo aside), and the header pill is a plain Live', () => {
+  const read = name => fs.readFileSync(new URL(`../../src/${name}`, import.meta.url), 'utf8');
+  assert.match(read('hooks/useTournament.jsx'), /createSupabaseService\(\)/); assert.doesNotMatch(read('hooks/useTournament.jsx'), /firebase/i);
+  assert.doesNotMatch(read('App.jsx'), /Supabase reads/);
+  assert.doesNotMatch(read('services/pprc.js'), /firebase/i);
 });
