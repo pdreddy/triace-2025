@@ -8,7 +8,7 @@ async function adminLogin(page, user = 'reddi2026', password = 'local-e2e-test-p
   await page.getByRole('button', { name: /sign in|log in/i }).click();
   await expect(page).toHaveURL(/\/home$/);   // sign-in lands on Player Home
   await page.goto('/admin');
-  await expect(page.locator('#admin-firebase')).toBeVisible();
+  await expect(page.locator('#admin-database')).toBeVisible();
   // The admin shell can render before its first public-data poll arrives.
   const { calendar } = await (await page.request.get('/api/public')).json();
   await expect(page.locator('.calendar-admin').getByLabel('Season (round 1) starts')).toHaveValue(calendar.seasonStart || '');
@@ -68,7 +68,7 @@ test('admin adds another admin, who can sign in; resets and removes them', async
   const other = await (await browser.newContext()).newPage();
   await adminLogin(other, 'coadmin', password);
   await other.context().close();
-  await box.getByRole('button', { name: 'Reset password' }).last().click();
+  await box.locator('li', { hasText: 'coadmin' }).getByRole('button', { name: 'Reset password' }).click();
   await expect(box.getByLabel('Admin password')).not.toHaveText(password);
   page.once('dialog', d => d.accept());
   await box.locator('li', { hasText: 'coadmin' }).getByRole('button', { name: 'Remove' }).click();

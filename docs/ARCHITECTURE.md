@@ -1,101 +1,29 @@
-# Architecture: reusable units
+# Club architecture
 
-The project is one repo made of **packages** that other apps can import, plus the **apps** that assemble them.
-Today only the first package is split out; the rest follow one at a time, each as its own small, tested change.
+## Browser
 
-```
-packages/
-  pprc/        @pprc/core      DONE   rating engine, names, rankings, badges, migration and UTR-sync logic
-  ladder/      @ladder/core    DONE   ladder rules and engine, Ladder 2026 results reader, player-login helpers
-  ui/          @traice/ui      DONE   icons and the generic pieces (Message, Field, Stat, EmptyState, VerifiedSeal)
-  ladder-web/  @ladder/web     DONE   the ladder screens and their data hooks (mounted through a host contract)
-  traice/      @traice/core    DONE   TRAICE logic: registration, tiers, league, scoring, calendar, early bird, partners, captain logins
-src/           the web app (Vite + React): the TRAICE pages and components, the Firebase/demo services, the app shell
-functions/     the Firebase backend: functions/index.js assembles the callables;
-               functions/lib keeps the platform plumbing: paths (database root), rules (rules generator), admins, adminAccess
-```
+The app shell owns navigation and route access. Page components orchestrate features under `src/features`. Forms and tables receive data and actions as props. The shared UI package contains presentation primitives. Styles are composed in cascade order from `src/styles/app.css`.
 
-## @pprc/core (`packages/pprc`)
-Pure JavaScript: no React, no Firebase, no file access. Anything can import it: the website, Cloud Functions, a script,
-or another project such as KOC.
+The tournament provider creates a single club service and maintains a public offline snapshot. `src/services/club.js` manages cookies through same-origin fetch, polls active subscriptions, and refreshes account state. Polls serialize requests and deliver an unchanged value once after recovery. Player search and rankings share a list cache, retry hook, and search controls. Only public fields from the tournament model enter local storage. The service worker bypasses both data endpoints.
 
-```js
-import { computePprc } from '@pprc/core/pprc.js';
-import { rankPlayers } from '@pprc/core/rankings.js';
-import { makeResolver } from '@pprc/core/nameResolver.js';   // makeResolver(playerList, nameDecisions)
-```
+## Server
 
-Modules: `pprc` (ratings), `nameResolver`, `rankings`, `pprcBadges`, `pprcProfile`, `pprcSync` (UTR uploads),
-`pprcMigrate` and `pprcImport` (building and loading the shared database), `constants`.
-The package imports nothing from the Triace code. Data stays outside it and is passed in: the name decisions
-(`scripts/migration/name-decisions.json`) are an argument, not a hidden file read.
+Express serves the production client and API together. The Vite development plugin mounts the same router. Local demo mode uses PGlite and a separate fixture loader. The production entry point always requires a PostgreSQL connection.
 
-Reusing it in another repo (for example KOC): copy or link `packages/pprc`, or add it as a workspace package, and import
-the same paths. Its tests are in `tests/unit/pprc*.test.js`, `rankings.test.js` and `nameResolver.test.js`.
-
-## @ladder/core (`packages/ladder`)
-The Singles Ladder policy: `config` (rules and their validation), `engine` (`applyLadder`: every challenge, result, position and
-point change, with the server deciding the time and the names), `time`, `results` (reads the Ladder 2026 results table into
-seasons) and `playerAccount`. It depends only on `@pprc/core`. A rule refusal is its own `ValidationError` (`errors.js`);
-the backend and the demo server recognise it by name. The `ladderAction` callable that wraps it in a transaction is still in
-`functions/index.js`, which assembles the callables.
-
-## @traice/ui (`packages/ui`)
-The icon set and the generic presentational pieces: `Icon`, `Message`, `Field`, `Stat`, `EmptyState`, `VerifiedSeal`.
-No data, routing or Firebase. `src/components/UI.jsx` and `Icons.jsx` re-export them so existing imports keep working;
-the ladder and home screens import `@traice/ui` directly. The Triace-specific pieces (`TeamCard`, `UtrMeter`, `PprcBadge`,
-`tierTone`) stay in the app.
-Known limit: these components use class names (`.message`, `.field`, `.stat`, `.empty-state`) from the app stylesheet
-`src/styles/app.css`, and its design tokens. Another project needs that stylesheet too, until those rules and the tokens
-are moved into the package.
-
-## @traice/core (`packages/traice`)
-The TRAICE tournament logic, as pure JavaScript: `tournament` (registration, UTR rules, tier placement and capacity, public and
-private records), `league` (groups, fixtures, results, standings, playoffs, challenges, season archive), `scoring`, `leagueGroups`,
-`calendar`, `earlyBird`, `partners` (partner board), `registerFlow` and `captainLogin`/`captainAccount` (captain logins),
-`legacy` (Season 1 import checks), `backupText` and `demoSeed`. It depends only on `@pprc/core`.
-`@traice/core` is the backend logic: `functions/index.js` calls it from the callables, and the web app imports the same code
-for previews and validation.
-
-## @ladder/web (`packages/ladder-web`)
-The ladder screens: standings, matches, activity, rules, organizer, Ladder 2026, plus `LadderContext` (the data hooks) and
-`selectors` (pure view logic). It imports no app code. Everything it needs arrives through one **host contract**
-(`src/host.jsx`), which the app builds in `src/features/AppLadderHost.jsx`:
-
-| host key | what it is |
+| Module | Responsibility |
 | --- | --- |
-| `service` | the data service: `subscribeLadder(path, onValue, onError)`, `ladderAction(payload)`, `loading`, `setupError`, `ladderDemo?` |
-| `user` | the signed-in person: `{ uid, anonymous, admin }` or null |
-| `practice` | the local Group A practice description (demo only) |
-| `PprcLookup` | a component to find a PPRC player: `{ query, linked, onPick, onUnlink }` |
-| `ladder2026` | `{ results, decisions }`: the Ladder 2026 table (text) and the name decisions |
+| server/api.js | Route dispatch, JSON size limits, origin checks, private read permissions and response handling |
+| server/auth.js | Role-specific logins, scrypt password hashes, rate limits, session rotation and revocation |
+| server/database.js | Transaction boundaries, schema initialization, document locks, snapshot retention |
+| server/tournament.js | Captain provisioning, registration, league and partner actions |
+| server/ladder.js | Ladder permissions, canonical player details and deadline sweeps |
+| server/ratings.js | Public player data, rating recalculation and historical KOC results |
+| server/koc.js | Team budgets, auction assignments, results and optimistic version checks |
 
-Mounting it elsewhere means writing a host like `AppLadderHost`, serving the paths the screens link to (`/ladder/*`, `/home`,
-`/player-login`, `/admin/login`, `/pprc/<id>`), and including the ladder rules of `src/styles/app.css`.
-`tests/unit/ladderHost.test.js` fails if a screen asks the host for something the app does not provide, if the routes lose
-their host, or if a screen imports app code.
+Each mutation runs in a transaction on a single database connection. The server locks the relevant document before applying the rules from the workspace packages. Registration and login creation commit together. A failed mutation rolls back. Login failures intentionally commit the rate-limit counter. All account sessions expire after eight hours. Password resets and removal revoke previous sessions.
 
-## What is left in the app, and what comes next
-The TRAICE **screens** (`src/pages`, the league/admin/team components, `src/hooks`, `src/services`) are still the app itself.
-Splitting them out needs the data layer (the Firebase and demo services and the `useTournament` context) to become its own
-package first, the same way the ladder screens received it through a host. The ladder and PPRC pages already sit on top of it.
+## Database
 
-## Rules the packages follow (checked by `tests/unit/packages.test.js`)
-A package imports only itself, Node built-ins and the packages it lists under `dependencies`, never `src/`, `functions/`,
-`scripts/` or a relative path out of its own folder. Data it needs (such as the name decisions) is passed in as an argument.
+The three application documents in `app_state` hold the tournament, singles ladder and KOC competitions. The `club_private` schema stores accounts, session token digests, login counters and operational snapshots. The typed history tables are an import-time view of club data. The player directory and profiles use the current PostgreSQL source documents. Rating uploads update these documents, while historical typed ratings are refreshed during an import.
 
-## How the backend is deployed now
-Firebase uploads only the `functions/` folder, so code in `packages/` cannot be reached from it directly.
-`scripts/build-functions.mjs` bundles `functions/index.js` together with the packages into `functions/dist/index.js`
-(`firebase-admin` and `firebase-functions` stay external). `firebase.json` runs it before every deploy and
-`functions/package.json` points `main` at the bundle. `npm run emulators` and `npm run test:rules` build it first.
-`functions/dist/` is generated and not committed. `tests/unit/functionsBundle.test.js` fails if the bundle stops
-exporting a callable or leaves a package import unresolved.
-
-The deploy planner (`scripts/plan-deploy.mjs`) treats a change under `packages/` as a change to both the functions and the site.
-
-## Adding the next package
-1. `git mv` the logic into `packages/<name>/src/`, add a `package.json` like `packages/pprc/package.json`.
-2. Rewrite imports to `@<scope>/<name>/<file>.js`; keep the package free of imports from the apps.
-3. `npm install` (links the workspace), `npm test`, `npm run build`.
-4. Move its tests with it.
+Use a dedicated database. The application database role needs access to private tables and application state. Browser clients never use this role. Keep HTTPS termination and the configured origin consistent. At a reverse proxy, apply per-client sign-in limits because the built-in limits use the server's immediate peer address.

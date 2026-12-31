@@ -1,0 +1,28 @@
+/* ---------- 13. Motion ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes card-in { from { opacity: .4; transform: scale(.97) rotate(-.4deg); } to { opacity: 1; transform: none; } }
+@keyframes racquet-swing {
+  0% { opacity: 0; transform: rotate(-70deg) scale(.7); }
+  30% { opacity: 1; transform: rotate(-70deg) scale(1); }
+  55% { transform: rotate(35deg); }
+  80% { opacity: 1; transform: rotate(20deg); }
+  100% { opacity: 0; transform: rotate(25deg) translateY(10px); }
+}
+@keyframes ball-rally {
+  0% { opacity: 0; left: 7%; top: 40%; transform: scale(.5) rotate(0); }
+  8% { opacity: 1; left: 9%; top: 36%; transform: scale(1); }
+  22% { left: 30%; top: 8%; }
+  36% { left: 46%; top: 78%; transform: scale(1.15, .8) rotate(260deg); }
+  50% { left: 60%; top: 28%; transform: scale(1) rotate(400deg); }
+  64% { left: 72%; top: 80%; transform: scale(1.12, .82) rotate(560deg); }
+  78% { left: 84%; top: 50%; transform: scale(1) rotate(680deg); }
+  88% { left: 92%; top: 82%; transform: scale(1.1, .85) rotate(760deg); opacity: 1; }
+  100% { left: 104%; top: 66%; transform: scale(.9) rotate(860deg); opacity: 0; }
+}
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 #7ee08a99; } 70%, 100% { box-shadow: 0 0 0 8px #7ee08a00; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -300% 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

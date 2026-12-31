@@ -33,16 +33,6 @@ test('values Firebase cannot store are removed before sending', () => {
   assert.deepEqual(clean({ a: undefined, b: NaN, c: [1, undefined], d: { e: undefined, f: 2 } }), { b: null, c: [1, null], d: { f: 2 } });
 });
 
-test('the project rules keep Triace as it was and add public reads of the shared player data, with no writes from clients', () => {
-  const rules = JSON.parse(fs.readFileSync(new URL('../../database.rules.json', import.meta.url), 'utf8')).rules;
-  assert.equal(rules['.write'], false); assert.equal(rules['.read'], false);
-  assert.ok(rules.traice2_0 && rules.traice2_0.registrations && rules.traice2_0.tiers, 'the Triace rules are still there');
-  assert.equal(rules.pprcMaster['.read'], true); assert.equal(rules.pprcClubs['.read'], true);
-  assert.equal(rules.clubs, undefined, 'the project\'s clubs node (KOC admin settings) is not made public');
-  for (const section of [rules.pprcMaster, rules.pprcClubs]) assert.ok(!JSON.stringify(section).includes('.write'), 'no path in the shared data lets a client write');
-  assert.equal(rules.importLog, undefined, 'the import log is not readable');
-});
-
 
 import { planTriacePlayers } from '@pprc/core/pprcImport.js';
 
@@ -142,21 +132,6 @@ test('Triace registrations import: marks known players, creates new ones, logs',
   assert.equal(db.root.pprcMaster.nameIndex['brand new'], 'p_brand_new');
   assert.equal(db.root.pprcMaster.ratings.p_brand_new.overall, 5.25);
   assert.equal(db.root.importLog[5].created, 1);
-});
-
-test('the database helper asks for the key file instead of failing obscurely', async () => {
-  const saved = process.env.GOOGLE_APPLICATION_CREDENTIALS; delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
-  try {
-    const { openDatabase } = await import('../../scripts/lib/rtdb.mjs');
-    await assert.rejects(() => openDatabase('https://example-default-rtdb.firebaseio.com'), /GOOGLE_APPLICATION_CREDENTIALS/);
-  } finally { if (saved) process.env.GOOGLE_APPLICATION_CREDENTIALS = saved; }
-});
-
-test('a database that never answers fails with a clear message instead of hanging', async () => {
-  const { withTimeout } = await import('../../scripts/lib/rtdb.mjs');
-  await assert.rejects(() => withTimeout(new Promise(() => {}), 20, 'Could not reach the database.'), /Could not reach/);
-  assert.equal(await withTimeout(Promise.resolve(5), 1000, 'x'), 5);
-  await assert.rejects(() => withTimeout(Promise.reject(new Error('permission denied')), 1000, 'x'), /permission denied/);
 });
 
 test('import: an existing clubs node (live KOC data) is never read, changed or removed, even with replace', async () => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateCalendar, parseBuffers, roundStart, registrationWindow, DEFAULT_CALENDAR } from '@traice/core/calendar.js';
-import { adminEmail, loginIdentifier, validateAdminUsername, newAdminPassword, checkRemoval, adminUsername } from '../../functions/lib/admins.js';
+import { adminEmail, loginIdentifier, validateAdminUsername, newAdminPassword, checkRemoval, adminUsername } from '../../server/admins.js';
 import { initialState, applyCalendar, applyRegistration, ValidationError, DEFAULT_SETTINGS, DEFAULT_TIERS, publicState } from '@traice/core/tournament.js';
 import { applyAutoSchedule, applyAddBuffer, applySetSchedule } from '@traice/core/league.js';
 

@@ -1,0 +1,13 @@
+/* =========================================================================
+   PPRC shell: Player Home and the Singles Ladder.
+   Same navy surfaces and lime accent as TRIACE, with teal as the PPRC colour.
+   ========================================================================= */
+:root { --teal: #2ec4b6; --teal-2: #7fe6dc; }
+.topbar-inner > .all-formats { flex: none; white-space: nowrap; }
+.topbar-inner > .all-formats svg { display: none; }
+.topbar-inner > .all-formats span { display: inline; }
+.all-formats.active { color: var(--teal-2); border-color: var(--teal); }
+.brand.pprc span { letter-spacing: .04em; }
+.brand.pprc b { background: var(--teal); }
+.screen-home { --tabbar: 0px; }
+.secondary.small, .danger.small { min-height: 40px; padding: 6px 16px; font-size: 15px; }

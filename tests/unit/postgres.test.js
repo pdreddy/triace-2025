@@ -47,7 +47,7 @@ test('the schema and loader run on real Postgres, are repeatable, and the counts
   assert.deepEqual(await verify(db, rows), []);
   await loadAll(db, { rows, raw: [{ source: 'po-bid', path: '/koc_s3/teams', value: { team1: { name: 'RR' } } }] });   // a second run replaces, it does not double
   assert.deepEqual(await verify(db, rows), []);
-  assert.equal((await db.query('select count(*)::int n from raw.firebase_nodes')).rows[0].n, 1);
+  assert.equal((await db.query('select count(*)::int n from raw.source_nodes')).rows[0].n, 1);
   const q = async sql => (await db.query(sql)).rows;
   assert.deepEqual(await q("select label, n from (select s.label, count(m.id)::int n from seasons s left join matches m on m.season_id = s.id group by s.label) x order by label"), [{ label: 'Ladder 2026', n: 0 }, { label: 'Season 2', n: 1 }, { label: 'Season 3', n: 1 }]);
   assert.deepEqual(await q("select court_type, as_of::text, rating_after::float r from season_end_ratings where player_id = 'p_a' order by court_type"), [{ court_type: 'doubles', as_of: '2026-02-08', r: 4 }, { court_type: 'singles', as_of: '2026-02-08', r: 4.2 }]);   // the season-end view takes the last change of each type
@@ -67,29 +67,12 @@ test('a failed load leaves the database as it was', async () => {
   assert.equal((await db.query('select count(*)::int n from matches')).rows[0].n, 2);
 });
 
-test('the export can never read clubs/koc, and the migrate script covers all three Firebase projects', async () => {
-  const fs = await import('node:fs'), exp = fs.readFileSync(new URL('../../scripts/postgres/export.mjs', import.meta.url), 'utf8');
-  assert.match(exp, /forbidden = p => \/\^\\\/\?clubs\\\/koc/);
-  assert.match(exp, /if \(forbidden\(p\)\) throw/);
-  assert.match(exp, /if \(!forbidden\(`clubs\/\$\{club\}`\)\)/);
-  const sh = fs.readFileSync(new URL('../../migrate-postgres.sh', import.meta.url), 'utf8');
-  for (const id of ['multiclub-890ea', 'po-bid', 'koc2-20fb8']) assert.ok(sh.includes(`export_one`) && sh.includes(id), id);
-});
-
 test('every table has row-level security on and no policies, and the view respects it (nothing is readable through Supabase\'s public API)', async () => {
   const db = new PGlite(); await loadAll(db, { rows: transform(tree()) });
   const off = (await db.query("select schemaname || '.' || tablename t from pg_tables where schemaname in ('public','raw') and not rowsecurity")).rows;
   assert.deepEqual(off, []);
   assert.equal((await db.query("select count(*)::int n from pg_policies where schemaname in ('public','raw')")).rows[0].n, 0);
   assert.match((await db.query("select reloptions::text o from pg_class where relname = 'season_end_ratings'")).rows[0].o, /security_invoker=true/);
-});
-
-test('migrate-postgres.sh keeps the connection string private and offers the whole run as one command', async () => {
-  const sh = (await import('node:fs')).readFileSync(new URL('../../migrate-postgres.sh', import.meta.url), 'utf8');
-  assert.match(sh, /read -rs DATABASE_URL/);                     // hidden input
-  assert.match(sh, /umask 077; printf '%s' "\$DATABASE_URL" > "\$URL_FILE"/);   // owner-only file
-  assert.match(sh, /URL_FILE="\$HOME\/\.pprc-database-url"/);    // outside the repo
-  assert.match(sh, /--refresh\) REFRESH=1/);
 });
 
 test('extraRoots keeps raw roots, replaces the PPRC trees and drops clubs/koc entirely', async () => {
@@ -124,7 +107,7 @@ test('builderInput takes KOC 3 from po-bid when it has more matches, and leaves 
   assert.equal(builderInput(koc2, null), koc2);
 });
 
-test('build-input (used by refresh-pprc.sh) keeps the fuller KOC 3, so a refresh can never drop live KOC matches', async () => {
+test('build-input keeps the fuller KOC 3, so a refresh can never drop live KOC matches', async () => {
   const { execFileSync } = await import('node:child_process'), fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-build-')), repo = new URL('../../', import.meta.url).pathname, out = path.join(dir, 'in.json');
   fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify({ KOC2DB: { x: 1 }, koc_s3: { matches: { m1: {} } } }));
@@ -133,5 +116,4 @@ test('build-input (used by refresh-pprc.sh) keeps the fuller KOC 3, so a refresh
   assert.match(said, /koc2-20fb8 has 1, po-bid has 3; using 3/);
   const input = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.deepEqual(Object.keys(input.koc_s3.matches), ['m1', 'm2', 'm3']); assert.deepEqual(input.KOC2DB, { x: 1 });
-  assert.match(fs.readFileSync(new URL('../../refresh-pprc.sh', import.meta.url), 'utf8'), /build-input\.mjs "\$EXPORT" "\$POBID"/);
 });

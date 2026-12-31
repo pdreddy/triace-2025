@@ -1,3 +1,5 @@
+> Historical design notes from the original application. For the current PostgreSQL branch, use [the setup guide](../README.md) and [architecture](ARCHITECTURE.md).
+
 # Build prompt: Triace 2.0 league app
 
 A prompt for Claude (or another coding agent) to build the complete Triace 2.0 app on a new

@@ -1,3 +1,5 @@
+> Historical design notes from the original application. For the current PostgreSQL branch, use [the setup guide](../README.md) and [architecture](ARCHITECTURE.md).
+
 # Technical review
 
 Scope: Firebase callable authorization and transactions, registration/account lifecycle, database path/rule generation, public/private projections, React subscriptions and admin forms, PWA caching, tests, toolchain pins, and deployment scripts. Changes continue on `codex/tier-card-performance` alongside the earlier performance fixes.

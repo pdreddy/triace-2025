@@ -1,3 +1,5 @@
+> Historical design notes from the original application. For the current PostgreSQL branch, use [the setup guide](../README.md) and [architecture](ARCHITECTURE.md).
+
 # Architecture review
 
 ## Changed in this branch

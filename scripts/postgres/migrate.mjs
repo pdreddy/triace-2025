@@ -16,7 +16,7 @@ if (!dry && !url) { console.error('Give --database-url <postgres url> (or set DA
 
 const read = f => (fs.existsSync(path.join(dir, f)) ? JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) : null);
 const multiclub = read('pg-multiclub.json'), others = [['po-bid', read('pg-pobid.json')], ['koc2-20fb8', read('pg-koc2.json')]].filter(([, tree]) => tree);
-if (!multiclub) { console.error(`No pg-multiclub.json in ${dir}. Run: node scripts/postgres/export.mjs multiclub ${dir}`); process.exit(2); }
+if (!multiclub) { console.error(`No pg-multiclub.json in ${dir}. Prepare local exports with scripts/postgres/from-exports.mjs`); process.exit(2); }
 
 const rows = transform(multiclub);
 const raw = [...rawNodes('multiclub-890ea', multiclub), ...others.flatMap(([source, tree]) => rawNodes(source, tree))];
@@ -30,7 +30,7 @@ const friendly = e => ({
 
 let client, close = async () => {};
 if (dry) { const { PGlite } = await import('@electric-sql/pglite'); client = new PGlite(); }
-else { const pg = (await import('pg')).default; client = new pg.Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } }); await client.connect(); close = () => client.end(); }
+else { const pg = (await import('pg')).default; client = new pg.Client({ connectionString: url }); await client.connect(); close = () => client.end(); }
 try {
   await loadAll(client, { rows, raw }).catch(e => { throw Object.assign(e, { friendly: friendly(e) }); });
   const state = await loadAppState(client, splitState(multiclub), { replace: args.includes('--replace-state') });
@@ -44,5 +44,5 @@ try {
   if (problems.length) { console.log('\nCheck these:'); problems.forEach(p => console.log('  - ' + p)); }
   if (problems.some(p => !p.startsWith('warning:'))) process.exitCode = 1; else console.log('\nAll counts match.');
 } catch (e) {
-  console.error(`\nCould not load: ${e.friendly || e.message}${e.friendly ? `\n(${e.message})` : ''}\nNothing was changed in the database.`); process.exitCode = 1;
+  console.error(`\nCould not load: ${e.friendly || e.message}${e.friendly ? `\n(${e.message})` : ''}\nCheck the migration log before retrying.`); process.exitCode = 1;
 } finally { await close(); }

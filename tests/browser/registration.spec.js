@@ -24,7 +24,7 @@ test('rules cards must all be read and agreed before registration; public maskin
 test('captain login: save it, sign in on a second device, manage the team, then withdraw',async({browser})=>{
  const first=await (await browser.newContext()).newPage();await register(first,'CodeCap');await first.getByRole('button',{name:'Register team ↗'}).click();
  const username=(await first.getByLabel('Username',{exact:true}).textContent()).trim(),password=(await first.getByLabel('Password',{exact:true}).textContent()).trim();
- expect(username).toMatch(/^codesec\d?$/);expect(password).toMatch(/^tescod\d{4}$/);
+ expect(username).toMatch(/^codesec\d?$/);expect(password).toMatch(/^[a-z2-9]{16}$/);
  await expect(first.getByRole('link',{name:/Open my team/})).toHaveAttribute('aria-disabled','true');   // must confirm it is saved first
  await first.getByLabel('I’ve saved my username and password').check();
  await first.getByRole('link',{name:/Open my team/}).click();await expect(first.getByRole('heading',{name:'CodeCap’s team'})).toBeVisible();const url=first.url();

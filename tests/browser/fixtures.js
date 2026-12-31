@@ -14,7 +14,7 @@ export const test = base.extend({
       const url = `http://127.0.0.1:${port}`;
       // Fail on a busy port rather than accidentally testing somebody else's server.
       const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--mode', 'demo', '--port', String(port)], {
-        env: { ...process.env, ...(practiceProfile === 'group-a' ? { VITE_MULTICLUB_DATABASE_URL: '/pprc-db' } : {}), TRAICE_DEMO_PROFILE: practiceProfile, TRAICE_ADMIN_PASSWORD: 'local-e2e-test-password',
+        env: { ...process.env, TRAICE_DEMO_PROFILE: practiceProfile, TRAICE_ADMIN_PASSWORD: 'local-e2e-test-password',
           TRAICE_DEMO_DATA_DIR: `.local-demo/e2e-${process.pid}-${workerInfo.workerIndex}-${Date.now()}` },
         stdio: ['ignore', 'pipe', 'pipe']
       });
@@ -24,7 +24,7 @@ export const test = base.extend({
       server.stderr.on('data', data => { output += data; });
       server.on('error', error => { failure = error; });
       try {
-        const deadline = Date.now() + 30000;
+        const deadline = Date.now() + 60000;
         while (true) {
           if (failure || server.exitCode !== null) throw failure || new Error(`Demo exited: ${output}`);
           // Vite logs readiness only after successfully binding its port.

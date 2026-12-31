@@ -9,7 +9,7 @@ test('the logo files exist: the original, the full logo and the header emblem', 
   for (const f of ['docs/brand/pprc-logo.png', 'public/pprc-logo.webp', 'public/pprc-mark.webp']) assert.ok(exists(f), f);
 });
 test('the header shows the logo on every PPRC page and keeps the accessible name; TRAICE keeps its own brand', () => {
-  const app = read('src/App.jsx');
+  const app = read('src/shell/AppHeader.jsx');
   assert.match(app, /className="brand pprc" aria-label="PPRC Player Home"><img src="\/pprc-mark\.webp"/);
   assert.match(app, /className="brand" aria-label="Traice 2\.0 home"><img src="\/traice-tennis\.webp"/);
 });

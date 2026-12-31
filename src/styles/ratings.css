@@ -1,0 +1,58 @@
+/* PPRC profile badges */
+.verified-name { display: inline-flex; align-items: center; margin-left: 10px; color: #22b8cf; vertical-align: middle; }
+.verified-name .verified-seal { width: .55em; height: .55em; min-width: 16px; min-height: 16px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 10px 0 14px; padding: 0; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; border: 1px solid var(--line-2); color: var(--muted); background: rgba(255, 255, 255, .04); }
+.badge.verified { color: #22b8cf; border-color: rgba(34, 184, 207, .5); background: rgba(34, 184, 207, .12); }
+.badge.season.club-koc { color: #9bdc4a; border-color: rgba(155, 220, 74, .45); background: rgba(155, 220, 74, .1); }
+.badge.season.club-triace { color: #ffb56b; border-color: rgba(255, 181, 107, .45); background: rgba(255, 181, 107, .1); }
+.badge.star { color: #1b2634; border-color: #f6c93b; background: linear-gradient(135deg, #fff3a8, #f6c93b); }
+.badge.earned { color: var(--text, #e6edf3); }
+.verified-rating { font-size: .6em; font-weight: 800; margin-left: 4px; color: #22b8cf; }
+.squad .pprc-badge, .members .pprc-badge { margin-left: 4px; }
+.badge.season.club-ladder { color: #7fd0ff; border-color: rgba(127, 208, 255, .45); background: rgba(127, 208, 255, .1); }
+.game-ladder { background: #e3f4ff; color: #0b5d8f; }
+
+/* Rankings */
+.rankings-table .rank-cell { font-weight: 800; }
+.rankings-table tr.podium.p1 .rank-cell { color: #f6c93b; }
+.rankings-table tr.podium.p2 .rank-cell { color: #c3cfdb; }
+.rankings-table tr.podium.p3 .rank-cell { color: #d99058; }
+.rankings-table .pill { margin-right: 4px; }
+
+/* PPRC profile: rating panel and form */
+.rating-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.rating-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; background: rgba(255, 255, 255, .03); }
+.rating-card.overall { border-color: rgba(34, 184, 207, .45); }
+.rating-label { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.rating-value { font-size: 40px; line-height: 1.05; }
+.reliability { display: block; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; margin-top: 4px; }
+.reliability i { display: block; height: 100%; background: #22b8cf; }
+.form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+.form-row .trend { color: #22b8cf; }
+@media (max-width: 700px) { .rating-panel { grid-template-columns: 1fr 1fr; } .rating-card.overall { grid-column: 1 / -1; } .rating-value { font-size: 32px; } }
+
+/* Phones: the Sort box was capped at 44% of its already small field; the PPRC list and rankings fit the screen */
+.partner-filters .field select { max-width: none; }
+.rankings-table .rank-sub { display: none; }
+@media (max-width: 700px) {
+  [data-testid="pprc-list"] li > em, [data-testid="pprc-list"] li > small { grid-column: 2 / -1; }
+  .rankings-table th:nth-child(n+4), .rankings-table td:nth-child(n+4) { display: none; }
+  .rankings-table .rank-sub { display: block; color: var(--muted); font-size: 12px; }
+}
+
+/* Tier table: the S/D detail is one small line under the rating, so a team row is not four lines tall */
+.standings .num .utr-detail { display: block; margin-top: 2px; font-family: var(--body, inherit); font-size: 10.5px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.standings td { padding-block: 9px; }
+
+/* iPhone autofill (saved usernames and passwords) paints a light background; keep the text readable on it */
+.field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus { -webkit-text-fill-color: #fff; caret-color: #fff; box-shadow: 0 0 0 1000px #091827 inset; border: 1px solid #3d6283; transition: background-color 9999s ease-out; }
+
+/* Phones, registration complete: the team login comes first and the page is compact, so it is seen without scrolling */
+@media (max-width: 700px) {
+  .success-screen { gap: 8px; margin-top: 0; }
+  .success-icon { width: 48px; height: 48px; box-shadow: 0 0 0 6px #d9f24b22; }
+  .success-icon svg { width: 24px; height: 24px; }
+  .success-screen > .success-icon, .success-screen > .eyebrow, .success-screen > h1, .success-screen > p:not(.early-bird) { order: -2; }
+  .success-screen > .credential-card, .success-screen > .saved-check { order: -1; }
+}

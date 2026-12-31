@@ -21,7 +21,7 @@ console.log('Two sample rounds (six matches) are already completed. Open /ladder
 console.log('Three actual Group A pairings are waiting for the opponents to accept:');
 for (const match of practice.matches) console.log(`  ${match.home} v ${match.away} · ${match.round} · reference score ${match.score}`);
 const child = spawn(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), '--mode', 'demo', ...process.argv.slice(2).filter(arg => arg !== '--reset')], {
-  stdio: 'inherit', env: { ...process.env, TRAICE_DEMO_PROFILE: 'group-a', TRAICE_DEMO_DATA_DIR: directory, VITE_MULTICLUB_DATABASE_URL: '/pprc-db' }
+  stdio: 'inherit', env: { ...process.env, TRAICE_DEMO_PROFILE: 'group-a', TRAICE_DEMO_DATA_DIR: directory }
 });
 child.on('error', error => { console.error(error.message); process.exitCode = 1; });
 child.on('exit', code => { process.exitCode = code ?? 0; });

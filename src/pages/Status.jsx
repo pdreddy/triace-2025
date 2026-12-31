@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTournament } from '../hooks/useTournament';
 import { STATUS_ICON } from '../services/diagnose.js';
 
-// One-click check of the live setup: Firebase project, database rules, sign-in methods and deployed functions.
+// One-click check of the live setup: PostgreSQL project, database rules, sign-in methods and deployed functions.
 export default function Status() {
   const { service, user } = useTournament();
   const [items, setItems] = useState([]), [running, setRunning] = useState(false), [copied, setCopied] = useState(false), runId = useRef(0);
@@ -25,7 +25,7 @@ export default function Status() {
       <header className="page-head">
         <p className="eyebrow">Admin tools</p>
         <h1>Setup <em>check.</em></h1>
-        <p>Checks database access, backend availability, and your current account. It sends no configuration changes.</p>
+        <p>Checks whether the club API can read the tournament from PostgreSQL. It sends no configuration changes.</p>
       </header>
       {service.setupError && <p className="message error" role="alert">{service.setupError}</p>}
       <div className={`status-summary ${running ? 'running' : failed.length ? 'fail' : warned.length ? 'warn' : 'ok'}`} role="status">

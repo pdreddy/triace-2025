@@ -1,17 +1,12 @@
-// Reads the shared PPRC player data from the multi-club Realtime Database over its REST interface (public
-// read, no sign-in). Nothing is written from the browser.
-// The local demo serves its own copy of the data at /pprc-db (see scripts/demo-plugin.mjs); everything else reads the shared database.
-import { usingSupabase, createRpc, readPublic } from './supabaseReads.js';
-
-const BASE = (import.meta.env.VITE_MULTICLUB_DATABASE_URL || (import.meta.env.MODE === 'demo' ? '/pprc-db' : 'https://multiclub-890ea-default-rtdb.firebaseio.com')).replace(/\/$/, '');
-
-let supabaseRpc;
-
+import { playerProfile } from '../models/player.js';
 async function read(path) {
-  if (usingSupabase()) return readPublic(supabaseRpc ||= createRpc(), path);   // same shapes, from Postgres (docs/SUPABASE_APP.md, phase B)
-  const response = await fetch(`${BASE}/${path}.json`);
-  if (response.status === 404 && BASE === '/pprc-db') throw new Error((await response.json().catch(() => ({}))).error || 'No local PPRC data.');
-  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? 'The player data is not readable yet.' : `Could not load player data (${response.status}).`);
+  const response = await fetch('/pprc-db/' + path + '.json');
+  if (!response.ok)
+    throw new Error(
+      [401, 403].includes(response.status)
+        ? 'The player data is not readable yet.'
+        : 'Could not load player data.',
+    );
   return response.json();
 }
 
@@ -21,14 +16,28 @@ const LIST_TTL = 5 * 60 * 1000;
 let listCache = null;
 export function fetchPlayerList({ fresh = false } = {}) {
   if (!fresh && listCache && Date.now() - listCache.at < LIST_TTL) return listCache.promise;
-  const promise = read('pprcMaster/playerList').then(tree => Object.entries(tree || {}).map(([id, p]) => ({ id, ...p })));
+  const promise = read('pprcMaster/playerList').then((tree) =>
+    Object.entries(tree || {}).map(([id, p]) => ({ id, ...p })),
+  );
   listCache = { at: Date.now(), promise };
-  promise.catch(() => { if (listCache?.promise === promise) listCache = null; }); // never cache a failure
+  promise.catch(() => {
+    if (listCache?.promise === promise) listCache = null;
+  }); // never cache a failure
   return promise;
 }
 export async function fetchPlayer(id) {
-  const [info, rating, recent, years] = await Promise.all([read(`pprcMaster/players/${id}`), read(`pprcMaster/ratings/${id}`), read(`pprcMaster/recent/${id}`), read(`pprcMaster/historyYears/${id}`)]);
-  return info ? { id, info, rating, recent: recent || [], years: years || {} } : null;
+  if (import.meta.env.MODE !== 'demo') {
+    const response = await fetch('/api/profile?id=' + encodeURIComponent(id));
+    if (!response.ok) throw new Error('Could not load player profile.');
+    return playerProfile(id, await response.json());
+  }
+  const [info, rating, recent, years] = await Promise.all([
+    read(`pprcMaster/players/${id}`),
+    read(`pprcMaster/ratings/${id}`),
+    read(`pprcMaster/recent/${id}`),
+    read(`pprcMaster/historyYears/${id}`),
+  ]);
+  return playerProfile(id, { info, rating, recent, years });
 }
 // One calendar year of a player's matches, newest first.
 export async function fetchYear(id, year) {

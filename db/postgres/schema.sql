@@ -4,7 +4,14 @@
 
 create schema if not exists raw;
 
-create table if not exists raw.firebase_nodes (          -- lossless copy of anything Firebase held, one row per top-level child
+-- Upgrade an existing import without copying or replacing its records.
+do $$ begin
+  if to_regclass('raw.firebase_nodes') is not null and to_regclass('raw.source_nodes') is null then
+    alter table raw.firebase_nodes rename to source_nodes;
+  end if;
+end $$;
+
+create table if not exists raw.source_nodes (          -- lossless copy of anything Firebase held, one row per top-level child
   source    text        not null,                        -- 'multiclub-890ea' or 'po-bid'
   path      text        not null,                        -- '/koc_s3/matches'
   value     jsonb,
@@ -176,25 +183,80 @@ begin
     raise exception 'not a public path: %', p_path using errcode = '42501';
   end if;
   if array_length(parts, 1) = 1 then
-    select jsonb_object_agg(substr(path, length(parts[1]) + 3), value) into v from raw.firebase_nodes where source = 'multiclub-890ea' and starts_with(path, '/' || parts[1] || '/');
+    select jsonb_object_agg(substr(path, length(parts[1]) + 3), value) into v from raw.source_nodes where source = 'multiclub-890ea' and starts_with(path, '/' || parts[1] || '/');
     return v;
   end if;
-  select value into v from raw.firebase_nodes where source = 'multiclub-890ea' and path = '/' || parts[1] || '/' || parts[2];
+  select value into v from raw.source_nodes where source = 'multiclub-890ea' and path = '/' || parts[1] || '/' || parts[2];
   if array_length(parts, 1) > 2 then v := v #> parts[3:]; end if;
   return v;
 end $$;
 
+-- One consistent snapshot of the four public nodes used by a player profile.
+-- Treat the id as a JSON key so it can never select a different path.
+create or replace function public.player_profile(p_id text) returns jsonb
+language sql stable security definer set search_path = pg_catalog as $$
+  select jsonb_build_object(
+    'info', public.read_public('pprcMaster/players') -> p_id,
+    'rating', public.read_public('pprcMaster/ratings') -> p_id,
+    'recent', public.read_public('pprcMaster/recent') -> p_id,
+    'years', public.read_public('pprcMaster/historyYears') -> p_id
+  )
+$$;
+revoke all on function public.player_profile(text) from public;
+
 -- The functions are for the service role (Edge Functions) and, for public_state, for visitors. Roles exist on Supabase; skipped elsewhere.
 revoke all on function get_state(text), put_state(text, bigint, jsonb) from public;
 do $$ begin
-  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text) to service_role; end if;
-  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text) to anon, authenticated; end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then grant execute on function get_state(text), put_state(text, bigint, jsonb), public_state(text), player_profile(text) to service_role; end if;
+  if exists (select 1 from pg_roles where rolname = 'anon') then grant execute on function public_state(text), read_public(text), player_profile(text) to anon, authenticated; end if;
 end $$;
 
 -- Supabase serves the public schema through a REST API that anyone with the (public) anon key can call. Row-level security with no
 -- policies means the API sees nothing; this migration, and any server-side code using the database password, are not affected.
 do $$ declare t record; begin
-  for t in select schemaname, tablename from pg_tables where schemaname in ('public', 'raw') loop
+  for t in select schemaname, tablename from pg_tables where
+    (schemaname = 'public' and tablename in ('clubs','seasons','players','teams','team_members','matches',
+      'match_courts','court_players','rating_changes','player_season_stats','rating_algorithm','app_state','state_public_fields'))
+    or (schemaname = 'raw' and tablename = 'source_nodes') loop
     execute format('alter table %I.%I enable row level security', t.schemaname, t.tablename);
+  end loop;
+end $$;
+
+-- Server-only authentication and operations. No API grants on this schema.
+create schema if not exists club_private;
+revoke all on schema club_private from public;
+create table if not exists club_private.accounts (
+  uid text primary key,
+  role text not null check (role in ('admin','player','captain')),
+  username text not null,
+  salt text not null,
+  password_hash text not null,
+  unique (role,username)
+);
+create table if not exists club_private.sessions (
+  digest text primary key,
+  uid text not null,
+  expires timestamptz not null default now() + interval '8 hours'
+);
+create index if not exists sessions_uid on club_private.sessions(uid);
+create table if not exists club_private.attempts (
+  bucket text primary key,
+  attempts int not null,
+  expires timestamptz not null
+);
+create table if not exists club_private.backups (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  documents jsonb not null
+);
+
+-- Supabase projects may grant function execution to API roles by default.
+do $$ declare api_role text; begin
+  foreach api_role in array array['anon','authenticated'] loop
+    if exists (select 1 from pg_roles where rolname = api_role) then
+      execute format('revoke all on function get_state(text), put_state(text, bigint, jsonb) from %I', api_role);
+      execute format('revoke all on schema club_private from %I', api_role);
+      execute format('revoke all on all tables in schema club_private from %I', api_role);
+    end if;
   end loop;
 end $$;

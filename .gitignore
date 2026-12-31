@@ -1,12 +1,10 @@
 node_modules/
-functions/node_modules/
 dist/
 .env.local
 .env.*.local
 .env.demo
-firebase-config.json
+.env
 *-debug.log
-.firebase/
 .local-demo/
 test-results/
 playwright-report/
@@ -20,4 +18,3 @@ dist-pwa/
 .DS_Store
 *.swp
 work/
-functions/dist/

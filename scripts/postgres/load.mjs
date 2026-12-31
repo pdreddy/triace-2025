@@ -16,8 +16,8 @@ export async function loadAll(client, { rows, raw = [] }) {
     await exec(client, schemaSql());
     await exec(client, `truncate ${[...TYPED].reverse().join(', ')} cascade`);          // the typed tables are derived: a re-run replaces them
     for (const table of TYPED) await insertRows(client, table, rows[table] || []);
-    for (const source of new Set(raw.map(r => r.source))) await client.query('delete from raw.firebase_nodes where source = $1', [source]);
-    await insertRows(client, 'firebase_nodes', raw.map(r => ({ ...r, loaded_at: new Date().toISOString() })), 'raw.');
+    for (const source of new Set(raw.map(r => r.source))) await client.query('delete from raw.source_nodes where source = $1', [source]);
+    await insertRows(client, 'source_nodes', raw.map(r => ({ ...r, loaded_at: new Date().toISOString() })), 'raw.');
     await exec(client, 'commit');
   } catch (e) { await exec(client, 'rollback'); throw e; }
 }
