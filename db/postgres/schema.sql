@@ -116,9 +116,17 @@ create table if not exists rating_algorithm (
 );
 
 -- Each player's singles and doubles rating when each season ended (the last rating change of that type inside it).
-create or replace view season_end_ratings as
+create or replace view season_end_ratings with (security_invoker = true) as
 select distinct on (player_id, season_id, court_type)
        player_id, season_id, court_type, played_on as as_of, rating_after, overall_after
 from rating_changes
 where season_id is not null and court_type is not null
 order by player_id, season_id, court_type, played_on desc, entry_key desc;
+
+-- Supabase serves the public schema through a REST API that anyone with the (public) anon key can call. Row-level security with no
+-- policies means the API sees nothing; this migration, and any server-side code using the database password, are not affected.
+do $$ declare t record; begin
+  for t in select schemaname, tablename from pg_tables where schemaname in ('public', 'raw') loop
+    execute format('alter table %I.%I enable row level security', t.schemaname, t.tablename);
+  end loop;
+end $$;

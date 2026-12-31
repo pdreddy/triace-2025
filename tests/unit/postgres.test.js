@@ -75,3 +75,11 @@ test('the export can never read clubs/koc, and the migrate script covers all thr
   const sh = fs.readFileSync(new URL('../../migrate-postgres.sh', import.meta.url), 'utf8');
   for (const id of ['multiclub-890ea', 'po-bid', 'koc2-20fb8']) assert.ok(sh.includes(`export_one`) && sh.includes(id), id);
 });
+
+test('every table has row-level security on and no policies, and the view respects it (nothing is readable through Supabase\'s public API)', async () => {
+  const db = new PGlite(); await loadAll(db, { rows: transform(tree()) });
+  const off = (await db.query("select schemaname || '.' || tablename t from pg_tables where schemaname in ('public','raw') and not rowsecurity")).rows;
+  assert.deepEqual(off, []);
+  assert.equal((await db.query("select count(*)::int n from pg_policies where schemaname in ('public','raw')")).rows[0].n, 0);
+  assert.match((await db.query("select reloptions::text o from pg_class where relname = 'season_end_ratings'")).rows[0].o, /security_invoker=true/);
+});

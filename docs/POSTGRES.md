@@ -30,6 +30,9 @@ select s.label, count(*) from matches m join seasons s on s.id = m.season_id gro
 select * from season_end_ratings where player_id = 'p_uday_p';
 ```
 
+## Security (Supabase)
+Every table has row-level security on and no policies, and the view is `security_invoker`, so the public REST API (anon key) can read and write nothing. The migration and any server code use the database password, which bypasses this. Add policies only for what a page should read, one table at a time.
+
 ## Known
 - Everything except PPRC matches and ratings is kept as raw JSON for now (`raw.firebase_nodes`, one row per child of each root). Typed tables for live TRIACE, KOC auction, wallets and claims come once we have seen the real data.
 - Dry run on the live data: 3 seasons, 181 matches, 753 courts, 2,580 rating changes. One warning: `p_raj_chinta` is still on 6 courts until `bash refresh-pprc.sh` applies the Raj Chinta merge.
