@@ -44,3 +44,15 @@ test('applying sends each account once with the service key, leaves existing one
   assert.deepEqual([result.created.length, result.existing, result.failed], [plan.create.length - 2, ['maya@player.traice.local'], [{ email: 'old@captain.traice.local', status: 500 }]]);
   const csv = loginsCsv(result.created); assert.match(csv, /^email,password,role\n/); assert.ok(!csv.includes('maya@') && !csv.includes('old@'));
 });
+
+test('KOC people keep their real e-mail, get roles from masterPprcUsers, and are never made club admins', () => {
+  const exported = { users: [{ localId: 'k1', email: 'Sam@Example.com' }, { localId: 'k2', email: 'cap@example.com' }, { localId: 'k3', email: 'boss@example.com' }, { localId: 'k4', email: 'stranger@example.com' }] };
+  const kocUsers = { k1: { role: 'user' }, k2: { role: 'user', captainTeamId: 'team_9' }, k3: { role: 'admin' } };
+  const plan = planAccounts(exported, () => 0, { kocUsers }), by = Object.fromEntries(plan.create.map(i => [i.body.email, i.body.app_metadata]));
+  assert.deepEqual(by['sam@example.com'], { legacy_uid: 'k1', roles: ['player'] });
+  assert.deepEqual(by['cap@example.com'], { legacy_uid: 'k2', roles: ['captain', 'player'], koc_team_id: 'team_9' });
+  assert.deepEqual(by['boss@example.com'], { legacy_uid: 'k3', roles: ['organiser:koc', 'player'] });
+  assert.deepEqual(by['stranger@example.com'], { legacy_uid: 'k4' });
+  assert.deepEqual(plan.counts, { admin: 0, captain: 0, player: 0, other: 1, koc: 3 });
+  assert.ok(plan.create.every(i => i.body.app_metadata.admin === undefined));
+});

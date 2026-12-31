@@ -30,3 +30,8 @@ test('the caller carries roles, and a banned or unknown account has none', () =>
   assert.equal(callerFromUser({ id: 'u1', app_metadata: { roles: ['admin'] } }).admin, true);
   assert.deepEqual(callerFromUser({ id: 'u1', banned_until: '2999-01-01T00:00:00Z', app_metadata: { admin: true } }), { uid: null, admin: false, roles: [] });
 });
+
+test('a captain account carries the KOC team it runs, only when it has one', () => {
+  assert.equal(callerFromUser({ id: 'u', app_metadata: { roles: ['captain'], koc_team_id: 'team_9' } }).kocTeamId, 'team_9');
+  assert.ok(!('kocTeamId' in callerFromUser({ id: 'u', app_metadata: { roles: ['captain'] } })));
+});

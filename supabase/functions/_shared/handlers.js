@@ -135,7 +135,7 @@ export const HANDLERS = {
   kocWrite: { auth: 'user', run: async ({ data, caller, env }) => {
     if (caller.anonymous) throw new CallableError('permission-denied', 'Sign in to change KOC data.');
     let ops;
-    try { ops = checkKocOps(data?.ops, caller.roles ?? (caller.admin ? ['admin'] : [])); }
+    try { ops = checkKocOps(data?.ops, caller.roles ?? (caller.admin ? ['admin'] : []), caller.kocTeamId); }
     catch (error) { throw new CallableError(error.code === 'permission-denied' ? 'permission-denied' : 'invalid-argument', error.message); }
     return { written: await need(env, 'writeKoc')(ops) };
   } },

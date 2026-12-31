@@ -12,7 +12,8 @@ export function callerFromUser(user, now = Date.now()) {
   const meta = user.app_metadata ?? {};
   const uid = typeof meta.legacy_uid === 'string' && meta.legacy_uid ? meta.legacy_uid : user.id;
   const roles = rolesOf(user);
-  return { uid, admin: roles.includes('admin'), roles, anonymous: user.is_anonymous === true, email: user.email || null };
+  const kocTeamId = typeof meta.koc_team_id === 'string' && meta.koc_team_id ? meta.koc_team_id : null;   // the KOC team this captain runs (set when KOC accounts move)
+  return { uid, admin: roles.includes('admin'), roles, anonymous: user.is_anonymous === true, email: user.email || null, ...(kocTeamId ? { kocTeamId } : {}) };
 }
 
 export const supabaseAuthenticator = ({ url, anonKey, fetchImpl = (...args) => fetch(...args) }) => async request => {
