@@ -38,3 +38,26 @@ Every table has row-level security on and no policies, and the view is `security
 - Dry run on the live data: 3 seasons, 181 matches, 753 courts, 2,580 rating changes. One warning: `p_raj_chinta` is still on 6 courts until `bash refresh-pprc.sh` applies the Raj Chinta merge.
 - Free-tier notes (check current terms): Supabase free pauses after about a week idle; Firebase Data Connect (Postgres) needs the Blaze plan.
 - Switching the app itself to Postgres (data layer, functions, sign-in) is a separate step.
+
+## One command
+```bash
+bash migrate-postgres.sh --refresh      # rebuild PPRC data in Firebase, export all projects, load Postgres, verify
+bash migrate-postgres.sh                # same without the Firebase refresh
+bash migrate-postgres.sh --dry-run      # nothing written anywhere
+```
+The first real run asks for the Supabase connection string once (hidden) and keeps it in `~/.pprc-database-url`, owner-only, outside the repo.
+
+## Roadmap: moving the app to Postgres
+Each phase ships on its own and has a check; Firebase stays the source of truth until phase 6, so every phase can be undone.
+
+| # | Phase | Check before the next | Undo |
+| --- | --- | --- | --- |
+| 0 | Data copy, season-wise, locked (done) | counts match Firebase: 3 seasons, 181 matches | drop the schema |
+| 1 | Refresh + full copy in one command (this script) | `--refresh` run: Ladder 2026 appears, no `p_raj_chinta` warning | rerun |
+| 2 | Typed tables for old KOC (`koc_s2`, `koc_s3`, auctions, users) from `raw.firebase_nodes` | row counts equal the raw nodes' children | rerun |
+| 3 | Keep Postgres in step: run the migration on a schedule, add a count-diff check against Firebase | diff is zero for a week | stop the schedule |
+| 4 | Read-only screens (Rankings, PPRC players, season history) read Postgres behind a flag | same numbers on both sources for the same player, side by side | flag off |
+| 5 | Sign-in (Supabase Auth) and writes (registration, score entry) via Supabase functions, with RLS policies per table | each write path tested on a staging project first | flag off |
+| 6 | Cutover: Firebase read-only, then retired | a full tournament round run on Postgres | switch back (Firebase was never written to during 4) |
+
+Phases 4 to 6 each get their own branch and plan before work starts.

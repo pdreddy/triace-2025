@@ -1,16 +1,37 @@
 #!/usr/bin/env bash
 # One command to copy the Firebase data into Postgres (Supabase, Neon, or any Postgres), season by season.
-#   bash migrate-postgres.sh --dry-run                     export, load into a throw-away in-memory Postgres, show the counts. Writes nothing.
-#   DATABASE_URL='postgresql://...' bash migrate-postgres.sh      replace the tables in that database
+#   bash migrate-postgres.sh --dry-run     export, load into a throw-away in-memory Postgres, show the counts. Writes nothing.
+#   bash migrate-postgres.sh               replace the tables in your database (asks for the connection string once, then remembers it)
+#   bash migrate-postgres.sh --refresh     first rebuild the PPRC data in Firebase (refresh-pprc.sh), then migrate: the whole thing in one go
 # Read-only on Firebase. The shared project's PPRC data (pprcMaster, pprcClubs) needs no key. KOC's own database (po-bid) is
 # added when a po-bid-firebase-adminsdk-*.json key is in Desktop or Downloads; without it, that part is skipped.
 set -uo pipefail
 cd "$(dirname "$0")"
 OUT=.local-migration
 fail() { printf '\033[31m%s\033[0m\n' "$1"; exit 1; }
+DRY=0; REFRESH=0
+for a in "$@"; do case "$a" in --dry-run) DRY=1 ;; --refresh) REFRESH=1 ;; *) fail "Unknown option $a. Use --dry-run and/or --refresh." ;; esac; done
 . scripts/ensure-node.sh || exit 1
-[ "${1:-}" = "--dry-run" ] || [ -n "${DATABASE_URL:-}" ] || fail "Set DATABASE_URL to your Postgres connection string, or run with --dry-run."
+
+# The connection string is a secret: it is asked for once, hidden, and kept in ~/.pprc-database-url (owner-only, outside the repo).
+URL_FILE="$HOME/.pprc-database-url"
+if [ "$DRY" = 0 ] && [ -z "${DATABASE_URL:-}" ]; then
+  if [ -f "$URL_FILE" ]; then DATABASE_URL=$(cat "$URL_FILE"); echo "Using the saved connection string ($URL_FILE)."
+  else
+    printf "Paste your Supabase connection string (Session pooler URI, with the password filled in). It is hidden and saved only on this computer.\n> "
+    read -rs DATABASE_URL; echo
+    case "$DATABASE_URL" in postgres://*|postgresql://*) ;; *) fail "That is not a postgresql:// connection string." ;; esac
+    (umask 077; printf '%s' "$DATABASE_URL" > "$URL_FILE"); echo "Saved to $URL_FILE (delete it any time)."
+  fi
+fi
 [ -d node_modules/pg ] || npm install >/dev/null || fail "npm install failed."
+
+if [ "$REFRESH" = 1 ]; then
+  echo "== Refresh the PPRC data in Firebase first (rebuilds pprcMaster and pprcClubs; refresh-pprc.sh saves a backup)"
+  bash refresh-pprc.sh --dry-run >/dev/null || fail "The refresh would fail (run: bash refresh-pprc.sh --dry-run)."
+  [ "$DRY" = 1 ] && echo "Dry run: skipping the live Firebase write." || { bash refresh-pprc.sh || fail "The refresh failed."; }
+  echo
+fi
 
 # One key file per Firebase project, found by name in Desktop or Downloads (or one folder inside them) (never read by Claude). Without one, that project is skipped
 # (multiclub still gives the PPRC data; its live TRIACE and ladder data need the key).
@@ -26,4 +47,4 @@ export_one pobid po-bid "KOC 3"
 export_one koc2 koc2-20fb8 "KOC 2 (old)"
 
 echo; echo "== Load into Postgres"
-if [ "${1:-}" = "--dry-run" ]; then node scripts/postgres/migrate.mjs "$OUT" --dry-run; else node scripts/postgres/migrate.mjs "$OUT" --database-url "$DATABASE_URL"; fi
+if [ "$DRY" = 1 ]; then node scripts/postgres/migrate.mjs "$OUT" --dry-run; else node scripts/postgres/migrate.mjs "$OUT" --database-url "$DATABASE_URL"; fi

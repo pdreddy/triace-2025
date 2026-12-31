@@ -83,3 +83,11 @@ test('every table has row-level security on and no policies, and the view respec
   assert.equal((await db.query("select count(*)::int n from pg_policies where schemaname in ('public','raw')")).rows[0].n, 0);
   assert.match((await db.query("select reloptions::text o from pg_class where relname = 'season_end_ratings'")).rows[0].o, /security_invoker=true/);
 });
+
+test('migrate-postgres.sh keeps the connection string private and offers the whole run as one command', async () => {
+  const sh = (await import('node:fs')).readFileSync(new URL('../../migrate-postgres.sh', import.meta.url), 'utf8');
+  assert.match(sh, /read -rs DATABASE_URL/);                     // hidden input
+  assert.match(sh, /umask 077; printf '%s' "\$DATABASE_URL" > "\$URL_FILE"/);   // owner-only file
+  assert.match(sh, /URL_FILE="\$HOME\/\.pprc-database-url"/);    // outside the repo
+  assert.match(sh, /--refresh\) REFRESH=1/);
+});
