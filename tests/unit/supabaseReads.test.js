@@ -74,3 +74,8 @@ test('the flag swaps only the reads: sign-in and writes of the Firebase service 
   assert.match(swapped.mode, /Supabase reads/);
   assert.match(fs.readFileSync(new URL('../../src/hooks/useTournament.jsx', import.meta.url), 'utf8'), /VITE_DATA_SOURCE !== 'supabase'\) return service/);
 });
+
+test('the header pill says Supabase when the reads come from Supabase, so nobody mistakes the trial for the live app', () => {
+  assert.match(fs.readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'), /\/Supabase reads\/\.test\(mode \|\| ''\) \? 'Supabase reads \(trial\)'/);
+  assert.match(withSupabaseReads({ mode: 'Firebase' }, {}).mode, /Supabase reads/);
+});

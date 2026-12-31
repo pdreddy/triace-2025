@@ -43,7 +43,7 @@ const SCREENS = { '/home': 'home', '/triace': 'rules', '/': 'home', '/register':
 
 function StatusPill({ mode, connected, online }) {
   const state = !online ? 'offline' : connected ? 'live' : 'connecting';
-  const label = !online ? 'Offline' : connected ? (mode === 'Local demo' ? 'Demo · Live' : 'Live') : 'Connecting';
+  const label = !online ? 'Offline' : /Supabase reads/.test(mode || '') ? 'Supabase reads (trial)' : connected ? (mode === 'Local demo' ? 'Demo · Live' : 'Live') : 'Connecting';   // the pill says where the data comes from
   return <span className={`status-pill ${state}`} title={mode}><i aria-hidden="true" />{label}</span>;
 }
 
